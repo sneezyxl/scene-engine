@@ -73,4 +73,4 @@ Bodies, heads and motion come from Quaternius's Universal Base Characters and Un
 
 ## License
 
-Not chosen yet.
+MIT. See [LICENSE](LICENSE). The Quaternius bodies and motion stay CC0, as credited above.

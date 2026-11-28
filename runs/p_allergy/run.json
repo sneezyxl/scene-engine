@@ -1,0 +1,87 @@
+{
+ "question": "Why are some people allergic to pollen?",
+ "form": {
+  "story": "plan",
+  "kind": "analogy",
+  "visible": "hidden",
+  "show": "analogy",
+  "audience": "kid",
+  "accurate": true,
+  "title": "A Pollen False Alarm",
+  "answer": "Some people's immune systems mistake harmless pollen for a threat and release chemicals that cause sneezing, itching, and watery eyes.",
+  "place": "outside",
+  "ground": "teal",
+  "conclusion": "Harmless pollen, mistaken alarm",
+  "steps": [
+   {
+    "say": "Pollen is usually harmless, but some immune systems learn to recognize it as a threat.",
+    "picture": "leaf",
+    "name": "Mistaken threat"
+   },
+   {
+    "say": "On later encounters, pollen triggers immune cells to release histamine and other chemicals.",
+    "picture": "bolt",
+    "name": "Alarm chemicals"
+   },
+   {
+    "say": "These chemicals cause allergy symptoms. Genes and environmental exposures help explain why some people develop this reaction.",
+    "picture": "tree",
+    "name": "Different immune reactions"
+   }
+  ],
+  "analogy": {
+   "says": "Think of it like an overcautious guard.",
+   "cast": [
+    {
+     "id": "guard",
+     "role": "security"
+    },
+    {
+     "id": "visitor",
+     "role": "farmer"
+    }
+   ],
+   "beats": [
+    {
+     "who": "visitor",
+     "does": "hold",
+     "thing": "leaf",
+     "say": "Our visitor represents harmless pollen. The guard represents the immune system."
+    },
+    {
+     "who": "guard",
+     "does": "think",
+     "say": "The guard mistakenly remembers this visitor as dangerous."
+    },
+    {
+     "who": "visitor",
+     "does": "walk",
+     "to": "center",
+     "say": "When pollen returns, the immune system recognizes it and raises an unnecessary alarm."
+    },
+    {
+     "who": "guard",
+     "does": "talk",
+     "say": "In your body, that alarm releases chemicals such as histamine, causing sneezing and itchy eyes."
+    }
+   ]
+  },
+  "close": {
+   "does": "shrug",
+   "say": "Pollen allergies happen because the immune system reacts to something that usually poses no danger."
+  }
+ },
+ "voice": [
+  4.7,
+  3.4,
+  5.5,
+  5.9
+ ],
+ "scriptChars": 2099,
+ "timing": {
+  "firstPicture_s": 19.8,
+  "codex_s": 19.8
+ },
+ "effort": "low",
+ "issues": []
+}

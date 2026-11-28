@@ -1,0 +1,46 @@
+{
+ "question": "Why does the kitchen window steam up when the kettle boils?",
+ "note": "Hand-written test of the kitchen place and water. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "Boiling water turns into invisible vapour, which drifts until it touches the cold window glass and turns back into tiny drops.",
+  "stops": [
+   {
+    "at": "tap",
+    "as": "flow",
+    "label": "From the tap",
+    "say": "Follow one drop of water, from the cold tap into the kettle."
+   },
+   {
+    "at": "kettle",
+    "as": "boil",
+    "label": "Boiling",
+    "say": "The kettle heats it until bubbles of vapour form inside."
+   },
+   {
+    "at": "spout",
+    "as": "vapour",
+    "label": "Out as vapour",
+    "say": "It leaves the spout as vapour. The white cloud you see is vapour already cooling into drops."
+   },
+   {
+    "at": "window",
+    "as": "condense",
+    "label": "On cold glass",
+    "say": "Drifting about, it touches the cold window glass, cools, and turns back into a drop."
+   }
+  ],
+  "closing": "Billions of drops like it fog the glass. Warm wet air, cold window.",
+  "conclusion": "Vapour meets cold glass"
+ },
+ "voice": [
+  3.6,
+  3.2,
+  5.1,
+  5.8,
+  4.5
+ ]
+}

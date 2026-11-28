@@ -1,0 +1,76 @@
+{
+ "question": "What happens in your body when you get a cut?",
+ "form": {
+  "story": "explain",
+  "title": "A Cut Gets Patched",
+  "answer": "When you get a cut, blood clots seal the opening, immune cells clear germs and debris, and new tissue repairs the skin.",
+  "set": "clinic",
+  "ground": "teal",
+  "conclusion": "Seal, clean, rebuild",
+  "cast": [
+   {
+    "id": "sam"
+   }
+  ],
+  "shots": [
+   {
+    "world": "room",
+    "who": "sam",
+    "does": "hold",
+    "thing": "shield",
+    "say": "Skin is a useful barrier. A cut makes an opening and may damage tiny blood vessels."
+   },
+   {
+    "world": "body",
+    "verb": "flow",
+    "a": "redcell",
+    "label": "Bleeding begins",
+    "say": "Blood escapes through damaged vessels, which narrow to help reduce the bleeding."
+   },
+   {
+    "world": "body",
+    "verb": "attach",
+    "a": "platelet",
+    "b": "platelet",
+    "label": "A plug forms",
+    "say": "Platelets stick to the damaged area and each other. A mesh called fibrin strengthens their plug into a clot."
+   },
+   {
+    "world": "body",
+    "verb": "arrive",
+    "a": "whitecell",
+    "label": "Cleanup crew",
+    "say": "White blood cells arrive to help fight germs and clear damaged material."
+   },
+   {
+    "world": "body",
+    "verb": "engulf",
+    "a": "whitecell",
+    "b": "germ",
+    "label": "Germs removed",
+    "say": "Some white blood cells swallow germs. Mild redness, warmth, and swelling can accompany this early response."
+   },
+   {
+    "world": "room",
+    "who": "sam",
+    "does": "talk",
+    "say": "Under the protective clot, new tissue fills the gap and skin grows across it. A scab may form; sometimes a scar remains."
+   }
+  ]
+ },
+ "voice": [
+  5,
+  4.5,
+  6,
+  4.2,
+  7.3,
+  7.9
+ ],
+ "scriptChars": 1318,
+ "timing": {
+  "firstPicture_s": 13.2,
+  "codex_s": 13.2
+ },
+ "effort": "low",
+ "issues": []
+}

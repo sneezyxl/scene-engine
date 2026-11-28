@@ -1,0 +1,69 @@
+{
+ "question": "Where does the water in a river come from?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "weather",
+  "loop": true,
+  "answer": "We follow water into a river, where rain, melting snow, and groundwater supply the flow.",
+  "stops": [
+   {
+    "at": "sea",
+    "as": "liquid",
+    "label": "Sea surface",
+    "say": "Our water starts in the sea. The sun supplies warmth for its departure."
+   },
+   {
+    "at": "air",
+    "as": "vapour",
+    "label": "Invisible traveller",
+    "say": "It evaporates into invisible water vapour. Moving air carries it inland."
+   },
+   {
+    "at": "cloud",
+    "as": "cloud",
+    "label": "Cloud company",
+    "say": "Cooling helps it condense into a tiny droplet, one among billions in a cloud."
+   },
+   {
+    "at": "fall",
+    "as": "fall",
+    "label": "Rain falls",
+    "say": "Droplets join and grow. Our water falls as rain when the air can no longer keep it aloft."
+   },
+   {
+    "at": "ground",
+    "as": "land",
+    "label": "Land receives",
+    "say": "It splashes onto the field and runs downhill. Other rain soaks underground and may reach rivers much later."
+   },
+   {
+    "at": "river",
+    "as": "flow",
+    "label": "River gathers",
+    "say": "Our water enters the river. Rainwater, groundwater, and melting snow can all join this downhill journey."
+   },
+   {
+    "at": "sea",
+    "as": "liquid",
+    "label": "Sea again",
+    "say": "This river reaches the sea. Our water returns, with no appointment for its next departure."
+   }
+  ],
+  "closing": "Rivers gather water from the land around them, supplied by rain, snowmelt, and groundwater.",
+  "conclusion": "Rivers gather water"
+ },
+ "voice": [
+  4.4,
+  4.3,
+  4.4,
+  5.4,
+  6.2,
+  6.4,
+  5.8,
+  6.1
+ ],
+ "effort": "low",
+ "codex_s": 18.8,
+ "issues": []
+}

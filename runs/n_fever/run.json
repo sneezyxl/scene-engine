@@ -1,0 +1,68 @@
+{
+ "question": "How does a fever help you fight an infection?",
+ "form": {
+  "story": "explain",
+  "title": "Turning Up the Heat",
+  "answer": "A fever can help fight infection by slowing some germs and helping immune cells work more effectively.",
+  "set": "clinic",
+  "ground": "teal",
+  "conclusion": "Heat helps your defenses",
+  "cast": [
+   {
+    "id": "doctor",
+    "role": "doctor"
+   }
+  ],
+  "shots": [
+   {
+    "world": "room",
+    "who": "doctor",
+    "does": "hold",
+    "thing": "thermometer",
+    "say": "A fever is your body's controlled rise in temperature during an infection."
+   },
+   {
+    "world": "body",
+    "verb": "arrive",
+    "a": "germ",
+    "label": "Infection begins",
+    "say": "Your immune system detects an infection and sends signals that raise your body's temperature setting."
+   },
+   {
+    "world": "body",
+    "verb": "split",
+    "a": "germ",
+    "label": "Some germs slow down",
+    "say": "The extra warmth makes it harder for some germs to multiply."
+   },
+   {
+    "world": "body",
+    "verb": "engulf",
+    "a": "whitecell",
+    "b": "germ",
+    "label": "Defenses get support",
+    "say": "Fever can also help immune cells work more effectively, including cells that swallow invading germs."
+   },
+   {
+    "world": "room",
+    "who": "doctor",
+    "does": "talk",
+    "say": "Fever supports your defenses, but higher isn't always better, and fever alone doesn't clear an infection."
+   }
+  ]
+ },
+ "voice": [
+  4,
+  5.5,
+  3.5,
+  6.4,
+  6.4
+ ],
+ "scriptChars": 1120,
+ "timing": {
+  "firstPicture_s": 11.6,
+  "codex_s": 11.6
+ },
+ "effort": "low",
+ "issues": []
+}

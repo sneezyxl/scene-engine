@@ -1,0 +1,77 @@
+{
+ "question": "How does your immune system remember germs?",
+ "note": "Hand-written test of the analogy pattern. No model wrote this one.",
+ "form": {
+  "story": "plan",
+  "kind": "defense",
+  "visible": "tiny",
+  "show": "analogy",
+  "audience": "kid",
+  "accurate": false,
+  "title": "Bouncers with good memories",
+  "answer": "Your immune system keeps a record of germs it has beaten, so it recognises them and acts faster next time.",
+  "place": "shop",
+  "ground": "plum",
+  "conclusion": "Seen once, stopped fast",
+  "analogy": {
+   "says": "Think of it like door staff at a busy shop",
+   "cast": [
+    {
+     "id": "guard",
+     "role": "security"
+    },
+    {
+     "id": "germ"
+    },
+    {
+     "id": "helper",
+     "role": "security"
+    }
+   ],
+   "beats": [
+    {
+     "who": "guard",
+     "does": "talk",
+     "say": "Picture the door staff at a busy shop. That's your immune system."
+    },
+    {
+     "who": "germ",
+     "does": "walk",
+     "to": "center",
+     "say": "A troublemaker sneaks in. That's a germ."
+    },
+    {
+     "who": "guard",
+     "does": "hold",
+     "thing": "document",
+     "say": "The guard writes down exactly what they look like."
+    },
+    {
+     "who": "guard",
+     "does": "give",
+     "to": "helper",
+     "say": "And passes the description to every other guard."
+    },
+    {
+     "who": "germ",
+     "does": "walk",
+     "to": "right",
+     "say": "So when the same troublemaker comes back, they're spotted at the door."
+    },
+    {
+     "who": "helper",
+     "does": "shrug",
+     "say": "That's why a second infection is often quick and mild."
+    }
+   ]
+  }
+ },
+ "voice": [
+  3.808073,
+  2.650295,
+  2.691111,
+  2.49941,
+  4.017234,
+  3.120726
+ ]
+}

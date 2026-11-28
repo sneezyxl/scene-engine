@@ -1,0 +1,50 @@
+{
+ "question": "Why does a car engine need oil?",
+ "form": {
+  "story": "chain",
+  "title": "Why Engines Need Oil",
+  "answer": "Engine oil reduces friction and wear, carries heat away, and helps keep moving parts clean.",
+  "set": "workshop",
+  "ground": "slate",
+  "conclusion": "Less friction, longer engine life",
+  "steps": [
+   {
+    "picture": "gear",
+    "name": "Moving parts"
+   },
+   {
+    "picture": "bottle",
+    "name": "Protective oil film"
+   },
+   {
+    "picture": "thermometer",
+    "name": "Heat carried away"
+   },
+   {
+    "picture": "shield",
+    "name": "Less wear"
+   }
+  ],
+  "say": [
+   "Inside an engine, parts move rapidly under heavy loads.",
+   "Circulating oil forms a thin film between moving surfaces, reducing friction and direct metal contact.",
+   "The flowing oil also carries heat away and helps transport dirt to the oil filter.",
+   "With proper lubrication, engine parts wear more slowly and are less likely to seize.",
+   "A little oil has a fairly demanding job."
+  ]
+ },
+ "voice": [
+  3.7,
+  6.8,
+  4.6,
+  4.9,
+  2.23
+ ],
+ "scriptChars": 814,
+ "timing": {
+  "firstPicture_s": 10.3,
+  "codex_s": 10.3
+ },
+ "effort": "low",
+ "issues": []
+}

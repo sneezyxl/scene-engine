@@ -1,0 +1,67 @@
+{
+ "question": "Why does tea in a mug cool faster than soup in a pan?",
+ "form": {
+  "story": "compare",
+  "thing": "heat",
+  "set": "kitchen",
+  "a": {
+   "name": "Tea"
+  },
+  "b": {
+   "name": "Soup"
+  },
+  "answer": "Tea can cool faster when its exposed surface is larger relative to its volume, but it does not always do so.",
+  "stops": [
+   {
+    "say": "We follow heat from a mug of tea and a pan of soup, starting at the same temperature.",
+    "a": {
+     "at": "mug",
+     "as": "store",
+     "label": "Heat in tea"
+    },
+    "b": {
+     "at": "pan",
+     "as": "store",
+     "label": "Heat in soup"
+    }
+   },
+   {
+    "say": "Both lose heat through evaporation, radiation, and warming their surroundings; lids, containers, and exposed surface areas affect the rates.",
+    "a": {
+     "at": "mug",
+     "as": "release",
+     "label": "Heat leaves tea"
+    },
+    "b": {
+     "at": "pan",
+     "as": "release",
+     "label": "Heat leaves soup"
+    }
+   },
+   {
+    "say": "A small mugful can lose more heat relative to its contents than a large panful, so its temperature falls faster.",
+    "a": {
+     "at": "air",
+     "as": "spread",
+     "label": "Heat spreads out"
+    },
+    "b": {
+     "at": "air",
+     "as": "spread",
+     "label": "Heat spreads out"
+    }
+   }
+  ],
+  "closing": "The amounts, containers, and conditions matter more than whether dinner is drinkable.",
+  "conclusion": "Tea is not always faster"
+ },
+ "voice": [
+  4.5,
+  9.4,
+  6.6,
+  4.9
+ ],
+ "effort": "low",
+ "codex_s": 20.2,
+ "issues": []
+}

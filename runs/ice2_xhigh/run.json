@@ -1,0 +1,108 @@
+{
+ "question": "Why does ice float on water?",
+ "script": {
+  "title": "Ice has elbow room",
+  "answer": "Ice floats because its open crystal structure makes it less dense than liquid water.",
+  "set": "lab",
+  "ground": "navy",
+  "beats": [
+   {
+    "say": "Water expands when it freezes. Its molecules need a little more elbow room.",
+    "do": [
+     [
+      "enter",
+      "guide",
+      15
+     ],
+     [
+      "show",
+      "water",
+      "water",
+      60,
+      22,
+      "large"
+     ],
+     [
+      "show",
+      "sample",
+      "water",
+      85,
+      65,
+      "small"
+     ],
+     [
+      "morph",
+      "sample",
+      "ice"
+     ],
+     [
+      "grow",
+      "sample",
+      "medium"
+     ]
+    ]
+   },
+   {
+    "say": "Hydrogen bonds arrange the molecules into an open crystal structure, with more space between them.",
+    "do": [
+     [
+      "point",
+      "guide",
+      "sample"
+     ],
+     [
+      "label",
+      "sample",
+      "Open crystal structure"
+     ]
+    ]
+   },
+   {
+    "say": "The same mass occupies more volume, making ice less dense than liquid water.",
+    "do": [
+     [
+      "label",
+      "sample",
+      "Less dense"
+     ],
+     [
+      "move",
+      "sample",
+      85,
+      48
+     ]
+    ]
+   },
+   {
+    "say": "Ice settles at the surface, displacing its own weight of water. Most of the ice stays submerged.",
+    "do": [
+     [
+      "move",
+      "sample",
+      85,
+      28
+     ],
+     [
+      "rest",
+      "guide"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  4.8,
+  5.6,
+  4.8,
+  5.9
+ ],
+ "scriptChars": 901,
+ "timing": {
+  "firstPicture_s": 44.4,
+  "plain_s": 7.6,
+  "codex_s": 44.4,
+  "check_ms": 2
+ },
+ "effort": "config default (xhigh)",
+ "issues": []
+}

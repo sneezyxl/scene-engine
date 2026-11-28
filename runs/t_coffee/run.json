@@ -1,0 +1,50 @@
+{
+ "question": "Why does coffee keep you awake?",
+ "form": {
+  "story": "chain",
+  "title": "Coffee borrows your alertness",
+  "answer": "Coffee's caffeine blocks adenosine receptors in your brain, temporarily reducing the feeling of sleepiness.",
+  "set": "lab",
+  "ground": "teal",
+  "conclusion": "Less sleepy, temporarily",
+  "steps": [
+   {
+    "picture": "cup",
+    "name": "Caffeine enters"
+   },
+   {
+    "picture": "lock",
+    "name": "Receptors blocked"
+   },
+   {
+    "picture": "moon",
+    "name": "Sleepiness muted"
+   },
+   {
+    "picture": "clock",
+    "name": "Effect fades"
+   }
+  ],
+  "say": [
+   "Coffee supplies caffeine, which reaches your brain through your bloodstream.",
+   "Caffeine blocks receptors for adenosine, a chemical that helps signal sleepiness.",
+   "With some of that signal blocked, you feel more awake; your need for sleep remains.",
+   "As your body breaks down caffeine, its blocking effect fades.",
+   "Coffee can postpone feeling sleepy. It cannot replace sleep."
+  ]
+ },
+ "voice": [
+  4.3,
+  5,
+  5,
+  4,
+  3.8
+ ],
+ "scriptChars": 814,
+ "timing": {
+  "firstPicture_s": 8.1,
+  "codex_s": 8.1
+ },
+ "effort": "low",
+ "issues": []
+}

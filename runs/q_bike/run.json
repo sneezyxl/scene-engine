@@ -1,0 +1,50 @@
+{
+ "question": "How does a bicycle stay upright when it moves?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "everyday",
+  "show": "real",
+  "audience": "adult",
+  "accurate": true,
+  "title": "How bicycles stay upright",
+  "answer": "A moving bicycle stays upright mainly by steering toward a lean, bringing its wheels back beneath its combined balance point with the rider.",
+  "place": "park",
+  "ground": "green",
+  "conclusion": "Balance comes from steering",
+  "steps": [
+   {
+    "say": "A bicycle rarely stays perfectly upright. Small disturbances make it lean a little to either side.",
+    "picture": "bike",
+    "name": "A small lean"
+   },
+   {
+    "say": "Steering toward that lean curves its path, bringing the tire contact points back beneath the combined balance point of bicycle and rider.",
+    "picture": "road",
+    "name": "Steering catches the lean"
+   },
+   {
+    "say": "The rider makes corrections, and bicycle design can help it steer itself. Spinning wheels contribute, but cannot explain balance alone.",
+    "picture": "scales",
+    "name": "Continual balance corrections"
+   }
+  ],
+  "close": {
+   "does": "talk",
+   "say": "Forward motion lets steering correct a lean. Staying upright is a moving balancing act."
+  }
+ },
+ "voice": [
+  5.9,
+  7.6,
+  8.8,
+  5.2
+ ],
+ "scriptChars": 1046,
+ "timing": {
+  "firstPicture_s": 20.6,
+  "codex_s": 20.6
+ },
+ "effort": "low",
+ "issues": []
+}

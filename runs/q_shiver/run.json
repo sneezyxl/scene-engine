@@ -1,0 +1,50 @@
+{
+ "question": "Why do we shiver when we are cold?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "everyday",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Why We Shiver",
+  "answer": "We shiver because rapid muscle contractions produce heat that helps keep our body warm.",
+  "place": "outside",
+  "ground": "teal",
+  "steps": [
+   {
+    "say": "When you're cold, sensors in your skin tell your brain that you're losing warmth.",
+    "picture": "thermometer",
+    "name": "Cold warning"
+   },
+   {
+    "say": "Your brain can trigger shivering: muscles tighten and relax rapidly, without you deciding to move them.",
+    "picture": "armchair",
+    "name": "Automatic muscle work"
+   },
+   {
+    "say": "That muscle work releases heat, helping protect the temperature deep inside your body.",
+    "picture": "heart",
+    "name": "Heat from movement"
+   }
+  ],
+  "conclusion": "Muscle work makes heat",
+  "close": {
+   "does": "hold",
+   "say": "Shivering is your body's automatic way of making extra heat."
+  }
+ },
+ "voice": [
+  4.4,
+  6,
+  5,
+  3.5
+ ],
+ "scriptChars": 844,
+ "timing": {
+  "firstPicture_s": 11.6,
+  "codex_s": 11.6
+ },
+ "effort": "low",
+ "issues": []
+}

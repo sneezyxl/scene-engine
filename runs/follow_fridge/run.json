@@ -1,0 +1,53 @@
+{
+ "question": "How does a fridge keep food cold?",
+ "note": "Hand-written test of the kitchen place and heat. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "A fridge does not make cold. It carries heat out of the food in a very cold gas, squeezes that gas hot, and lets the heat out into the kitchen from the coils at the back.",
+  "stops": [
+   {
+    "at": "food",
+    "as": "store",
+    "label": "Heat in the milk",
+    "say": "Follow one bit of heat, sitting in a carton of milk."
+   },
+   {
+    "at": "freezer",
+    "as": "soak",
+    "label": "Into the cold gas",
+    "say": "The pipes up top hold a gas far colder than the milk, so the heat flows into it."
+   },
+   {
+    "at": "compressor",
+    "as": "squeeze",
+    "label": "Squeezed hot",
+    "say": "The gas carries it down to a pump, which squeezes the gas until it is hotter than the room."
+   },
+   {
+    "at": "coils",
+    "as": "release",
+    "label": "Out at the back",
+    "say": "Now the heat flows out of the coils on the back, which is why they feel warm."
+   },
+   {
+    "at": "air",
+    "as": "spread",
+    "label": "Into the kitchen",
+    "say": "And it spreads into the kitchen air. The milk is a little colder, and the room a little warmer."
+   }
+  ],
+  "closing": "A fridge does not make cold. It moves heat out, all day long.",
+  "conclusion": "It moves the heat out"
+ },
+ "voice": [
+  3.4,
+  4.7,
+  5.1,
+  4.3,
+  5.1,
+  4
+ ]
+}

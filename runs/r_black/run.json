@@ -1,0 +1,41 @@
+{
+ "question": "Why does dark clothing warm up under a lamp or in the sun?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "Dark clothing warms under lamps or sunlight because it absorbs light and converts that energy into heat.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow light from a lamp toward a dark rug, which absorbs light much like dark clothing."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Energy travelling",
+    "say": "The light travels through the lampshade's opening, carrying energy into the room."
+   },
+   {
+    "at": "rug",
+    "as": "absorb",
+    "label": "Light becomes warmth",
+    "say": "The rug absorbs our light. Its energy becomes heat, adding a tiny bit of warmth."
+   }
+  ],
+  "closing": "Dark fabrics generally absorb more visible light than pale ones. Their temperature also depends on how easily they lose heat.",
+  "conclusion": "Absorbed light becomes heat"
+ },
+ "voice": [
+  5.1,
+  4.4,
+  5.1,
+  7.3
+ ],
+ "effort": "low",
+ "codex_s": 19,
+ "issues": []
+}

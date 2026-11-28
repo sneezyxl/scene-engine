@@ -1,0 +1,66 @@
+{
+ "question": "Why do cooks stir hot soup with wooden spoons?",
+ "note": "Hand-written test of the compare-two story. No model wrote this one.",
+ "form": {
+  "story": "compare",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "a": {
+   "name": "Metal"
+  },
+  "b": {
+   "name": "Wood"
+  },
+  "answer": "Wood passes heat on far more slowly than metal, so a wooden spoon's handle stays cool while a metal one gets hot.",
+  "stops": [
+   {
+    "say": "Two spoons in the same hot soup: one metal, one wood. Follow a bit of heat into each.",
+    "a": {
+     "at": "pan",
+     "as": "store",
+     "label": "Hot soup"
+    },
+    "b": {
+     "at": "pan",
+     "as": "store",
+     "label": "Hot soup"
+    }
+   },
+   {
+    "say": "Both bowls warm up. Heat passes from the soup into each spoon.",
+    "a": {
+     "at": "spoon",
+     "as": "conduct",
+     "label": "Into the bowl"
+    },
+    "b": {
+     "at": "woodspoon",
+     "as": "conduct",
+     "label": "Into the bowl"
+    }
+   },
+   {
+    "say": "In metal the shaking races up the handle. In wood, in the same time, it barely creeps.",
+    "a": {
+     "at": "handle",
+     "as": "conduct",
+     "label": "Up the handle"
+    },
+    "b": {
+     "at": "woodhandle",
+     "as": "slow",
+     "label": "Barely moves"
+    }
+   }
+  ],
+  "closing": "Same soup, same time. The metal handle is hot; the wooden one is still cool to hold.",
+  "conclusion": "Wood passes heat slowly"
+ },
+ "voice": [
+  5.4,
+  3.8,
+  5.6,
+  5.7
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "question": "Why does a plane stay in the air?",
+ "script": {
+  "title": "How a plane stays up",
+  "answer": "A plane stays in the air because moving air around its wings creates lift that balances its weight, while thrust counters drag.",
+  "set": "outside",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "The engines provide thrust, moving the plane through the air. That is where the wings get useful.",
+    "do": [
+     [
+      "show",
+      "plane",
+      "plane",
+      25,
+      62,
+      24
+     ],
+     [
+      "move",
+      "plane",
+      55,
+      62
+     ],
+     [
+      "arrow",
+      "thrust",
+      72,
+      62,
+      "right",
+      "thrust"
+     ]
+    ]
+   },
+   {
+    "say": "The wings turn passing air downward. The air pushes the wings upward in return, producing lift.",
+    "do": [
+     [
+      "arrow",
+      "air",
+      40,
+      40,
+      "down",
+      "air deflected"
+     ],
+     [
+      "arrow",
+      "lift",
+      55,
+      80,
+      "up",
+      "lift"
+     ],
+     [
+      "rise",
+      "plane",
+      67
+     ]
+    ]
+   },
+   {
+    "say": "Pressure differences around the wings supply this lift: generally lower pressure above and higher pressure below.",
+    "do": [
+     [
+      "hide",
+      "thrust"
+     ],
+     [
+      "hide",
+      "air"
+     ],
+     [
+      "text",
+      "low",
+      28,
+      84,
+      "lower pressure"
+     ],
+     [
+      "text",
+      "high",
+      28,
+      36,
+      "higher pressure"
+     ],
+     [
+      "arrow",
+      "pressure",
+      55,
+      44,
+      "up",
+      "upward force"
+     ]
+    ]
+   },
+   {
+    "say": "In steady, level flight, lift balances weight, and thrust balances drag. The plane keeps moving; its height stays steady.",
+    "do": [
+     [
+      "hide",
+      "low"
+     ],
+     [
+      "hide",
+      "high"
+     ],
+     [
+      "hide",
+      "pressure"
+     ],
+     [
+      "arrow",
+      "weight",
+      55,
+      43,
+      "down",
+      "weight"
+     ],
+     [
+      "arrow",
+      "forward",
+      78,
+      67,
+      "right",
+      "thrust"
+     ],
+     [
+      "arrow",
+      "drag",
+      28,
+      67,
+      "left",
+      "drag"
+     ],
+     [
+      "move",
+      "plane",
+      60,
+      67
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  5.5,
+  5.9,
+  5.9,
+  8
+ ],
+ "scriptChars": 1263,
+ "timing": {
+  "firstPicture_s": 13.8,
+  "plain_s": 7.3,
+  "codex_s": 13.8,
+  "check_ms": 1.7
+ },
+ "effort": "low",
+ "issues": []
+}

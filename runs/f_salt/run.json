@@ -1,0 +1,69 @@
+{
+ "question": "Why is rain not salty when the sea is?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "weather",
+  "loop": true,
+  "answer": "Rain is not salty like seawater because evaporation leaves dissolved salt behind in the sea.",
+  "stops": [
+   {
+    "at": "sea",
+    "as": "liquid",
+    "label": "Starting at sea",
+    "say": "We follow a little water from the sea, where dissolved salt keeps it company."
+   },
+   {
+    "at": "air",
+    "as": "vapour",
+    "label": "Salt stays behind",
+    "say": "The water evaporates into invisible gas. The dissolved salt stays in the sea."
+   },
+   {
+    "at": "high",
+    "as": "droplet",
+    "label": "Cooling into droplets",
+    "say": "As moist air cools, water vapour condenses onto tiny particles, forming droplets."
+   },
+   {
+    "at": "cloud",
+    "as": "merge",
+    "label": "Growing a raindrop",
+    "say": "Our droplet joins others and grows. It has not brought the sea's dissolved salt along."
+   },
+   {
+    "at": "fall",
+    "as": "fall",
+    "label": "Rain comes down",
+    "say": "The growing drop falls as rain. Rain can contain traces of salt and other substances, but much less salt than seawater."
+   },
+   {
+    "at": "river",
+    "as": "flow",
+    "label": "Heading back downhill",
+    "say": "The water reaches a river and flows toward the sea, picking up some dissolved minerals along the way."
+   },
+   {
+    "at": "sea",
+    "as": "liquid",
+    "label": "Back at sea",
+    "say": "Our water returns to the salty sea. On its next evaporation trip, dissolved salt will stay behind again."
+   }
+  ],
+  "closing": "Water evaporates; dissolved salt stays behind. That separation keeps rain much fresher than the sea.",
+  "conclusion": "Evaporation leaves salt behind"
+ },
+ "voice": [
+  4.5,
+  4.9,
+  5.7,
+  5.2,
+  7.5,
+  5.5,
+  6.9,
+  6.7
+ ],
+ "effort": "low",
+ "codex_s": 17,
+ "issues": []
+}

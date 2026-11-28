@@ -1,0 +1,41 @@
+{
+ "question": "Why can't we see anything in a completely dark room?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "We cannot see in a completely dark room because no visible light reaches our eyes from anything around us.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Lamp switched on",
+    "say": "We follow light from a lamp switched on to show what seeing requires."
+   },
+   {
+    "at": "book",
+    "as": "scatter",
+    "label": "Light meets paper",
+    "say": "Light hits the page and scatters in many directions. Some travels toward the reader's eye."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Light reaches you",
+    "say": "The eye detects incoming light, allowing the reader to see the page. In complete darkness, there is no light to detect."
+   }
+  ],
+  "closing": "The furniture can stay exactly where it is. Seeing it requires light.",
+  "conclusion": "Seeing needs light"
+ },
+ "voice": [
+  3.7,
+  5.1,
+  7.2,
+  4.3
+ ],
+ "effort": "low",
+ "codex_s": 14.4,
+ "issues": []
+}

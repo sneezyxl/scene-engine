@@ -1,0 +1,125 @@
+{
+ "question": "What happens in an office on a Monday morning?",
+ "note": "Hand-written by Claude to test holding objects. No model wrote this one.",
+ "voice": [
+  2.778549,
+  1.704082,
+  2.0239,
+  1.854694
+ ],
+ "script": {
+  "title": "Monday morning",
+  "answer": "Hand-written test: drinks, bags, a mop and a computer, each held the right way.",
+  "set": "office",
+  "ground": "teal",
+  "seed": "7",
+  "beats": [
+   {
+    "say": "Someone settles in at their computer and starts typing.",
+    "do": [
+     [
+      "enter",
+      "typist",
+      20,
+      "middle"
+     ],
+     [
+      "act",
+      "typist",
+      "type"
+     ]
+    ]
+   },
+   {
+    "say": "A colleague walks in with a coffee.",
+    "do": [
+     [
+      "enter",
+      "coffee",
+      82,
+      "front"
+     ],
+     [
+      "show",
+      "cup1",
+      "cup",
+      82,
+      0,
+      "small",
+      "front"
+     ],
+     [
+      "hold",
+      "coffee",
+      "cup1"
+     ],
+     [
+      "walk",
+      "coffee",
+      58
+     ]
+    ]
+   },
+   {
+    "say": "Someone else arrives with a suitcase.",
+    "do": [
+     [
+      "enter",
+      "traveller",
+      92,
+      "back"
+     ],
+     [
+      "show",
+      "case1",
+      "suitcase",
+      92,
+      0,
+      "medium",
+      "back"
+     ],
+     [
+      "hold",
+      "traveller",
+      "case1"
+     ],
+     [
+      "walk",
+      "traveller",
+      70
+     ]
+    ]
+   },
+   {
+    "say": "And the cleaner gets to work with a mop.",
+    "do": [
+     [
+      "enter",
+      "cleaner",
+      8,
+      "front"
+     ],
+     [
+      "show",
+      "mop1",
+      "mop",
+      8,
+      0,
+      "medium",
+      "front"
+     ],
+     [
+      "hold",
+      "cleaner",
+      "mop1"
+     ],
+     [
+      "walk",
+      "cleaner",
+      36
+     ]
+    ]
+   }
+  ]
+ }
+}

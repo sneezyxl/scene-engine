@@ -1,0 +1,67 @@
+{
+ "question": "How does rain form?",
+ "note": "Hand-written test of the follow engine. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "weather",
+  "loop": true,
+  "answer": "Sunlight lifts water from the sea as vapour, it cools into droplets that make clouds, and droplets join until they are heavy enough to fall.",
+  "stops": [
+   {
+    "at": "sea",
+    "as": "liquid",
+    "label": "In the sea",
+    "say": "Follow one drop of water. It starts in the sea, warmed by the sun."
+   },
+   {
+    "at": "air",
+    "as": "vapour",
+    "label": "Evaporates",
+    "say": "The heat lets it escape into the air as invisible vapour, and it rises."
+   },
+   {
+    "at": "high",
+    "as": "droplet",
+    "label": "Condenses on dust",
+    "say": "High up it is cold. The vapour clings to a speck of dust and turns back into a tiny droplet."
+   },
+   {
+    "at": "cloud",
+    "as": "cloud",
+    "label": "Part of a cloud",
+    "say": "Billions of droplets like ours, packed together, are what a cloud is."
+   },
+   {
+    "at": "cloud",
+    "as": "merge",
+    "label": "Droplets join",
+    "say": "Inside the cloud, droplets bump into each other and join. Ours grows heavier."
+   },
+   {
+    "at": "fall",
+    "as": "fall",
+    "label": "Falls as rain",
+    "say": "Too heavy for the air to hold, it falls as rain."
+   },
+   {
+    "at": "window",
+    "as": "land",
+    "label": "Lands",
+    "say": "It lands on your window, and runs down towards the river, and the sea."
+   }
+  ],
+  "closing": "From the sea, to the sky, and back again. That is rain.",
+  "conclusion": "Sea, sky, rain, sea"
+ },
+ "voice": [
+  4.4,
+  4.3,
+  5.3,
+  4.3,
+  4.9,
+  2.98,
+  4.2,
+  4.0
+ ]
+}

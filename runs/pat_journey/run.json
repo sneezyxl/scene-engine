@@ -1,0 +1,46 @@
+{
+ "question": "How does a letter get delivered?",
+ "note": "Hand-written test of the hand-to-hand journey pattern. No model wrote this one.",
+ "form": {
+  "story": "plan",
+  "kind": "journey",
+  "visible": "everyday",
+  "show": "real",
+  "audience": "kid",
+  "accurate": false,
+  "title": "Hand to hand",
+  "answer": "A letter passes from you to a postal worker, a sorting centre and a carrier, each moving it closer to the address.",
+  "place": "street",
+  "ground": "teal",
+  "conclusion": "Many hands, one letter",
+  "thing": "envelope",
+  "steps": [
+   {
+    "who": "",
+    "name": "You post it",
+    "say": "You write the address and post your letter."
+   },
+   {
+    "who": "mail",
+    "name": "Collected",
+    "say": "A postal worker collects it with the rest."
+   },
+   {
+    "who": "mail",
+    "name": "Sorted",
+    "say": "At the sorting centre it's grouped by where it's going."
+   },
+   {
+    "who": "mail",
+    "name": "Delivered",
+    "say": "And a carrier brings it to the right door."
+   }
+  ]
+ },
+ "voice": [
+  2.011474,
+  2.290385,
+  2.894104,
+  2.151111
+ ]
+}

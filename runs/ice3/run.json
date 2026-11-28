@@ -1,0 +1,58 @@
+{
+ "question": "Why does ice float on water?",
+ "form": {
+  "story": "chain",
+  "title": "Why ice floats",
+  "answer": "Ice floats because freezing arranges water molecules into an open structure, making ice less dense than liquid water.",
+  "set": "kitchen",
+  "ground": "teal",
+  "clothes": "sweater",
+  "decor": [
+   "table",
+   "window",
+   "plant"
+  ],
+  "steps": [
+   {
+    "picture": "water",
+    "name": "Liquid water"
+   },
+   {
+    "picture": "ice",
+    "name": "An open crystal"
+   },
+   {
+    "picture": "box",
+    "name": "Less mass per volume"
+   },
+   {
+    "picture": "ice",
+    "name": "Floating ice"
+   }
+  ],
+  "say": [
+   "In liquid water, molecules move around and can nestle fairly close together.",
+   "As water freezes, hydrogen bonds hold its molecules in an open crystal structure, with more space between them.",
+   "The same mass now takes up more room. That makes ice less dense than liquid water.",
+   "Ice settles partly underwater until the upward buoyant force balances its weight. The rest stays above the surface.",
+   "So ice floats because its molecules leave extra room. A little space makes quite a difference."
+  ],
+  "conclusion": "More space, lower density"
+ },
+ "voice": [
+  4.6,
+  6.8,
+  4.9,
+  6.7,
+  5.7
+ ],
+ "scriptChars": 983,
+ "timing": {
+  "firstPicture_s": 10.3,
+  "plain_s": 7.6,
+  "codex_s": 10.3,
+  "check_ms": 8.2
+ },
+ "effort": "low",
+ "issues": []
+}

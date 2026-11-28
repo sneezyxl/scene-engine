@@ -1,0 +1,112 @@
+{
+ "question": "How does compound interest work?",
+ "script": {
+  "title": "Interest earns interest",
+  "answer": "Compound interest means earning interest on both your original savings and the interest already added.",
+  "set": "room",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "You save 100 dollars. This is your starting balance, quietly awaiting its supporting cast.",
+    "do": [
+     [
+      "enter",
+      "saver",
+      20
+     ],
+     [
+      "show",
+      "savings",
+      "coin",
+      65,
+      40,
+      "medium"
+     ],
+     [
+      "label",
+      "savings",
+      "$100"
+     ],
+     [
+      "point",
+      "saver",
+      "savings"
+     ]
+    ]
+   },
+   {
+    "say": "At five percent annual interest, the first year adds five dollars, bringing your balance to 105 dollars.",
+    "do": [
+     [
+      "grow",
+      "savings",
+      "large"
+     ],
+     [
+      "label",
+      "savings",
+      "$105",
+      {
+       "on": "105"
+      }
+     ]
+    ]
+   },
+   {
+    "say": "In year two, five percent applies to all 105 dollars. You earn five dollars and twenty-five cents, including interest on interest.",
+    "do": [
+     [
+      "point",
+      "saver",
+      "savings"
+     ],
+     [
+      "label",
+      "savings",
+      "$110.25",
+      {
+       "on": "earn"
+      }
+     ]
+    ]
+   },
+   {
+    "say": "With the same rate and no withdrawals, that growing balance earns more interest each year. Time does much of the work.",
+    "do": [
+     [
+      "show",
+      "time",
+      "clock",
+      90,
+      70,
+      "small"
+     ],
+     [
+      "label",
+      "savings",
+      "Keeps growing"
+     ],
+     [
+      "rest",
+      "saver"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  6.2,
+  7.1,
+  8.9,
+  6.7
+ ],
+ "scriptChars": 1049,
+ "timing": {
+  "firstPicture_s": 13.6,
+  "plain_s": 7,
+  "codex_s": 13.6,
+  "check_ms": 2.7
+ },
+ "effort": "low",
+ "issues": []
+}

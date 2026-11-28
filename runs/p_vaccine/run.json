@@ -1,0 +1,82 @@
+{
+ "question": "How do vaccines work?",
+ "form": {
+  "story": "plan",
+  "kind": "inside",
+  "visible": "hidden",
+  "show": "inside",
+  "audience": "kid",
+  "accurate": true,
+  "title": "How vaccines work",
+  "answer": "Vaccines train your immune system to recognize a germ and respond faster when you encounter it later.",
+  "place": "clinic",
+  "ground": "teal",
+  "conclusion": "Practice builds immune memory",
+  "steps": [
+   {
+    "say": "Vaccines introduce weakened or inactive germs, pieces of germs, or instructions for making a piece.",
+    "picture": "syringe",
+    "name": "Meet the target",
+    "world": "body",
+    "verb": "arrive",
+    "a": "piece",
+    "b": "whitecell"
+   },
+   {
+    "say": "Your immune system learns to recognize the target. Memory cells keep that lesson, sometimes for years.",
+    "picture": "book",
+    "name": "Remember the lesson",
+    "world": "body",
+    "verb": "learn",
+    "a": "memorycell",
+    "b": "piece"
+   },
+   {
+    "say": "If the real germ arrives later, memory cells help your immune system respond faster.",
+    "picture": "clock",
+    "name": "Recognize the visitor",
+    "world": "body",
+    "verb": "arrive",
+    "a": "germ",
+    "b": "memorycell"
+   },
+   {
+    "say": "Antibodies attach to matching targets on germs. Some block infection; others help immune cells find the germs.",
+    "picture": "shield",
+    "name": "Attach and block",
+    "world": "body",
+    "verb": "attach",
+    "a": "antibody",
+    "b": "germ"
+   },
+   {
+    "say": "White blood cells help clear germs away. This prepared response lowers your risk of getting seriously ill.",
+    "picture": "shield",
+    "name": "Clear germs away",
+    "world": "body",
+    "verb": "engulf",
+    "a": "whitecell",
+    "b": "germ"
+   }
+  ],
+  "close": {
+   "does": "talk",
+   "say": "Vaccines give your defenses practice. Protection is not perfect, and some vaccines need extra doses to strengthen or refresh it."
+  }
+ },
+ "voice": [
+  6.8,
+  6.6,
+  5.2,
+  7.3,
+  6.3,
+  8.2
+ ],
+ "scriptChars": 1568,
+ "timing": {
+  "firstPicture_s": 21.1,
+  "codex_s": 21.1
+ },
+ "effort": "low",
+ "issues": []
+}

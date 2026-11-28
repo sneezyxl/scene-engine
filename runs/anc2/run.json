@@ -1,0 +1,182 @@
+{
+ "question": "How do noise-cancelling headphones work?",
+ "script": {
+  "title": "A quieter commute",
+  "answer": "Noise-cancelling headphones use microphones to detect outside sound and speakers to produce opposing sound waves that reduce noise at your ears.",
+  "set": "lab",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "Outside noise arrives as pressure waves. Your ears receive them without checking whether you wanted the delivery.",
+    "do": [
+     [
+      "enter",
+      "listener",
+      80
+     ],
+     [
+      "show",
+      "noise",
+      "speaker",
+      15,
+      30,
+      "medium"
+     ],
+     [
+      "show",
+      "incoming",
+      "wave",
+      45,
+      40,
+      "medium"
+     ],
+     [
+      "move",
+      "incoming",
+      55,
+      40
+     ]
+    ]
+   },
+   {
+    "say": "Microphones on the headphones measure noise, and electronics calculate a sound wave designed to oppose it.",
+    "do": [
+     [
+      "hide",
+      "incoming"
+     ],
+     [
+      "show",
+      "headphones",
+      "headphones",
+      80,
+      60,
+      "medium"
+     ],
+     [
+      "hold",
+      "listener",
+      "headphones"
+     ],
+     [
+      "label",
+      "headphones",
+      "Microphones listen"
+     ],
+     [
+      "point",
+      "listener",
+      "noise"
+     ]
+    ]
+   },
+   {
+    "say": "The speakers play that opposing wave. Where the waves overlap at your ears, their pressure changes partly cancel.",
+    "do": [
+     [
+      "hide",
+      "noise"
+     ],
+     [
+      "show",
+      "outside",
+      "wave",
+      20,
+      40,
+      "medium"
+     ],
+     [
+      "show",
+      "opposing",
+      "wave",
+      50,
+      40,
+      "medium"
+     ],
+     [
+      "label",
+      "outside",
+      "Noise"
+     ],
+     [
+      "label",
+      "opposing",
+      "Opposing sound"
+     ],
+     [
+      "shake",
+      "outside"
+     ],
+     [
+      "shake",
+      "opposing"
+     ],
+     [
+      "grow",
+      "outside",
+      "small"
+     ],
+     [
+      "grow",
+      "opposing",
+      "small"
+     ]
+    ]
+   },
+   {
+    "say": "This works best for steady rumbles. Sudden sounds and voices are harder; the ear cushions also physically block some noise.",
+    "do": [
+     [
+      "hide",
+      "outside"
+     ],
+     [
+      "hide",
+      "opposing"
+     ],
+     [
+      "show",
+      "engine",
+      "gear",
+      20,
+      35,
+      "medium"
+     ],
+     [
+      "label",
+      "engine",
+      "Steady rumble reduced"
+     ],
+     [
+      "shake",
+      "engine"
+     ],
+     [
+      "grow",
+      "engine",
+      "small"
+     ],
+     [
+      "rest",
+      "listener"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  5.9,
+  6,
+  6.6,
+  7.5
+ ],
+ "scriptChars": 1509,
+ "timing": {
+  "firstPicture_s": 12.7,
+  "plain_s": 6.7,
+  "codex_s": 12.7,
+  "check_ms": 3.6
+ },
+ "effort": "low",
+ "issues": []
+}

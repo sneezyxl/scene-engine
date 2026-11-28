@@ -1,0 +1,169 @@
+{
+ "question": "Why does a plane stay in the air?",
+ "script": {
+  "title": "What Keeps a Plane Up",
+  "answer": "A plane stays airborne because air flowing around its wings creates lift that balances its weight, while thrust keeps it moving forward.",
+  "set": "outside",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "Gravity pulls a plane downward. Staying up requires an upward force called lift. Gravity is quite consistent about this.",
+    "do": [
+     [
+      "enter",
+      "guide",
+      10
+     ],
+     [
+      "show",
+      "plane",
+      "plane",
+      60,
+      65,
+      "large"
+     ],
+     [
+      "arrow",
+      "weight",
+      85,
+      45,
+      "down",
+      "weight"
+     ],
+     [
+      "point",
+      "guide",
+      "plane"
+     ]
+    ]
+   },
+   {
+    "say": "As the plane moves, its wings turn airflow downward, and the air pushes the wings upward.",
+    "do": [
+     [
+      "hide",
+      "weight"
+     ],
+     [
+      "move",
+      "plane",
+      65,
+      65
+     ],
+     [
+      "arrow",
+      "air",
+      35,
+      40,
+      "down",
+      "airflow"
+     ],
+     [
+      "arrow",
+      "lift",
+      90,
+      70,
+      "up",
+      "lift"
+     ],
+     [
+      "point",
+      "guide",
+      "lift"
+     ]
+    ]
+   },
+   {
+    "say": "The wing's shape and angle create pressure differences around it. Together, those pressures produce lift.",
+    "do": [
+     [
+      "hide",
+      "air"
+     ],
+     [
+      "hide",
+      "lift"
+     ],
+     [
+      "text",
+      "pressure",
+      35,
+      85,
+      "Pressure differences"
+     ],
+     [
+      "grow",
+      "plane",
+      "large"
+     ],
+     [
+      "point",
+      "guide",
+      "plane"
+     ]
+    ]
+   },
+   {
+    "say": "Engines provide thrust to overcome drag. In steady, level flight, lift balances weight, and the plane keeps its altitude.",
+    "do": [
+     [
+      "hide",
+      "pressure"
+     ],
+     [
+      "move",
+      "plane",
+      55,
+      65
+     ],
+     [
+      "arrow",
+      "lift",
+      80,
+      80,
+      "up",
+      "lift"
+     ],
+     [
+      "arrow",
+      "weight",
+      30,
+      45,
+      "down",
+      "weight"
+     ],
+     [
+      "rest",
+      "guide"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  7.6,
+  5.1,
+  6,
+  7.8
+ ],
+ "scriptChars": 1264,
+ "timing": {
+  "firstPicture_s": 16.9,
+  "plain_s": 7.3,
+  "codex_s": 16.9,
+  "check_ms": 3.5
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "fail",
+   "beat": 0,
+   "msg": "plane goes out of the top of the picture"
+  },
+  {
+   "level": "fail",
+   "beat": 0,
+   "msg": "plane is too big for the stage"
+  }
+ ]
+}

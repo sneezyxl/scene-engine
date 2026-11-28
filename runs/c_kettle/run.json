@@ -1,0 +1,67 @@
+{
+ "question": "Why does a kettle boil water faster than a pan on the hob?",
+ "form": {
+  "story": "compare",
+  "thing": "heat",
+  "set": "kitchen",
+  "a": {
+   "name": "Kettle"
+  },
+  "b": {
+   "name": "Pan"
+  },
+  "answer": "An electric kettle usually boils the same amount of water faster because it delivers heat efficiently into enclosed water, often at higher power.",
+  "stops": [
+   {
+    "say": "We follow heat from a kettle element and an electric hob, both preparing to make water rather restless.",
+    "a": {
+     "at": "element",
+     "as": "made",
+     "label": "Kettle element heats"
+    },
+    "b": {
+     "at": "hob",
+     "as": "made",
+     "label": "Hob ring heats"
+    }
+   },
+   {
+    "say": "The kettle transfers heat straight into its water; the hob must first heat the pan.",
+    "a": {
+     "at": "kettle",
+     "as": "soak",
+     "label": "Water absorbs heat"
+    },
+    "b": {
+     "at": "panside",
+     "as": "conduct",
+     "label": "Metal carries heat"
+    }
+   },
+   {
+    "say": "The kettle's enclosure limits heat loss. The pan also warms its water, but speed depends on power, water quantity, and lids.",
+    "a": {
+     "at": "kettle",
+     "as": "store",
+     "label": "Water grows hotter"
+    },
+    "b": {
+     "at": "pan",
+     "as": "soak",
+     "label": "Water absorbs heat"
+    }
+   }
+  ],
+  "closing": "More heating power reaching the water, with less escaping, usually gives the kettle a head start.",
+  "conclusion": "Efficient heating usually wins"
+ },
+ "voice": [
+  5.8,
+  4.8,
+  8.1,
+  5.6
+ ],
+ "effort": "low",
+ "codex_s": 14.3,
+ "issues": []
+}

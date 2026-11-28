@@ -1,0 +1,45 @@
+{
+ "question": "Is renting or buying a home usually cheaper in the short term?",
+ "form": {
+  "story": "compare",
+  "title": "The Short-Term Home Bill",
+  "answer": "Renting is usually cheaper in the short term because buying adds upfront costs that take time to spread out.",
+  "set": "city",
+  "ground": "teal",
+  "conclusion": "Renting usually costs less upfront",
+  "a": {
+   "picture": "key",
+   "name": "Renting",
+   "note": "Usually lower upfront costs"
+  },
+  "b": {
+   "picture": "house",
+   "name": "Buying",
+   "note": "Closing costs and upkeep"
+  },
+  "test": "bars",
+  "a_value": 35,
+  "b_value": 75,
+  "say": [
+   "For a short stay, renting usually puts less pressure on your budget.",
+   "Renters usually pay rent and a deposit, with fewer repair bills.",
+   "Buyers need a down payment, which builds equity, plus closing costs and money for upkeep.",
+   "These bars illustrate the usual upfront cash difference; they are not measured prices.",
+   "Local prices matter, but buying and selling costs often make renting cheaper over shorter stays."
+  ]
+ },
+ "voice": [
+  4.1,
+  3.9,
+  5.7,
+  5.2,
+  5.6
+ ],
+ "scriptChars": 869,
+ "timing": {
+  "firstPicture_s": 11.1,
+  "codex_s": 11.1
+ },
+ "effort": "low",
+ "issues": []
+}

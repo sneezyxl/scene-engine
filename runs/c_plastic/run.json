@@ -1,0 +1,53 @@
+{
+ "question": "Why does a metal handle burn you but a plastic pan handle does not?",
+ "form": {
+  "story": "compare",
+  "thing": "heat",
+  "set": "kitchen",
+  "a": {
+   "name": "Metal handle"
+  },
+  "b": {
+   "name": "Plastic handle"
+  },
+  "answer": "Metal carries heat to your hand quickly, while plastic slows heat transfer and usually stays cooler.",
+  "stops": [
+   {
+    "say": "We are following heat toward a metal spoon handle and a plastic pan handle from the same hot pan.",
+    "a": {
+     "at": "spoon",
+     "as": "conduct",
+     "label": "Heat enters metal"
+    },
+    "b": {
+     "at": "panside",
+     "as": "conduct",
+     "label": "Heat crosses pan"
+    }
+   },
+   {
+    "say": "Heat travels readily through metal, making its handle hot enough to burn; it travels much more slowly through plastic.",
+    "a": {
+     "at": "handle",
+     "as": "conduct",
+     "label": "Heat travels quickly"
+    },
+    "b": {
+     "at": "panhandle",
+     "as": "slow",
+     "label": "Heat travels slowly"
+    }
+   }
+  ],
+  "closing": "Plastic slows heat; it does not stop it completely. A plastic handle can still become dangerously hot.",
+  "conclusion": "Metal transfers heat faster"
+ },
+ "voice": [
+  5.2,
+  6.8,
+  6.5
+ ],
+ "effort": "low",
+ "codex_s": 13.5,
+ "issues": []
+}

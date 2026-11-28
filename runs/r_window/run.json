@@ -1,0 +1,48 @@
+{
+ "question": "Why can people outside see into a lit room at night, but you can't see out?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "People outside see light escaping your room, while you mostly see bright indoor reflections that overwhelm the dim outdoor view.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow light from your lamp toward the night window, with a small detour."
+   },
+   {
+    "at": "wall",
+    "as": "scatter",
+    "label": "Wall scatters light",
+    "say": "The bright wall scatters our light toward the glass. Light from other indoor surfaces heads there too."
+   },
+   {
+    "at": "window",
+    "as": "bounce",
+    "label": "Glass reflects some",
+    "say": "Most room light passes through, letting people outside see in. Our little portion reflects back into the room."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Reflection dominates",
+    "say": "Our light reaches your eye. Dim outdoor light arrives too, but the brighter indoor reflection makes it difficult to distinguish."
+   }
+  ],
+  "closing": "The glass works both ways. Turning down your room lights makes the outdoor view easier to see.",
+  "conclusion": "Brightness makes the difference"
+ },
+ "voice": [
+  3.8,
+  5.5,
+  6.8,
+  7.1,
+  5.6
+ ],
+ "effort": "low",
+ "codex_s": 19.8,
+ "issues": []
+}

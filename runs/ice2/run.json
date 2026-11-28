@@ -1,0 +1,161 @@
+{
+ "question": "Why does ice float on water?",
+ "script": {
+  "title": "Ice Makes Room",
+  "answer": "Ice floats because freezing arranges water molecules into an open structure that makes ice less dense than liquid water.",
+  "set": "lab",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "Here is ice floating on water, quietly refusing to sink.",
+    "do": [
+     [
+      "enter",
+      "guide",
+      15
+     ],
+     [
+      "show",
+      "water",
+      "water",
+      65,
+      24,
+      "large"
+     ],
+     [
+      "show",
+      "ice",
+      "ice",
+      65,
+      65,
+      "small"
+     ],
+     [
+      "move",
+      "ice",
+      65,
+      40
+     ],
+     [
+      "point",
+      "guide",
+      "ice"
+     ]
+    ]
+   },
+   {
+    "say": "When water freezes, hydrogen bonds hold its molecules in an open crystal structure.",
+    "do": [
+     [
+      "hide",
+      "water"
+     ],
+     [
+      "hide",
+      "ice"
+     ],
+     [
+      "show",
+      "crystal",
+      "ice",
+      65,
+      48,
+      "medium"
+     ],
+     [
+      "grow",
+      "crystal",
+      "large"
+     ],
+     [
+      "label",
+      "crystal",
+      "Open molecular structure"
+     ]
+    ]
+   },
+   {
+    "say": "That structure takes up more space for the same mass. Ice is therefore less dense than liquid water.",
+    "do": [
+     [
+      "point",
+      "guide",
+      "crystal"
+     ],
+     [
+      "text",
+      "density",
+      35,
+      78,
+      "Same mass, more space"
+     ]
+    ]
+   },
+   {
+    "say": "It settles where the water it displaces weighs as much as it does, with a little ice above the surface.",
+    "do": [
+     [
+      "hide",
+      "density"
+     ],
+     [
+      "hide",
+      "crystal"
+     ],
+     [
+      "show",
+      "water2",
+      "water",
+      65,
+      24,
+      "large"
+     ],
+     [
+      "show",
+      "ice2",
+      "ice",
+      65,
+      48,
+      "small"
+     ],
+     [
+      "move",
+      "ice2",
+      65,
+      38
+     ],
+     [
+      "rest",
+      "guide"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  3.8,
+  5.1,
+  5.7,
+  5.6
+ ],
+ "scriptChars": 1126,
+ "timing": {
+  "firstPicture_s": 11.4,
+  "plain_s": 7.6,
+  "codex_s": 11.4,
+  "check_ms": 8.5
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 3,
+   "msg": "water and water2 sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 3,
+   "msg": "ice and ice2 sit on top of each other"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "question": "Why do we have seasons?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "huge",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Why We Have Seasons",
+  "answer": "We have seasons because Earth's tilted axis changes how directly sunlight hits each hemisphere and how long daylight lasts as Earth orbits.",
+  "place": "outside",
+  "ground": "navy",
+  "conclusion": "Tilt makes the seasons",
+  "steps": [
+   {
+    "say": "Earth spins around a tilted axis. As Earth travels around the Sun, that axis keeps pointing nearly the same direction.",
+    "picture": "globe",
+    "name": "Earth Stays Tilted"
+   },
+   {
+    "say": "When your hemisphere tilts toward the Sun, sunlight hits more directly and days last longer. That brings summer.",
+    "picture": "sun",
+    "name": "More Summer Sunlight"
+   },
+   {
+    "say": "When your hemisphere tilts away, sunlight arrives at a shallower angle and days are shorter. That brings winter.",
+    "picture": "snowflake",
+    "name": "Less Winter Sunlight"
+   },
+   {
+    "say": "Spring and autumn come between these extremes. The hemispheres have opposite seasons; Earth's changing distance from the Sun isn't the main cause.",
+    "picture": "leaf",
+    "name": "Seasons In Between"
+   }
+  ],
+  "close": {
+   "does": "talk",
+   "say": "Earth's tilt changes our sunlight through the year. That's why the seasons return."
+  }
+ },
+ "voice": [
+  7.2,
+  6.4,
+  6.4,
+  8.2,
+  4.7
+ ],
+ "scriptChars": 1401,
+ "timing": {
+  "firstPicture_s": 17.6,
+  "codex_s": 17.6
+ },
+ "effort": "low",
+ "issues": []
+}

@@ -1,0 +1,48 @@
+{
+ "question": "How does a mirror show you your reflection?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "A mirror shows your reflection by reflecting light from your face into your eyes.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow light from the lamp toward your face."
+   },
+   {
+    "at": "face",
+    "as": "scatter",
+    "label": "Your face scatters",
+    "say": "Your face scatters light in many directions. We follow the part travelling toward the mirror."
+   },
+   {
+    "at": "mirror",
+    "as": "bounce",
+    "label": "An orderly reflection",
+    "say": "The smooth mirror reflects light at the same angle it arrives, measured from a line perpendicular to its surface."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Your reflection appears",
+    "say": "The reflected light enters your eye. It appears to come from behind the mirror, where you see an image of yourself."
+   }
+  ],
+  "closing": "From lamp to face to mirror to eye, light carries the view back to you.",
+  "conclusion": "Reflected light reveals your face"
+ },
+ "voice": [
+  2.32,
+  5,
+  6.1,
+  6.2,
+  3.9
+ ],
+ "effort": "low",
+ "codex_s": 10.4,
+ "issues": []
+}

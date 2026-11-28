@@ -1,0 +1,44 @@
+{
+ "question": "How does the Space Station get oxygen?",
+ "form": {
+  "story": "chain",
+  "title": "Oxygen in Orbit",
+  "answer": "The International Space Station makes most of its oxygen by using electricity to split water, with extra oxygen delivered from Earth.",
+  "set": "lab",
+  "ground": "navy",
+  "conclusion": "Water becomes breathable oxygen",
+  "steps": [
+   {
+    "picture": "water",
+    "name": "Water supply"
+   },
+   {
+    "picture": "bolt",
+    "name": "Electricity splits water"
+   },
+   {
+    "picture": "flask",
+    "name": "Oxygen for breathing"
+   }
+  ],
+  "say": [
+   "The station uses water delivered from Earth and recovered from moisture and wastewater. Yes, yesterday’s water gets another job.",
+   "Electricity splits water into oxygen and hydrogen in a process called electrolysis.",
+   "The oxygen enters the cabin air for astronauts to breathe; the hydrogen is vented or used to help recover water.",
+   "Delivered oxygen provides another supply. In orbit, even breathing takes a little engineering."
+  ]
+ },
+ "voice": [
+  7.6,
+  5.3,
+  6.3,
+  5.8
+ ],
+ "scriptChars": 855,
+ "timing": {
+  "firstPicture_s": 16.8,
+  "codex_s": 16.8
+ },
+ "effort": "low",
+ "issues": []
+}

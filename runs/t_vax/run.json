@@ -1,0 +1,56 @@
+{
+ "question": "How does a vaccine teach your body to fight a virus?",
+ "form": {
+  "story": "chain",
+  "title": "A practice run for immunity",
+  "answer": "A vaccine safely introduces a virus's features so your immune system learns to recognize it and respond faster later.",
+  "set": "clinic",
+  "ground": "teal",
+  "conclusion": "Practice builds immune memory",
+  "steps": [
+   {
+    "picture": "syringe",
+    "name": "Meet a harmless clue"
+   },
+   {
+    "picture": "magnifier",
+    "name": "Recognize the target"
+   },
+   {
+    "picture": "shield",
+    "name": "Build defenses"
+   },
+   {
+    "picture": "book",
+    "name": "Keep a memory"
+   },
+   {
+    "picture": "bolt",
+    "name": "Respond faster"
+   }
+  ],
+  "say": [
+   "A vaccine delivers a harmless form or piece of a virus, or instructions for making a piece.",
+   "Your immune system recognizes these unfamiliar features and starts learning what to target.",
+   "It trains cells and makes antibodies that can help fight the virus.",
+   "Some trained cells remain as memory cells, keeping a useful record of the target.",
+   "If the virus arrives later, those cells help your immune system respond faster, often preventing serious illness.",
+   "Vaccines give your immune system practice without the risks of the full infection."
+  ]
+ },
+ "voice": [
+  5.5,
+  5.1,
+  3.8,
+  4.9,
+  7,
+  4.5
+ ],
+ "scriptChars": 1057,
+ "timing": {
+  "firstPicture_s": 12.9,
+  "codex_s": 12.9
+ },
+ "effort": "low",
+ "issues": []
+}

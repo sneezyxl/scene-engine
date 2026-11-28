@@ -1,0 +1,62 @@
+{
+ "question": "Why can you not cool the kitchen by leaving the fridge door open?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "An open fridge returns the heat it removes to the kitchen, plus extra heat from the electricity it uses.",
+  "stops": [
+   {
+    "at": "air",
+    "as": "carry",
+    "label": "Warm kitchen air",
+    "say": "We follow heat in the kitchen air as it drifts into the open fridge."
+   },
+   {
+    "at": "freezer",
+    "as": "soak",
+    "label": "Cold pipes absorb",
+    "say": "Heat flows into the cold refrigerant inside the pipes. This part really does cool the air."
+   },
+   {
+    "at": "pipe",
+    "as": "carry",
+    "label": "Heat rides along",
+    "say": "The moving refrigerant carries our heat toward the compressor at the back."
+   },
+   {
+    "at": "compressor",
+    "as": "squeeze",
+    "label": "Compression adds energy",
+    "say": "The compressor uses electricity to squeeze the refrigerant, adding energy and making it hotter than the room."
+   },
+   {
+    "at": "coils",
+    "as": "release",
+    "label": "Heat comes back",
+    "say": "The warm coils release our heat into the kitchen, along with the energy added by the compressor."
+   },
+   {
+    "at": "air",
+    "as": "spread",
+    "label": "Warmer kitchen air",
+    "say": "The heat spreads through the room. The fridge keeps working, and the kitchen gains heat overall."
+   }
+  ],
+  "closing": "The whole route stays inside the kitchen. Cooling one part warms another, with an extra helping from electricity.",
+  "conclusion": "Open fridge, warmer kitchen"
+ },
+ "voice": [
+  3.5,
+  5.2,
+  3.8,
+  6,
+  5.1,
+  5.3,
+  6.6
+ ],
+ "effort": "low",
+ "codex_s": 18.3,
+ "issues": []
+}

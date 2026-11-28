@@ -1,0 +1,32 @@
+{
+ "question": "How does a toaster make toast?",
+ "note": "Hand-written test of the kitchen place and power. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "power",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "Electric current is pushed through thin wires that resist it, so they get red hot and the heat browns the bread.",
+  "stops": [
+   {
+    "at": "socket",
+    "as": "supply",
+    "label": "From the socket",
+    "say": "Follow the electric power, coming in at the wall socket."
+   },
+   {
+    "at": "toaster",
+    "as": "warm",
+    "label": "Hot wires",
+    "say": "It is pushed through thin wires that resist it, so they glow red hot."
+   }
+  ],
+  "closing": "Each pass of current leaves a little heat in the wires, and the heat browns the bread.",
+  "conclusion": "Power becomes heat"
+ },
+ "voice": [
+  3.3,
+  3.8,
+  4.5
+ ]
+}

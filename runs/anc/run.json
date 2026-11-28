@@ -1,0 +1,216 @@
+{
+ "question": "How do noise-cancelling headphones work?",
+ "script": {
+  "title": "A little well-timed opposition",
+  "answer": "Noise-cancelling headphones use microphones to detect ambient sound and speakers to produce opposing sound waves that reduce noise at your ears.",
+  "set": "lab",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "Outside noise arrives as pressure waves. Your ears were not consulted.",
+    "do": [
+     [
+      "show",
+      "noise",
+      "wave",
+      15,
+      55,
+      20
+     ],
+     [
+      "show",
+      "ear",
+      "ear",
+      85,
+      55,
+      18
+     ],
+     [
+      "move",
+      "noise",
+      40,
+      55
+     ]
+    ]
+   },
+   {
+    "say": "Tiny microphones on the headphones sample that noise, giving their electronics something useful to complain about.",
+    "do": [
+     [
+      "show",
+      "headphones",
+      "headphones",
+      65,
+      65,
+      25
+     ],
+     [
+      "show",
+      "microphone",
+      "phone",
+      35,
+      80,
+      12
+     ],
+     [
+      "label",
+      "microphone",
+      "Microphone"
+     ],
+     [
+      "arrow",
+      "sample",
+      43,
+      78,
+      "right",
+      "Noise sample"
+     ]
+    ]
+   },
+   {
+    "say": "The electronics drive speakers to make opposing pressure waves, timed to reduce the unwanted sound at your ears.",
+    "do": [
+     [
+      "hide",
+      "sample"
+     ],
+     [
+      "show",
+      "opposing",
+      "wave",
+      65,
+      40,
+      20
+     ],
+     [
+      "label",
+      "opposing",
+      "Opposing wave"
+     ],
+     [
+      "move",
+      "noise",
+      77,
+      55
+     ],
+     [
+      "move",
+      "opposing",
+      77,
+      55
+     ],
+     [
+      "grow",
+      "noise",
+      8
+     ],
+     [
+      "grow",
+      "opposing",
+      8
+     ]
+    ]
+   },
+   {
+    "say": "Steady rumbles are easier to cancel than sudden voices. The ear cushions also physically block some sound. A sensible partnership.",
+    "do": [
+     [
+      "hide",
+      "microphone"
+     ],
+     [
+      "hide",
+      "noise"
+     ],
+     [
+      "hide",
+      "opposing"
+     ],
+     [
+      "move",
+      "headphones",
+      85,
+      60
+     ],
+     [
+      "show",
+      "rumble",
+      "wave",
+      20,
+      55,
+      18
+     ],
+     [
+      "move",
+      "rumble",
+      55,
+      55
+     ],
+     [
+      "grow",
+      "rumble",
+      5
+     ],
+     [
+      "text",
+      "quiet",
+      45,
+      82,
+      "Less noise, not silence"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  4.3,
+  6.4,
+  6.5,
+  8.1
+ ],
+ "scriptChars": 1382,
+ "timing": {
+  "firstPicture_s": 14.7,
+  "plain_s": 6.7,
+  "codex_s": 14.7,
+  "check_ms": 2.6
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 1,
+   "msg": "noise and headphones sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 2,
+   "msg": "noise and opposing sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 2,
+   "msg": "headphones and opposing sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 2,
+   "msg": "ear and opposing sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 2,
+   "msg": "noise and ear sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 3,
+   "msg": "headphones and rumble sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 3,
+   "msg": "ear and rumble sit on top of each other"
+  }
+ ]
+}

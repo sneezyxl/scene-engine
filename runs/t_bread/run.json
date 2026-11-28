@@ -1,0 +1,44 @@
+{
+ "question": "Why does bread dough rise?",
+ "form": {
+  "story": "chain",
+  "title": "Why Dough Rises",
+  "answer": "Bread dough rises because yeast consumes sugars and releases carbon dioxide gas that gets trapped in the dough.",
+  "set": "kitchen",
+  "ground": "ochre",
+  "conclusion": "Trapped gas lifts dough",
+  "steps": [
+   {
+    "picture": "atom",
+    "name": "Yeast feeds"
+   },
+   {
+    "picture": "cloud",
+    "name": "Gas forms"
+   },
+   {
+    "picture": "bread",
+    "name": "Dough expands"
+   }
+  ],
+  "say": [
+   "Yeast in the dough consumes sugars, including sugars released from flour's starch.",
+   "As yeast feeds, it releases carbon dioxide gas, which collects in tiny bubbles.",
+   "The dough's stretchy gluten network traps the gas, allowing those bubbles to expand and lift the dough.",
+   "The dough grows because it holds gas. Yeast does the feeding; bubbles do the lifting."
+  ]
+ },
+ "voice": [
+  4.9,
+  5.8,
+  5.7,
+  5.1
+ ],
+ "scriptChars": 739,
+ "timing": {
+  "firstPicture_s": 7.3,
+  "codex_s": 7.3
+ },
+ "effort": "low",
+ "issues": []
+}

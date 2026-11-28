@@ -1,0 +1,48 @@
+{
+ "question": "Why can you see yourself in a dark window at night?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "You see yourself because window glass reflects some room light, and the dark outdoors makes that reflection easier to notice.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow light from the lamp's hot filament toward your face."
+   },
+   {
+    "at": "face",
+    "as": "scatter",
+    "label": "Your face scatters",
+    "say": "Your face scatters the lamp's light in many directions. We follow some heading toward the window."
+   },
+   {
+    "at": "window",
+    "as": "bounce",
+    "label": "Glass reflects some",
+    "say": "Glass lets much of the light through, but reflects some back into the room. We follow that reflected light."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Your reflection appears",
+    "say": "The reflected light enters your eye. With little light arriving from outdoors, your reflection stands out."
+   }
+  ],
+  "closing": "The whole route runs from lamp to face to glass to eye. Darkness outside makes the reflection easier to see.",
+  "conclusion": "Glass reflects; darkness helps."
+ },
+ "voice": [
+  3.2,
+  5.2,
+  6.2,
+  5.9,
+  6
+ ],
+ "effort": "low",
+ "codex_s": 12.1,
+ "issues": []
+}

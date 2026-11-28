@@ -1,0 +1,18 @@
+/* The frame around every scene: a thin band with where you are, the picture, and the words on their own strip so moving pictures never fight the text. */
+.stagebox { position: relative; width: 100%; border-radius: 8px; overflow: hidden; background: #10151f; --band: #e0b04f; --bandInk: #18202c; --seg1: #18202c; --seg2: rgba(24, 32, 44, .68); }
+.band { display: flex; align-items: stretch; height: clamp(22px, 3.6vw, 34px); background: var(--band); color: var(--bandInk); font: 700 clamp(9px, 1.25vw, 12px)/1 "Avenir Next", "Futura", "Century Gothic", "Helvetica Neue", -apple-system, sans-serif; letter-spacing: .12em; text-transform: uppercase; transition: background .5s; }
+.band .crumbs { display: flex; align-items: center; gap: 0; padding-left: clamp(8px, 1.6vw, 16px); min-width: 0; }
+.band .crumb { display: flex; align-items: center; height: 62%; padding: 0 1.05em 0 1.25em; color: #f6f1e4; background: var(--seg1); clip-path: polygon(0 0, calc(100% - .55em) 0, 100% 50%, calc(100% - .55em) 100%, 0 100%, .55em 50%); margin-left: -.42em; white-space: nowrap; }
+.band .crumb:first-child { clip-path: polygon(0 0, calc(100% - .55em) 0, 100% 50%, calc(100% - .55em) 100%, 0 100%); margin-left: 0; padding-left: .9em; }
+.band .crumb + .crumb { background: var(--seg2); }
+.band .gap { flex: 1; }
+.band .count { display: flex; align-items: center; padding-right: clamp(8px, 1.6vw, 16px); font-variant-numeric: tabular-nums; letter-spacing: .06em; white-space: nowrap; }
+.band .ticks { display: flex; align-items: center; gap: 3px; padding-right: clamp(8px, 1.6vw, 16px); }
+.band .ticks button { width: clamp(16px, 2.2vw, 22px); height: 40%; padding: 0; border: 0; background: var(--bandInk); opacity: .25; cursor: pointer; }
+.band .ticks button[aria-current="true"] { opacity: 1; }
+.progress { height: 2px; background: rgba(255, 255, 255, .12); }
+.progress i { display: block; height: 100%; width: 100%; background: var(--band); transform-origin: left; transform: scaleX(0); }
+.words { display: flex; align-items: center; min-height: clamp(50px, 8.6vw, 82px); padding: clamp(6px, 1vw, 10px) clamp(12px, 2.4vw, 26px); background: #10151f; color: #f6f1e4; font: 600 clamp(15px, 2.25vw, 23px)/1.26 "Avenir Next", "Futura", "Century Gothic", "Helvetica Neue", -apple-system, sans-serif; }
+.words span { animation: wordsIn .22s ease-out; }
+@keyframes wordsIn { from { opacity: .15; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .words span { animation: none; } }

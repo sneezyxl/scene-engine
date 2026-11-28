@@ -1,0 +1,50 @@
+{
+ "question": "How do brakes stop a car?",
+ "form": {
+  "story": "chain",
+  "title": "How brakes stop a car",
+  "answer": "Brakes press pads against rotating discs, using friction to turn the car’s motion into heat and slow its wheels.",
+  "set": "workshop",
+  "ground": "slate",
+  "conclusion": "Motion becomes heat",
+  "steps": [
+   {
+    "picture": "car",
+    "name": "Press the pedal"
+   },
+   {
+    "picture": "gear",
+    "name": "Pads grip discs"
+   },
+   {
+    "picture": "flame",
+    "name": "Friction makes heat"
+   },
+   {
+    "picture": "road",
+    "name": "Tyres grip the road"
+   }
+  ],
+  "say": [
+   "Pressing the brake pedal sends pressure through fluid to the brakes at the wheels.",
+   "The brakes squeeze pads against discs that turn with the wheels, resisting their rotation.",
+   "Friction turns energy from the car’s motion into heat in the brakes.",
+   "The tyres grip the road, allowing the slowing wheels to slow the whole car to a stop.",
+   "Brakes turn motion into heat; tyre grip helps finish the job."
+  ]
+ },
+ "voice": [
+  4.1,
+  5.1,
+  3.7,
+  4.6,
+  3.8
+ ],
+ "scriptChars": 845,
+ "timing": {
+  "firstPicture_s": 10.2,
+  "codex_s": 10.2
+ },
+ "effort": "low",
+ "issues": []
+}

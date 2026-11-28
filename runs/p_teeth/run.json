@@ -1,0 +1,89 @@
+{
+ "question": "Why do kids lose their baby teeth?",
+ "form": {
+  "story": "plan",
+  "kind": "analogy",
+  "visible": "hidden",
+  "show": "analogy",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Making Room for Grown-Up Teeth",
+  "answer": "Kids lose baby teeth because their roots gradually dissolve, letting the teeth loosen and make room for permanent teeth.",
+  "place": "workshop",
+  "ground": "teal",
+  "conclusion": "Making room for permanent teeth",
+  "steps": [
+   {
+    "say": "Baby teeth help you chew and speak while your mouth grows.",
+    "picture": "box",
+    "name": "First teeth"
+   },
+   {
+    "say": "As permanent teeth develop underneath, the body gradually breaks down the baby teeth’s roots.",
+    "picture": "gear",
+    "name": "Roots break down"
+   },
+   {
+    "say": "Without those roots holding firmly, baby teeth wobble and fall out. Permanent teeth then come through.",
+    "picture": "box",
+    "name": "New teeth arrive"
+   }
+  ],
+  "analogy": {
+   "says": "Think of it like replacing starter gear.",
+   "cast": [
+    {
+     "id": "helper",
+     "role": "construction"
+    },
+    {
+     "id": "builder",
+     "role": "mechanic"
+    }
+   ],
+   "beats": [
+    {
+     "who": "helper",
+     "does": "hold",
+     "thing": "box",
+     "say": "Imagine this box is a baby tooth: useful now, with a replacement developing below."
+    },
+    {
+     "who": "builder",
+     "does": "crouch",
+     "say": "Its roots act like anchors. Your body gradually breaks them down."
+    },
+    {
+     "who": "helper",
+     "does": "walk",
+     "to": "left",
+     "say": "Once those anchors are mostly gone, the tooth loosens and eventually leaves its spot."
+    },
+    {
+     "who": "builder",
+     "does": "present",
+     "thing": "box",
+     "to": "helper",
+     "say": "The permanent tooth comes through to take its place. The boxes are pretend; your teeth do this naturally."
+    }
+   ]
+  },
+  "close": {
+   "does": "talk",
+   "say": "A wobbly baby tooth usually means your mouth is making room for its next set."
+  }
+ },
+ "voice": [
+  5.4,
+  4,
+  4.8,
+  6.1
+ ],
+ "scriptChars": 2089,
+ "timing": {
+  "firstPicture_s": 24.6,
+  "codex_s": 24.6
+ },
+ "effort": "low",
+ "issues": []
+}

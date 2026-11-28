@@ -1,0 +1,46 @@
+{
+ "question": "How does a kettle know when to switch itself off?",
+ "note": "Hand-written test of the steam channel and two-metal strip. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "Once the water boils, steam is let down a thin channel to a strip of two metals by the switch; the hot strip bends and snaps the switch off.",
+  "stops": [
+   {
+    "at": "element",
+    "as": "made",
+    "label": "Made in the element",
+    "say": "Follow one bit of heat, made in the kettle's element."
+   },
+   {
+    "at": "kettle",
+    "as": "store",
+    "label": "In the water",
+    "say": "It warms the water, until the water boils and fills the top with steam."
+   },
+   {
+    "at": "tube",
+    "as": "carry",
+    "label": "Down the channel",
+    "say": "Steam carries it down a thin channel inside the handle, to the switch."
+   },
+   {
+    "at": "sensor",
+    "as": "expand",
+    "label": "The strip bends",
+    "say": "It warms a strip made of two metals. One swells more than the other, so the strip bends, and snaps the switch off."
+   }
+  ],
+  "closing": "No clock, no chip. Only boiling makes enough steam to bend the strip.",
+  "conclusion": "Steam bends a strip"
+ },
+ "voice": [
+  3.1,
+  4.1,
+  4.1,
+  7.1,
+  4.2
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "question": "Why is a shadow dark but not completely black?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "A shadow is dark because something blocks direct light, but light scattered from nearby surfaces can still reach it.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We are following light from a lamp to the floor in a chair's shadow."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "An open route",
+    "say": "Our light travels toward the wall. The chair blocks other light heading directly toward the floor behind it."
+   },
+   {
+    "at": "wall",
+    "as": "scatter",
+    "label": "A different direction",
+    "say": "The pale wall scatters light in many directions. Our light heads toward the shaded floor, passing around the chair."
+   },
+   {
+    "at": "shadow",
+    "as": "scatter",
+    "label": "Some light arrives",
+    "say": "The floor receives less light here, but some still arrives from the wall. Our light scatters again, toward the reader."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Dark remains visible",
+    "say": "Our light enters the reader's eye. The shaded floor looks dim, but it is still visible."
+   }
+  ],
+  "closing": "Blocking direct light makes a shadow; scattered light keeps it from being completely black.",
+  "conclusion": "Shadows still receive light"
+ },
+ "voice": [
+  3.3,
+  5.6,
+  6.9,
+  6.5,
+  4.8,
+  5.1
+ ],
+ "effort": "low",
+ "codex_s": 13,
+ "issues": []
+}

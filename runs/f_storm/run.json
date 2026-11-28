@@ -1,0 +1,62 @@
+{
+ "question": "Why do clouds go dark before it rains?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "weather",
+  "loop": false,
+  "answer": "Rain clouds often look dark underneath because their thick layers of water droplets or ice let less sunlight reach their bases.",
+  "stops": [
+   {
+    "at": "sea",
+    "as": "liquid",
+    "label": "Sunlit water",
+    "say": "We follow a little water from the sea into a growing rain cloud."
+   },
+   {
+    "at": "air",
+    "as": "vapour",
+    "label": "Invisible traveller",
+    "say": "Our water evaporates into invisible vapour and rises with warm air."
+   },
+   {
+    "at": "high",
+    "as": "droplet",
+    "label": "Cooling down",
+    "say": "As the air cools, our water condenses onto a tiny particle, becoming a cloud droplet."
+   },
+   {
+    "at": "cloud",
+    "as": "cloud",
+    "label": "Thicker cloud",
+    "say": "The cloud grows thicker. Its droplets scatter sunlight in many directions, leaving less to reach the bottom."
+   },
+   {
+    "at": "cloud",
+    "as": "merge",
+    "label": "Dim below",
+    "say": "Underneath, the cloud looks dark. Our droplet joins others and grows; the water itself has not turned grey."
+   },
+   {
+    "at": "fall",
+    "as": "fall",
+    "label": "Rain begins",
+    "say": "Now large enough to fall out of the cloud, our drop becomes rain. A dark cloud does not always deliver."
+   }
+  ],
+  "closing": "The route leads through a deep cloud: plenty of water overhead, less sunlight underneath.",
+  "conclusion": "Thicker clouds, darker bases"
+ },
+ "voice": [
+  3.4,
+  3.9,
+  5.6,
+  6.4,
+  6.9,
+  6.2,
+  5.1
+ ],
+ "effort": "low",
+ "codex_s": 16.5,
+ "issues": []
+}

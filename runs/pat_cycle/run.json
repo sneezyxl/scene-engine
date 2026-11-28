@@ -1,0 +1,49 @@
+{
+ "question": "How does a refrigerator keep food cold?",
+ "note": "Hand-written test of the cycle pattern. No model wrote this one.",
+ "form": {
+  "story": "plan",
+  "kind": "cycle",
+  "visible": "hidden",
+  "show": "real",
+  "audience": "adult",
+  "accurate": true,
+  "title": "Heat goes out the back",
+  "answer": "A fridge pumps heat out of the inside using a liquid that boils cold inside and is squeezed hot outside.",
+  "place": "kitchen",
+  "ground": "slate",
+  "conclusion": "Heat moved, not made",
+  "steps": [
+   {
+    "picture": "snowflake",
+    "name": "Boils, taking heat",
+    "say": "Inside, a special liquid boils at a very low temperature, soaking up heat from your food."
+   },
+   {
+    "picture": "gear",
+    "name": "Squeezed",
+    "say": "A pump squeezes that gas, which makes it hot."
+   },
+   {
+    "picture": "radiator",
+    "name": "Heat out the back",
+    "say": "Coils at the back let that heat escape into the kitchen."
+   },
+   {
+    "picture": "water",
+    "name": "Back to liquid",
+    "say": "Cooled again, it turns back into liquid and flows inside."
+   }
+  ],
+  "close": {
+   "say": "Round and round, all day, so the inside stays cold."
+  }
+ },
+ "voice": [
+  5.425079,
+  2.975374,
+  2.997188,
+  3.577143,
+  3.822404
+ ]
+}

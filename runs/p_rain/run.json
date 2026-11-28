@@ -1,0 +1,56 @@
+{
+ "question": "Why does it rain?",
+ "form": {
+  "story": "plan",
+  "kind": "cycle",
+  "visible": "everyday",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Why It Rains",
+  "answer": "Rain falls when water droplets or ice particles in clouds grow heavy enough to fall, reaching the ground as liquid water.",
+  "place": "outside",
+  "ground": "green",
+  "conclusion": "Water makes the rounds",
+  "steps": [
+   {
+    "say": "The sun warms water in oceans, lakes, and soil. Some evaporates into invisible water vapor in the air.",
+    "picture": "sun",
+    "name": "Water evaporates"
+   },
+   {
+    "say": "As moist air rises and cools, water vapor condenses into tiny droplets. These droplets, sometimes with ice crystals, form clouds.",
+    "picture": "cloud",
+    "name": "Clouds form"
+   },
+   {
+    "say": "Cloud droplets join together, or ice crystals grow. Once large enough, they fall. Ice often melts on the way down.",
+    "picture": "raincloud",
+    "name": "Rain falls"
+   },
+   {
+    "say": "Rain collects in soil, rivers, lakes, and oceans. Water can evaporate again, keeping the cycle going.",
+    "picture": "water",
+    "name": "Water collects"
+   }
+  ],
+  "close": {
+   "does": "hold",
+   "say": "A cloud holds tiny drops. Rain begins when drops or ice particles grow large enough to fall."
+  }
+ },
+ "voice": [
+  6.8,
+  9.1,
+  7.6,
+  7.5,
+  5.8
+ ],
+ "scriptChars": 1118,
+ "timing": {
+  "firstPicture_s": 11.4,
+  "codex_s": 11.4
+ },
+ "effort": "low",
+ "issues": []
+}

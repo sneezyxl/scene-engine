@@ -1,0 +1,56 @@
+{
+ "question": "What causes ocean tides?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "huge",
+  "show": "real",
+  "audience": "adult",
+  "accurate": true,
+  "title": "What causes ocean tides?",
+  "answer": "Tides come mainly from differences in the Moon’s gravitational pull across Earth, with the Sun contributing too.",
+  "place": "outside",
+  "ground": "navy",
+  "conclusion": "Gravity drives the tides",
+  "steps": [
+   {
+    "say": "The Moon pulls more strongly on Earth’s nearby ocean than on Earth’s center, and less strongly on the faraway ocean.",
+    "picture": "moon",
+    "name": "Uneven lunar pull"
+   },
+   {
+    "say": "Those differences stretch the oceans into two broad tidal bulges, one toward the Moon and one on the opposite side.",
+    "picture": "globe",
+    "name": "Two tidal bulges"
+   },
+   {
+    "say": "The Sun adds its own tidal pull. When Sun, Earth, and Moon line up, the tidal range usually grows.",
+    "picture": "sun",
+    "name": "Solar contribution"
+   },
+   {
+    "say": "As Earth rotates, most coasts experience two high and two low tides each lunar day. Coastlines and ocean depths complicate this pattern.",
+    "picture": "wave",
+    "name": "Local rising water"
+   }
+  ],
+  "close": {
+   "does": "talk",
+   "say": "Uneven gravity creates tides; Earth’s rotation and ocean geography shape what happens at your beach."
+  }
+ },
+ "voice": [
+  6.1,
+  6.4,
+  6.6,
+  8.4,
+  6.1
+ ],
+ "scriptChars": 1366,
+ "timing": {
+  "firstPicture_s": 15.8,
+  "codex_s": 15.8
+ },
+ "effort": "low",
+ "issues": []
+}

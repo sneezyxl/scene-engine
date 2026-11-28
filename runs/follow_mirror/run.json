@@ -1,0 +1,46 @@
+{
+ "question": "How does a mirror show your face?",
+ "note": "Hand-written test of the face spot and mirror turn. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "Light from the lamp bounces off your face, the smooth mirror sends it straight back without scattering, and it enters your eye.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Made in the filament",
+    "say": "Follow one bit of light, made in the lamp's filament."
+   },
+   {
+    "at": "face",
+    "as": "scatter",
+    "label": "Off your face",
+    "say": "It lands on the reader's face and scatters off, carrying the colour of that spot."
+   },
+   {
+    "at": "mirror",
+    "as": "bounce",
+    "label": "Off the mirror",
+    "say": "The mirror is so smooth it sends the light back neatly, all in one direction."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Into your eye",
+    "say": "It arrives in the reader's eye. Millions like it, each from a different spot, make the face in the mirror."
+   }
+  ],
+  "closing": "A mirror doesn't hold a picture. It just returns the light, neatly.",
+  "conclusion": "Light returned, neatly"
+ },
+ "voice": [
+  3.1,
+  4.5,
+  4.4,
+  5.7,
+  4.2
+ ]
+}

@@ -1,0 +1,207 @@
+{
+ "question": "Why do parties keep getting louder?",
+ "script": {
+  "title": "Why parties get louder",
+  "answer": "Parties get louder because each person speaks up to be heard over everyone else, which makes it louder for all of them.",
+  "set": "room",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "Two guests, one quiet conversation. Nobody has raised anything but an eyebrow.",
+    "do": [
+     [
+      "enter",
+      "ana",
+      40,
+      "middle",
+      "dress"
+     ],
+     [
+      "enter",
+      "ben",
+      56,
+      "middle",
+      "suit"
+     ],
+     [
+      "show",
+      "plant",
+      "tree",
+      9,
+      0,
+      "medium",
+      "back"
+     ],
+     [
+      "bar",
+      "noise",
+      90,
+      12,
+      "noise"
+     ]
+    ]
+   },
+   {
+    "say": "More people arrive, and the background noise begins to climb.",
+    "do": [
+     [
+      "enter",
+      "cal",
+      70,
+      "back",
+      "sweater"
+     ],
+     [
+      "enter",
+      "dee",
+      25,
+      "front",
+      "coat"
+     ],
+     [
+      "enter",
+      "eve",
+      74,
+      "front",
+      "skirt"
+     ],
+     [
+      "bar",
+      "noise",
+      90,
+      38,
+      "noise"
+     ]
+    ]
+   },
+   {
+    "say": "So everyone speaks up, without noticing, just to be heard. Scientists call this the Lombard effect.",
+    "do": [
+     [
+      "enter",
+      "fay",
+      35,
+      "back",
+      "shirt"
+     ],
+     [
+      "point",
+      "ben",
+      "ana"
+     ],
+     [
+      "bar",
+      "noise",
+      90,
+      62,
+      "noise"
+     ],
+     [
+      "label",
+      "ben",
+      "a bit louder"
+     ],
+     [
+      "act",
+      "fay",
+      "chat"
+     ],
+     [
+      "act",
+      "dee",
+      "talk"
+     ]
+    ]
+   },
+   {
+    "say": "Which makes it louder for everyone else, who then speak up as well.",
+    "do": [
+     [
+      "point",
+      "ana",
+      "ben"
+     ],
+     [
+      "point",
+      "eve",
+      "dee"
+     ],
+     [
+      "bar",
+      "noise",
+      90,
+      84,
+      "noise"
+     ],
+     [
+      "label",
+      "eve",
+      "louder still"
+     ],
+     [
+      "act",
+      "cal",
+      "dance"
+     ]
+    ]
+   },
+   {
+    "say": "Nobody decided to shout. The room did it, one polite guest at a time.",
+    "do": [
+     [
+      "shrug",
+      "ben"
+     ],
+     [
+      "think",
+      "ana"
+     ],
+     [
+      "rest",
+      "eve"
+     ],
+     [
+      "bar",
+      "noise",
+      90,
+      100,
+      "noise"
+     ],
+     [
+      "act",
+      "dee",
+      "reach"
+     ]
+    ]
+   }
+  ],
+  "decor": [
+   {
+    "part": "bookcase",
+    "at": "far-left"
+   },
+   {
+    "part": "window",
+    "at": "center"
+   },
+   {
+    "part": "sofa",
+    "at": "right"
+   },
+   {
+    "part": "coatstand",
+    "at": "left"
+   }
+  ]
+ },
+ "voice": [
+  5.1,
+  3.7,
+  6.5,
+  4.1,
+  4.6
+ ],
+ "scriptChars": 1438,
+ "timing": {},
+ "note": "Hand-written by Claude to show people and depth. No model wrote this one."
+}

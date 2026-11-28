@@ -1,0 +1,41 @@
+{
+ "question": "How does water in the freezer turn into ice?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "Water in the freezer turns into ice as it loses heat to its colder surroundings and freezes.",
+  "stops": [
+   {
+    "at": "tap",
+    "as": "flow",
+    "label": "Water flows",
+    "say": "We follow a little water from the cold tap, on its way to an ice tray."
+   },
+   {
+    "at": "ice",
+    "as": "liquid",
+    "label": "Water cools",
+    "say": "In the freezer, our water loses heat to the colder tray and air. At first, it stays liquid."
+   },
+   {
+    "at": "ice",
+    "as": "ice",
+    "label": "Ice forms",
+    "say": "At its freezing point, continued heat loss lets water molecules settle into an ordered structure. Our water becomes solid ice."
+   }
+  ],
+  "closing": "The freezer keeps removing heat until the water has frozen. The tray supplies the shape.",
+  "conclusion": "Losing heat makes ice"
+ },
+ "voice": [
+  4.2,
+  5.7,
+  7.8,
+  4.9
+ ],
+ "effort": "low",
+ "codex_s": 13.6,
+ "issues": []
+}

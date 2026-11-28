@@ -1,0 +1,56 @@
+{
+ "question": "What does a firefighter do when the alarm goes off?",
+ "form": {
+  "story": "people",
+  "title": "The Alarm Goes Off",
+  "answer": "When the alarm goes off, a firefighter checks the emergency details, puts on protective gear, and heads out with the crew.",
+  "set": "workshop",
+  "ground": "slate",
+  "conclusion": "Ready to help",
+  "cast": [
+   {
+    "id": "Sam",
+    "role": "firefighter"
+   }
+  ],
+  "beats": [
+   {
+    "say": "The alarm signals a call for help. Sam checks where the crew is needed and what has been reported.",
+    "who": "Sam",
+    "does": "type"
+   },
+   {
+    "say": "Sam puts on protective gear suited to the call.",
+    "who": "Sam",
+    "does": "reach",
+    "label": "Get ready"
+   },
+   {
+    "say": "Sam heads to the fire engine and takes an assigned place with the crew.",
+    "who": "Sam",
+    "does": "walk",
+    "to": "right",
+    "thing": "firetruck"
+   },
+   {
+    "say": "On the way, Sam reviews the assignment. At the scene, the crew assesses the hazards and gets to work.",
+    "who": "Sam",
+    "does": "talk",
+    "label": "Follow the plan"
+   }
+  ]
+ },
+ "voice": [
+  5.8,
+  2.73,
+  3.7,
+  6.2
+ ],
+ "scriptChars": 842,
+ "timing": {
+  "firstPicture_s": 11.2,
+  "codex_s": 11.2
+ },
+ "effort": "low",
+ "issues": []
+}

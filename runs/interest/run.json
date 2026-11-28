@@ -1,0 +1,150 @@
+{
+ "question": "How does compound interest work?",
+ "script": {
+  "title": "Interest earns interest",
+  "answer": "Compound interest means earning interest on both your original savings and the interest already added.",
+  "set": "blank",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "Start with 100 dollars earning five percent interest each year. We will keep the rate steady and leave the money alone.",
+    "do": [
+     [
+      "show",
+      "savings",
+      "coin",
+      30,
+      40,
+      22
+     ],
+     [
+      "label",
+      "savings",
+      "$100"
+     ],
+     [
+      "show",
+      "clock",
+      "clock",
+      75,
+      65,
+      12
+     ]
+    ]
+   },
+   {
+    "say": "After one year, you earn five dollars. That interest joins your savings, making 105 dollars.",
+    "do": [
+     [
+      "show",
+      "interest",
+      "coin",
+      65,
+      40,
+      12
+     ],
+     [
+      "label",
+      "interest",
+      "$5"
+     ],
+     [
+      "move",
+      "interest",
+      38,
+      40
+     ],
+     [
+      "hide",
+      "interest"
+     ],
+     [
+      "label",
+      "savings",
+      "$105"
+     ],
+     [
+      "grow",
+      "savings",
+      25
+     ]
+    ]
+   },
+   {
+    "say": "Next year, five percent applies to all 105 dollars. You earn five dollars and twenty-five cents, including interest on last year's interest.",
+    "do": [
+     [
+      "shake",
+      "clock"
+     ],
+     [
+      "show",
+      "newinterest",
+      "coin",
+      65,
+      40,
+      14
+     ],
+     [
+      "label",
+      "newinterest",
+      "$5.25"
+     ],
+     [
+      "label",
+      "savings",
+      "$105 × 5%"
+     ]
+    ]
+   },
+   {
+    "say": "Your balance reaches 110 dollars and twenty-five cents. Repeat the process, and the growing balance earns more interest each year.",
+    "do": [
+     [
+      "move",
+      "newinterest",
+      38,
+      40
+     ],
+     [
+      "hide",
+      "newinterest"
+     ],
+     [
+      "grow",
+      "savings",
+      29
+     ],
+     [
+      "label",
+      "savings",
+      "$110.25"
+     ],
+     [
+      "arrow",
+      "growth",
+      60,
+      65,
+      "up",
+      "Interest earns interest"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  6.7,
+  6.9,
+  9.6,
+  8.2
+ ],
+ "scriptChars": 1276,
+ "timing": {
+  "firstPicture_s": 11.8,
+  "plain_s": 7,
+  "codex_s": 11.8,
+  "check_ms": 1.3
+ },
+ "effort": "low",
+ "issues": []
+}

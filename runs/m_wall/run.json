@@ -1,0 +1,55 @@
+{
+ "question": "Why does a mirror reflect your face but a white wall doesn't?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "Both reflect light, but a smooth mirror preserves your face's image, while a white wall scatters light in many directions.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow a little light from the lamp, taking a detour toward your face."
+   },
+   {
+    "at": "wall",
+    "as": "scatter",
+    "label": "Scattered reflection",
+    "say": "The white wall reflects our light in a random direction. Its tiny surface irregularities scatter incoming light, rather than preserving an image."
+   },
+   {
+    "at": "face",
+    "as": "scatter",
+    "label": "Face illuminated",
+    "say": "Our light reaches your face and scatters again. This time, it heads toward the mirror."
+   },
+   {
+    "at": "mirror",
+    "as": "bounce",
+    "label": "Orderly reflection",
+    "say": "The smooth mirror reflects light at matching incoming and outgoing angles, keeping the pattern from different parts of your face intact."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Image received",
+    "say": "Our light enters your eye alongside light from other parts of your face. Together, they let you see your reflection."
+   }
+  ],
+  "closing": "A wall returns light; a mirror's smooth surface also preserves the directional pattern needed to show your face.",
+  "conclusion": "Smoothness preserves the image"
+ },
+ "voice": [
+  4,
+  8.5,
+  5,
+  7.3,
+  6.3,
+  6.3
+ ],
+ "effort": "low",
+ "codex_s": 14.4,
+ "issues": []
+}

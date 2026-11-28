@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Places</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#141317;color:#ece8df;font:15px/1.45 -apple-system,sans-serif;padding:16px;max-width:1200px;margin:auto}h1{font-size:20px;font-weight:600;margin:0 0 4px}p{color:#a29c91;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}.card{position:relative;aspect-ratio:800/430;border-radius:8px;overflow:hidden}.card svg,.card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.card canvas,.card svg.f{pointer-events:none}.card b{position:absolute;left:10px;top:8px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:99px}.card .set{transition:none}.ctl{margin:10px 0}button{background:transparent;color:#ece8df;border:1px solid #3a3740;border-radius:99px;padding:6px 14px;min-height:36px;font:inherit;cursor:pointer;margin-right:6px}</style></head>
+<body><h1>Places</h1><p>Each place is a base set plus arrangements of the same objects. The theme button re-furnishes it, and casting fills it. Nothing here is chosen by a model.</p>
+<div class="ctl"><button id="again">Furnish again</button></div>
+<div class="grid" id="grid"></div>
+<script src="motion_clips.js?v=12"></script><script src="rig.js?v=13"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=9"></script><script src="kit_core.js?v=24"></script><script src="kit_story.js?v=29"></script><script src="kit_paper.js?v=29"></script><script src="people_data.js?v=10"></script><script src="kit_people3d.js?v=32"></script>
+<script>
+const Q=new URLSearchParams(location.search),GR=['teal','ochre','slate','coral','green','plum','navy'];
+const PROPS={living:[],bedroom:[],kitchen:[['show','k','kettle',60,0,'small','middle']],office:[['show','l','laptop',62,0,'small','middle']],classroom:[['show','g','globe',60,0,'small','middle']],workshop:[['show','t','toolbox',64,0,'medium','front']],clinic:[['show','p','pill',66,0,'small','middle']],shop:[['show','bt','bottle',60,0,'small','middle']],cafe:[['show','c','cup',60,0,'small','middle']],street:[['show','c','car',66,0,'medium','middle']],park:[['show','d','dog',66,0,'medium','front']],city:[['show','c','taxi',66,0,'medium','middle']],farm:[['show','t','tractor',66,0,'medium','middle']]};
+const only=Q.get('p'),names=Object.keys(SceneObjects.PLACES).filter(n=>!only||only.split(',').includes(n));let seed=+(Q.get('seed')||1);
+const cards=[];
+(async()=>{await People3D.load();
+function build(){const grid=document.getElementById('grid');grid.innerHTML='';cards.length=0;names.forEach((n,i)=>{const el=document.createElement('div');el.className='card';const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),cv=document.createElement('canvas'),f=document.createElementNS('http://www.w3.org/2000/svg','svg');f.setAttribute('class','f');for(const v of [s,f])v.setAttribute('preserveAspectRatio','xMidYMid slice');const b=document.createElement('b');b.textContent=n;el.append(s,cv,f,b);grid.appendChild(el);
+const script={title:n+seed,seed:n+seed,set:n,ground:GR[(i+seed)%GR.length],beats:[{say:'A quick look around the room.',do:[['enter','a',22,'middle'],['enter','b',38,'front'],...(PROPS[n]||[])]}]};
+const pick=(a=>{let x=(i*7+seed*13+1)>>>0;return r=>{x=(x*16807)%2147483647;return r[x%r.length]}})();script.decor=SceneObjects.layout(n,pick);script.furnished=true;
+const tl=SceneKit.compile(script,null),P=PaperKit.create(s,tl,{people3d:true,front:f}),r3=People3D.create(cv);cards.push({tl,P,r3,s,f});})}
+build();document.getElementById('again').onclick=()=>{seed++;build()};
+const W=800,H=430,vx=0,vy=-310;const t0=performance.now();function loop(n){const t=2+(n-t0)/1000%6;for(const c of cards){const r=c.P.draw(Math.min(t,c.tl.end));c.s.setAttribute('viewBox',`${vx} ${vy} ${W} ${H}`);c.f.setAttribute('viewBox',`${vx} ${vy} ${W} ${H}`);c.r3.draw([vx,vy,W,H],r.people,r.ground)}requestAnimationFrame(loop)}requestAnimationFrame(loop);document.title='ready'})();
+</script></body></html>

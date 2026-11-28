@@ -1,0 +1,41 @@
+{
+ "question": "Where does the electricity going into a fridge end up?",
+ "form": {
+  "story": "follow",
+  "thing": "power",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "We follow electricity into a fridge, where it runs the compressor and ultimately becomes heat in the kitchen.",
+  "stops": [
+   {
+    "at": "socket",
+    "as": "supply",
+    "label": "Power arrives",
+    "say": "Electrical energy comes from the wall socket. The fridge has work to do."
+   },
+   {
+    "at": "lead",
+    "as": "wire",
+    "label": "Along the cable",
+    "say": "The cable carries electrical energy to the fridge's motor."
+   },
+   {
+    "at": "compressor",
+    "as": "spin",
+    "label": "Electricity becomes motion",
+    "say": "The motor drives the compressor, helping move heat out of the fridge. Its energy ultimately becomes heat in the kitchen."
+   }
+  ],
+  "closing": "The kitchen receives both heat removed from the food and energy supplied as electricity.",
+  "conclusion": "Ultimately, it warms the kitchen"
+ },
+ "voice": [
+  4.3,
+  3.1,
+  6.6,
+  4.7
+ ],
+ "effort": "low",
+ "codex_s": 18,
+ "issues": []
+}

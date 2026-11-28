@@ -1,0 +1,56 @@
+{
+ "question": "How does a rainbow form?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "everyday",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "How a rainbow forms",
+  "answer": "A rainbow forms when sunlight bends, separates into colors, reflects inside raindrops, and bends again as it leaves.",
+  "place": "outside",
+  "ground": "navy",
+  "steps": [
+   {
+    "say": "With the Sun behind you and rain ahead, sunlight enters the falling drops.",
+    "picture": "sun",
+    "name": "Sun meets rain"
+   },
+   {
+    "say": "Light bends as it enters water. Different colors bend by different amounts, spreading the sunlight into colors.",
+    "picture": "water",
+    "name": "Colors spread apart"
+   },
+   {
+    "say": "Some light reflects from the back inside each drop, then bends again as it leaves.",
+    "picture": "raincloud",
+    "name": "Light turns back"
+   },
+   {
+    "say": "Different drops send different colors toward your eyes. Drops at the right angles trace a rainbow, with red outside and violet inside.",
+    "picture": "wave",
+    "name": "Colors form an arc"
+   }
+  ],
+  "conclusion": "Sunlight sorted by raindrops",
+  "close": {
+   "does": "talk",
+   "say": "Each rainbow is sunlight reaching your eyes after a small detour through rain."
+  }
+ },
+ "voice": [
+  4.1,
+  6.6,
+  4.7,
+  7.6,
+  4.2
+ ],
+ "scriptChars": 1081,
+ "timing": {
+  "firstPicture_s": 11.6,
+  "codex_s": 11.6
+ },
+ "effort": "low",
+ "issues": []
+}

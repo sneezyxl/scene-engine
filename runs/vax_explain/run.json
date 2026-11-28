@@ -1,0 +1,83 @@
+{
+ "question": "How does a vaccine teach your body to fight a virus?",
+ "note": "Hand-written test of the new worlds. No model wrote this one.",
+ "form": {
+  "story": "explain",
+  "title": "Practice for your immune system",
+  "answer": "A vaccine shows your immune system a harmless piece of a germ, so it learns the shape and can fight the real one fast.",
+  "set": "clinic",
+  "ground": "teal",
+  "conclusion": "Practice, then protection",
+  "cast": [
+   {
+    "id": "Ava"
+   },
+   {
+    "id": "nurse",
+    "role": "nurse"
+   }
+  ],
+  "shots": [
+   {
+    "world": "room",
+    "who": "nurse",
+    "does": "hold",
+    "thing": "syringe",
+    "say": "A nurse gives Ava a vaccine."
+   },
+   {
+    "world": "body",
+    "verb": "arrive",
+    "b": "piece",
+    "label": "A harmless piece",
+    "say": "Inside, it carries a harmless piece of a germ, not the germ itself."
+   },
+   {
+    "world": "body",
+    "verb": "learn",
+    "a": "memorycell",
+    "b": "piece",
+    "label": "Learning the shape",
+    "say": "White blood cells study its shape, and some become memory cells."
+   },
+   {
+    "world": "body",
+    "verb": "arrive",
+    "b": "germ",
+    "label": "The real germ",
+    "say": "Weeks later, the real germ shows up."
+   },
+   {
+    "world": "body",
+    "verb": "attach",
+    "a": "antibody",
+    "b": "germ",
+    "label": "Antibodies latch on",
+    "say": "This time the body knows it, and antibodies latch on fast."
+   },
+   {
+    "world": "body",
+    "verb": "engulf",
+    "a": "whitecell",
+    "b": "germ",
+    "label": "Cleared away",
+    "say": "Then a white blood cell swallows it up."
+   },
+   {
+    "world": "room",
+    "who": "Ava",
+    "does": "dance",
+    "say": "So Ava barely notices she was ever exposed."
+   }
+  ]
+ },
+ "voice": [
+  1.733107,
+  4.565941,
+  3.821859,
+  2.335782,
+  3.631565,
+  2.020272,
+  2.786576
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "question": "Why does your shadow get bigger when you move closer to the lamp?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "Moving closer to the lamp makes you block a wider spread of its light, casting a bigger shadow on the same wall.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light starts here",
+    "say": "We follow light from the lamp's filament, which sends light out in many directions."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Straight paths spread",
+    "say": "Our beam travels straight. Other beams leave at different angles, spreading farther apart as they travel."
+   },
+   {
+    "at": "chair",
+    "as": "block",
+    "label": "A wider shadow",
+    "say": "You stop our beam. Closer to the lamp, your body blocks a wider range of angles, leaving more wall without direct light."
+   }
+  ],
+  "closing": "Your body stays the same size; moving nearer the lamp enlarges the patch of wall its light cannot reach.",
+  "conclusion": "Closer lamp, bigger shadow"
+ },
+ "voice": [
+  4.7,
+  6.1,
+  7.4,
+  6
+ ],
+ "effort": "low",
+ "codex_s": 13.6,
+ "issues": []
+}

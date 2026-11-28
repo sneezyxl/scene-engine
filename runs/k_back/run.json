@@ -1,0 +1,62 @@
+{
+ "question": "Why is the back of a fridge warm?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "We follow heat from inside the fridge to its warm back coils, which release it along with energy added by the compressor.",
+  "stops": [
+   {
+    "at": "food",
+    "as": "store",
+    "label": "Heat inside food",
+    "say": "The milk is cool, but it still has thermal energy to give up."
+   },
+   {
+    "at": "freezer",
+    "as": "soak",
+    "label": "Colder pipes absorb",
+    "say": "Heat flows into colder refrigerant inside the pipes, helping keep the fridge cold."
+   },
+   {
+    "at": "pipe",
+    "as": "carry",
+    "label": "Gas carries energy",
+    "say": "The refrigerant carries that energy toward the compressor."
+   },
+   {
+    "at": "compressor",
+    "as": "squeeze",
+    "label": "Compression adds energy",
+    "say": "The compressor squeezes the gas. This takes work, adds energy, and raises its temperature above the room's."
+   },
+   {
+    "at": "coils",
+    "as": "release",
+    "label": "Warm back coils",
+    "say": "The hot refrigerant releases heat through the back coils into the cooler kitchen."
+   },
+   {
+    "at": "air",
+    "as": "spread",
+    "label": "Heat joins room",
+    "say": "The released heat spreads through the kitchen air."
+   }
+  ],
+  "closing": "The back is warm because the fridge sends heat into the kitchen, including energy added by its compressor.",
+  "conclusion": "Cold inside, warm behind"
+ },
+ "voice": [
+  3.4,
+  4.8,
+  2.77,
+  6.8,
+  4.1,
+  2.24,
+  5.7
+ ],
+ "effort": "low",
+ "codex_s": 10.6,
+ "issues": []
+}

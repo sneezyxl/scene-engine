@@ -1,0 +1,258 @@
+[
+ {
+  "id": "ice2",
+  "label": "Why does ice float on water?",
+  "question": "Why does ice float on water?",
+  "effort": "low",
+  "codex_s": 11.4,
+  "tokens": {
+   "input_tokens": 17238,
+   "cached_input_tokens": 16512,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 305,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1126,
+  "check_ms": 8.5,
+  "firstVoice_s": 1.69,
+  "allVoice_s": 1.71,
+  "firstPicture_s": 11.4,
+  "firstPictureWithVoice_s": 13.1,
+  "film_s": 23.2,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 2,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "warn",
+    "beat": 3,
+    "msg": "water and water2 sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 3,
+    "msg": "ice and ice2 sit on top of each other"
+   }
+  ],
+  "ok": true,
+  "plain_s": 7.6,
+  "kind": "scene"
+ },
+ {
+  "id": "thunder2",
+  "label": "Why do we see lightning before we hear thunder?",
+  "question": "Why do we see lightning before we hear thunder?",
+  "effort": "low",
+  "codex_s": 11,
+  "tokens": {
+   "input_tokens": 17241,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 288,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1106,
+  "check_ms": 2.9,
+  "firstVoice_s": 1.15,
+  "allVoice_s": 1.15,
+  "firstPicture_s": 11,
+  "firstPictureWithVoice_s": 12.2,
+  "film_s": 24.8,
+  "beats": 4,
+  "counts": {
+   "fail": 1,
+   "warn": 1,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "fail",
+    "beat": 0,
+    "msg": "storm goes out of the top of the picture"
+   },
+   {
+    "level": "warn",
+    "beat": 2,
+    "msg": "flash and sound sit on top of each other"
+   }
+  ],
+  "ok": true,
+  "plain_s": 5.1,
+  "kind": "scene"
+ },
+ {
+  "id": "anc2",
+  "label": "How do noise-cancelling headphones work?",
+  "question": "How do noise-cancelling headphones work?",
+  "effort": "low",
+  "codex_s": 12.7,
+  "tokens": {
+   "input_tokens": 17240,
+   "cached_input_tokens": 16512,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 369,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1509,
+  "check_ms": 3.6,
+  "firstVoice_s": 1.32,
+  "allVoice_s": 1.35,
+  "firstPicture_s": 12.7,
+  "firstPictureWithVoice_s": 14.1,
+  "film_s": 29,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 6.7,
+  "kind": "scene"
+ },
+ {
+  "id": "plane2",
+  "label": "Why does a plane stay in the air?",
+  "question": "Why does a plane stay in the air?",
+  "effort": "low",
+  "codex_s": 16.9,
+  "tokens": {
+   "input_tokens": 17240,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 389,
+   "reasoning_output_tokens": 61
+  },
+  "chars": 1264,
+  "check_ms": 3.5,
+  "firstVoice_s": 1.39,
+  "allVoice_s": 1.39,
+  "firstPicture_s": 16.9,
+  "firstPictureWithVoice_s": 18.3,
+  "film_s": 29.5,
+  "beats": 4,
+  "counts": {
+   "fail": 2,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "fail",
+    "beat": 0,
+    "msg": "plane goes out of the top of the picture"
+   },
+   {
+    "level": "fail",
+    "beat": 0,
+    "msg": "plane is too big for the stage"
+   }
+  ],
+  "ok": true,
+  "plain_s": 7.3,
+  "kind": "scene"
+ },
+ {
+  "id": "interest2",
+  "label": "How does compound interest work?",
+  "question": "How does compound interest work?",
+  "effort": "low",
+  "codex_s": 13.6,
+  "tokens": {
+   "input_tokens": 16288,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 270,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1049,
+  "check_ms": 2.7,
+  "firstVoice_s": 5.61,
+  "allVoice_s": 5.65,
+  "firstPicture_s": 13.6,
+  "firstPictureWithVoice_s": 19.2,
+  "film_s": 31.9,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 7,
+  "kind": "scene"
+ },
+ {
+  "id": "ice2_xhigh",
+  "label": "Why does ice float on water? (max thinking)",
+  "question": "Why does ice float on water?",
+  "effort": "config default (xhigh)",
+  "codex_s": 44.4,
+  "tokens": {
+   "input_tokens": 17238,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1217,
+   "reasoning_output_tokens": 989
+  },
+  "chars": 901,
+  "check_ms": 2,
+  "firstVoice_s": 11.27,
+  "allVoice_s": 11.27,
+  "firstPicture_s": 44.4,
+  "firstPictureWithVoice_s": 55.6,
+  "film_s": 24.1,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 7.6,
+  "kind": "scene_default"
+ },
+ {
+  "id": "thunder2_xhigh",
+  "label": "Why do we see lightning before we hear thunder? (max thinking)",
+  "question": "Why do we see lightning before we hear thunder?",
+  "effort": "config default (xhigh)",
+  "codex_s": 42.9,
+  "tokens": {
+   "input_tokens": 17241,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1122,
+   "reasoning_output_tokens": 910
+  },
+  "chars": 808,
+  "check_ms": 1.1,
+  "firstVoice_s": 0.93,
+  "allVoice_s": 0.95,
+  "firstPicture_s": 42.9,
+  "firstPictureWithVoice_s": 43.9,
+  "film_s": 18.5,
+  "beats": 3,
+  "counts": {
+   "fail": 1,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "fail",
+    "beat": 0,
+    "msg": "lightning goes out of the top of the picture"
+   }
+  ],
+  "ok": true,
+  "plain_s": 5.1,
+  "kind": "scene_default"
+ }
+]

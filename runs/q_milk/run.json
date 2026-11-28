@@ -1,0 +1,56 @@
+{
+ "question": "Why does milk go sour?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "tiny",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Why milk goes sour",
+  "answer": "Milk goes sour when bacteria turn its sugar into acid.",
+  "place": "kitchen",
+  "ground": "teal",
+  "conclusion": "Bacteria make milk acidic",
+  "steps": [
+   {
+    "say": "Milk contains a sugar called lactose. Some bacteria can use that sugar for energy.",
+    "picture": "bottle",
+    "name": "Sugar in milk"
+   },
+   {
+    "say": "As these bacteria use lactose, they make lactic acid. The milk becomes more acidic and smells sour.",
+    "picture": "magnifier",
+    "name": "Bacteria make acid"
+   },
+   {
+    "say": "The acid makes milk proteins clump together, so the milk can turn lumpy.",
+    "picture": "cup",
+    "name": "Proteins clump together"
+   },
+   {
+    "say": "A fridge slows bacterial growth, helping milk stay fresh longer. It doesn't stop spoilage forever.",
+    "picture": "fridge",
+    "name": "Cold slows spoilage"
+   }
+  ],
+  "close": {
+   "does": "talk",
+   "say": "Bacteria make acid, and acid changes the milk. If milk smells sour unexpectedly, don't taste it to check."
+  }
+ },
+ "voice": [
+  5.4,
+  6.4,
+  4.6,
+  6.4,
+  7.3
+ ],
+ "scriptChars": 997,
+ "timing": {
+  "firstPicture_s": 11.9,
+  "codex_s": 11.9
+ },
+ "effort": "low",
+ "issues": []
+}

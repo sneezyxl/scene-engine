@@ -1,0 +1,48 @@
+{
+ "question": "How small is a bacterium compared to a human hair?",
+ "form": {
+  "story": "plan",
+  "kind": "scale",
+  "visible": "tiny",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Bacteria beside a human hair",
+  "answer": "A typical bacterium is about one-seventieth the width of a human hair, though both vary in size.",
+  "place": "lab",
+  "ground": "teal",
+  "conclusion": "About seventy bacteria across",
+  "steps": [
+   {
+    "say": "A small bacterium can be about one micrometre wide: one thousandth of a millimetre.",
+    "picture": "microscope",
+    "name": "One bacterium"
+   },
+   {
+    "say": "A human hair might be seventy micrometres wide. About seventy bacteria that size would fit side by side across it.",
+    "picture": "magnifier",
+    "name": "Human hair width"
+   }
+  ],
+  "values": [
+   1,
+   70
+  ],
+  "close": {
+   "does": "think",
+   "say": "Hair widths and bacteria vary, but a hair is usually many bacterial widths across."
+  }
+ },
+ "voice": [
+  5.1,
+  7.2,
+  5.3
+ ],
+ "scriptChars": 772,
+ "timing": {
+  "firstPicture_s": 16.4,
+  "codex_s": 16.4
+ },
+ "effort": "low",
+ "issues": []
+}

@@ -1,0 +1,41 @@
+{
+ "question": "Where does the water in a puddle go when it dries up?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "weather",
+  "loop": false,
+  "answer": "We follow puddle water as it evaporates into invisible water vapour and mixes with the air.",
+  "stops": [
+   {
+    "at": "ground",
+    "as": "liquid",
+    "label": "Puddle water",
+    "say": "Our water starts in a puddle. Water molecules leave its surface even when the day feels cool."
+   },
+   {
+    "at": "air",
+    "as": "vapour",
+    "label": "Invisible water",
+    "say": "Our water is now a gas, mixing with the air. The puddle shrinks, but its water has not vanished."
+   },
+   {
+    "at": "high",
+    "as": "droplet",
+    "label": "A possible return",
+    "say": "Later, if the air cools enough, our water can condense onto a tiny particle and become a droplet again."
+   }
+  ],
+  "closing": "A drying puddle sends water into the air; it does not make water disappear.",
+  "conclusion": "Water becomes invisible vapour"
+ },
+ "voice": [
+  5.5,
+  6.3,
+  6.3,
+  4.5
+ ],
+ "effort": "low",
+ "codex_s": 17.5,
+ "issues": []
+}

@@ -1,0 +1,132 @@
+{
+ "question": "Why do we see lightning before we hear thunder?",
+ "script": {
+  "title": "A Flash, Then a Rumble",
+  "answer": "We see lightning before we hear thunder because light travels much faster than sound.",
+  "set": "outside",
+  "ground": "navy",
+  "beats": [
+   {
+    "say": "Lightning flashes and rapidly heats the air, which expands and produces thunder.",
+    "do": [
+     [
+      "enter",
+      "watcher",
+      82
+     ],
+     [
+      "show",
+      "storm",
+      "cloud",
+      24,
+      86,
+      20
+     ],
+     [
+      "show",
+      "lightning",
+      "bolt",
+      24,
+      62,
+      15,
+      {
+       "on": "flashes"
+      }
+     ]
+    ]
+   },
+   {
+    "say": "Light travels much faster than sound, so the flash reaches your eyes almost immediately.",
+    "do": [
+     [
+      "show",
+      "flash",
+      "star",
+      40,
+      72,
+      8
+     ],
+     [
+      "label",
+      "flash",
+      "light"
+     ],
+     [
+      "show",
+      "rumble",
+      "wave",
+      36,
+      38,
+      12
+     ],
+     [
+      "label",
+      "rumble",
+      "sound"
+     ],
+     [
+      "move",
+      "flash",
+      82,
+      72,
+      {
+       "on": "immediately"
+      }
+     ],
+     [
+      "point",
+      "watcher",
+      "lightning"
+     ]
+    ]
+   },
+   {
+    "say": "Thunder arrives later. The farther away the lightning is, the longer sound keeps you waiting.",
+    "do": [
+     [
+      "hide",
+      "flash"
+     ],
+     [
+      "move",
+      "rumble",
+      82,
+      38,
+      {
+       "on": "later"
+      }
+     ],
+     [
+      "rest",
+      "watcher"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  4.8,
+  5.4,
+  5.4
+ ],
+ "scriptChars": 869,
+ "timing": {
+  "firstPicture_s": 35.4,
+  "plain_s": 5.1,
+  "codex_s": 35.4,
+  "check_ms": 1.9
+ },
+ "effort": "config default (xhigh)",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 0,
+   "msg": "storm and lightning sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 1,
+   "msg": "lightning and rumble sit on top of each other"
+  }
+ ]
+}

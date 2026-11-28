@@ -1,0 +1,50 @@
+{
+ "question": "Why do we need to sleep?",
+ "form": {
+  "story": "chain",
+  "title": "Why Sleep Matters",
+  "answer": "We need sleep because it supports learning, repairs the body, and helps regulate mood and immune defenses.",
+  "set": "bedroom",
+  "ground": "navy",
+  "conclusion": "Rest is useful work",
+  "steps": [
+   {
+    "picture": "moon",
+    "name": "Sleep begins"
+   },
+   {
+    "picture": "gear",
+    "name": "Memories strengthen"
+   },
+   {
+    "picture": "shield",
+    "name": "The body maintains itself"
+   },
+   {
+    "picture": "sun",
+    "name": "Ready for tomorrow"
+   }
+  ],
+  "say": [
+   "Sleep is an active biological process. Being still with your eyes closed does not quite cover it.",
+   "While you sleep, your brain strengthens some memories and supports learning. The day's practice gets a little more practice.",
+   "Sleep also supports tissue repair, immune defenses, and the hormones that help manage appetite and growth.",
+   "Enough sleep helps you pay attention and regulate emotions. Tomorrow becomes a bit more manageable.",
+   "Scientists are still studying the details, but the need is clear: brains and bodies work better with regular sleep."
+  ]
+ },
+ "voice": [
+  5.9,
+  6.9,
+  6.8,
+  5.8,
+  6.8
+ ],
+ "scriptChars": 1091,
+ "timing": {
+  "firstPicture_s": 17.9,
+  "codex_s": 17.9
+ },
+ "effort": "low",
+ "issues": []
+}

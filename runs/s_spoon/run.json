@@ -1,0 +1,41 @@
+{
+ "question": "Why does a metal spoon get hot when you leave it in a pan of soup?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "We follow heat from hot soup through a metal spoon, whose metal conducts heat into the handle.",
+  "stops": [
+   {
+    "at": "pan",
+    "as": "store",
+    "label": "Hot soup",
+    "say": "The soup holds heat, and the cooler spoon is sitting in it."
+   },
+   {
+    "at": "spoon",
+    "as": "conduct",
+    "label": "Heat enters metal",
+    "say": "Heat passes from the soup into the spoon's bowl. Moving electrons and vibrating atoms transfer energy through the metal."
+   },
+   {
+    "at": "handle",
+    "as": "conduct",
+    "label": "Heat reaches handle",
+    "say": "Energy spreads along the spoon into its cooler handle, warming even the part above the soup."
+   }
+  ],
+  "closing": "The soup warms the bowl, and conduction carries heat along the metal to the handle.",
+  "conclusion": "Metal conducts heat"
+ },
+ "voice": [
+  3.2,
+  6.7,
+  4.8,
+  4.5
+ ],
+ "effort": "low",
+ "codex_s": 8.8,
+ "issues": []
+}

@@ -1,0 +1,56 @@
+{
+ "question": "How does a phone battery store power?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "hidden",
+  "show": "real",
+  "audience": "adult",
+  "accurate": true,
+  "title": "How a phone battery stores energy",
+  "answer": "A phone battery stores energy chemically during charging and releases it as electricity when you use the phone.",
+  "place": "lab",
+  "ground": "teal",
+  "conclusion": "Chemical energy becomes electricity",
+  "steps": [
+   {
+    "say": "Your phone battery stores energy, rather than a little pile of electricity.",
+    "picture": "battery",
+    "name": "Chemical storage"
+   },
+   {
+    "say": "Charging supplies energy that moves lithium ions between materials inside the battery, changing its chemical state.",
+    "picture": "bolt",
+    "name": "Charging changes chemistry"
+   },
+   {
+    "say": "That changed chemical state holds energy until the battery has a connected path to deliver electricity.",
+    "picture": "battery",
+    "name": "Energy stays stored"
+   },
+   {
+    "say": "When you use your phone, ions move back inside the battery while electrons flow through its circuits, delivering energy.",
+    "picture": "phone",
+    "name": "Energy powers phone"
+   }
+  ],
+  "close": {
+   "does": "hold",
+   "say": "Charging changes the battery's chemistry. Using your phone turns that stored chemical energy into electrical energy."
+  }
+ },
+ "voice": [
+  4.4,
+  6.8,
+  5.8,
+  6.8,
+  6.7
+ ],
+ "scriptChars": 1158,
+ "timing": {
+  "firstPicture_s": 11.2,
+  "codex_s": 11.2
+ },
+ "effort": "low",
+ "issues": []
+}

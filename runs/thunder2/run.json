@@ -1,0 +1,159 @@
+{
+ "question": "Why do we see lightning before we hear thunder?",
+ "script": {
+  "title": "Light wins the race",
+  "answer": "We see lightning before we hear thunder because light travels much faster than sound through air.",
+  "set": "outside",
+  "ground": "navy",
+  "beats": [
+   {
+    "say": "A lightning flash rapidly heats the air, which expands and produces thunder. One event, two announcements.",
+    "do": [
+     [
+      "enter",
+      "observer",
+      15
+     ],
+     [
+      "show",
+      "storm",
+      "cloud",
+      80,
+      85,
+      "large"
+     ],
+     [
+      "show",
+      "flash",
+      "bolt",
+      80,
+      55,
+      "medium"
+     ],
+     [
+      "shake",
+      "storm"
+     ]
+    ]
+   },
+   {
+    "say": "The light reaches your eyes almost instantly. It is exceptionally quick about its business.",
+    "do": [
+     [
+      "hide",
+      "storm"
+     ],
+     [
+      "show",
+      "light",
+      "star",
+      55,
+      70,
+      "small"
+     ],
+     [
+      "move",
+      "light",
+      15,
+      70
+     ],
+     [
+      "point",
+      "observer",
+      "flash"
+     ]
+    ]
+   },
+   {
+    "say": "Sound travels much more slowly through air, so the thunder arrives later.",
+    "do": [
+     [
+      "hide",
+      "light"
+     ],
+     [
+      "hide",
+      "flash"
+     ],
+     [
+      "show",
+      "sound",
+      "wave",
+      80,
+      65,
+      "medium"
+     ],
+     [
+      "move",
+      "sound",
+      50,
+      65
+     ],
+     [
+      "move",
+      "sound",
+      15,
+      65
+     ],
+     [
+      "think",
+      "observer"
+     ]
+    ]
+   },
+   {
+    "say": "A longer delay usually means a more distant flash: roughly three seconds for each kilometre.",
+    "do": [
+     [
+      "hide",
+      "sound"
+     ],
+     [
+      "show",
+      "timer",
+      "clock",
+      55,
+      65,
+      "medium"
+     ],
+     [
+      "label",
+      "timer",
+      "3 seconds ≈ 1 km"
+     ],
+     [
+      "point",
+      "observer",
+      "timer"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  6.7,
+  5.2,
+  4.2,
+  5.6
+ ],
+ "scriptChars": 1106,
+ "timing": {
+  "firstPicture_s": 11,
+  "plain_s": 5.1,
+  "codex_s": 11,
+  "check_ms": 2.9
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "fail",
+   "beat": 0,
+   "msg": "storm goes out of the top of the picture"
+  },
+  {
+   "level": "warn",
+   "beat": 2,
+   "msg": "flash and sound sit on top of each other"
+  }
+ ]
+}

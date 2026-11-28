@@ -1,0 +1,41 @@
+{
+ "question": "Why does steam fog up a cold window but not a warm wall?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "Water vapour condenses on a window cold enough to form droplets, while a wall above the dew point stays dry.",
+  "stops": [
+   {
+    "at": "kettle",
+    "as": "boil",
+    "label": "Liquid becomes gas",
+    "say": "We follow water from the boiling kettle, where some of it becomes water vapour."
+   },
+   {
+    "at": "spout",
+    "as": "vapour",
+    "label": "Invisible water vapour",
+    "say": "The vapour is invisible gas. The white mist we call steam is tiny droplets that have already condensed."
+   },
+   {
+    "at": "window",
+    "as": "condense",
+    "label": "Cold glass fogs",
+    "say": "At the cold glass, vapour cools and condenses into droplets that scatter light. A wall warm enough avoids this condensation."
+   }
+  ],
+  "closing": "The surface must be below the dew point: the temperature where water vapour starts condensing.",
+  "conclusion": "Cold surfaces collect condensation"
+ },
+ "voice": [
+  4.2,
+  5.9,
+  7.6,
+  5.3
+ ],
+ "effort": "low",
+ "codex_s": 13.1,
+ "issues": []
+}

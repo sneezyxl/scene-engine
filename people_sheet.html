@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>People Sheet</title>
+<style>:root{--bg:#141317;--ink:#ece8df;--dim:#a29c91}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,sans-serif;padding:16px}h2{font-size:15px;font-weight:600;margin:14px 0 6px;color:var(--dim)}.row{display:flex;flex-wrap:wrap;gap:3px}svg{width:118px;height:176px;display:block;border-radius:4px}</style></head>
+<body><h2>Every outfit, turned three ways</h2><div class="row" id="looks"></div><h2>Walking, real motion, one tenth of a second apart</h2><div class="row" id="walk"></div><h2>Walking, the old calculated motion</h2><div class="row" id="walkOld"></div><h2>Turning, real motion</h2><div class="row" id="turn"></div><h2>Turning, the old calculated motion</h2><div class="row" id="turnOld"></div><h2>New moves from real motion</h2><div class="row" id="acts"></div>
+<script src="motion_clips.js?v=11"></script><script src="rig.js?v=11"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=9"></script><script src="kit_core.js?v=24"></script><script src="kit_paper.js?v=11"></script>
+<script>
+const K=SceneKit;const q=new URLSearchParams(location.search);const ground=q.get('ground')||'teal';
+function cell(host,script,t,cx){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');const tl=K.compile(script);const P=PaperKit.create(s,tl);P.draw(t);const px=tl.stateOf(tl.ents.p,t).pose.root;const W=160,H=240,floor=72-118*px[2];s.setAttribute('viewBox',`${(cx!==undefined?cx:(400+(px[0]*100-400)*(1-.28*px[2])))-W/2} ${floor-H+14} ${W} ${H}`);host.appendChild(s);return tl}
+const base=(look,acts)=>({set:'room',ground,decor:[{part:'window',at:'far-right'}],beats:[{say:'x',do:[['enter','p',50,'front',look]]},{say:'y',do:acts||[]}]});
+for(const look of K.LOOKS){const tl0=K.compile(base(look));const t0=tl0.beats[1].t0+.1;cell(looks,base(look),t0);const s=base(look,[['point','p',90]]);const tl=K.compile(s);cell(looks,s,tl.beats[1].t1-.05);const s2=base(look,[['point','p',10]]);const tl2=K.compile(s2);cell(looks,s2,tl2.beats[1].t1-.05)}
+const look=q.get('look')||'coat';
+function strips(walkEl,turnEl){const w=base(look,[['walk','p',95,'front']]);const tlw=K.compile(w);const seg=tlw.ents.p.segs;const tw=seg[seg.length-2].t0+.9;for(let i=0;i<8;i++)cell(walkEl,w,tw+i*.1);const tn=base(look,[['walk','p',80,'front'],['walk','p',30,'front']]);const tlt=K.compile(tn);const segs=tlt.ents.p.segs;const st=segs[segs.length-2].t0-.05;for(let i=0;i<8;i++)cell(turnEl,tn,st+i*.09);}
+K.useMotion=true;strips(walk,turn);K.useMotion=false;strips(walkOld,turnOld);K.useMotion=true;
+for(const [name,at] of [['talk',1.6],['reach',.9],['pickup',.45],['sit',2.2],['dance',.8],['crouch',1.2],['push',1.2],['fix',2]]){const sc=base(look,[['act','p',name,{face:50}]]);const tl=K.compile(sc);cell(acts,sc,tl.beats[1].voiceAt+at)}
+document.title='ready';
+</script></body></html>

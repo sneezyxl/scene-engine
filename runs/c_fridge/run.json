@@ -1,0 +1,62 @@
+{
+ "question": "Why is the inside of a fridge cold but its back warm?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "A fridge moves heat from inside to the room through its back coils, which also release energy supplied to the compressor.",
+  "stops": [
+   {
+    "at": "food",
+    "as": "store",
+    "label": "Heat inside",
+    "say": "We follow heat from the milk inside the fridge to the warm coils at its back."
+   },
+   {
+    "at": "freezer",
+    "as": "soak",
+    "label": "Heat moves out",
+    "say": "Heat flows into colder refrigerant in the pipes, leaving the inside cooler."
+   },
+   {
+    "at": "pipe",
+    "as": "carry",
+    "label": "Gas carries heat",
+    "say": "The refrigerant carries that energy toward the compressor."
+   },
+   {
+    "at": "compressor",
+    "as": "squeeze",
+    "label": "Compression adds energy",
+    "say": "The compressor squeezes the gas. Work adds energy, making it hotter than the room."
+   },
+   {
+    "at": "coils",
+    "as": "release",
+    "label": "Warm back coils",
+    "say": "Heat flows from the hot refrigerant through the back coils into the cooler room air."
+   },
+   {
+    "at": "air",
+    "as": "spread",
+    "label": "Heat spreads out",
+    "say": "The heat spreads through the kitchen. The fridge keeps moving more out of its interior."
+   }
+  ],
+  "closing": "The inside loses heat; the back releases it, along with energy added by the compressor.",
+  "conclusion": "Cold inside, heat moved outside"
+ },
+ "voice": [
+  4.1,
+  4.3,
+  2.77,
+  5,
+  4.2,
+  4.5,
+  5.1
+ ],
+ "effort": "low",
+ "codex_s": 12.1,
+ "issues": []
+}

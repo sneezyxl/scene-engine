@@ -1,0 +1,149 @@
+{
+ "question": "Why do we see lightning before we hear thunder?",
+ "script": {
+  "title": "Light Gets There First",
+  "answer": "We see lightning before we hear thunder because light travels much faster than sound through air.",
+  "set": "outside",
+  "ground": "navy",
+  "beats": [
+   {
+    "say": "Lightning heats the air suddenly, making it expand rapidly and produce thunder. One event, two announcements.",
+    "do": [
+     [
+      "show",
+      "storm",
+      "cloud",
+      50,
+      85,
+      25
+     ],
+     [
+      "show",
+      "flash",
+      "bolt",
+      50,
+      60,
+      18,
+      {
+       "on": "Lightning"
+      }
+     ],
+     [
+      "show",
+      "sound",
+      "wave",
+      50,
+      40,
+      12,
+      {
+       "on": "thunder"
+      }
+     ]
+    ]
+   },
+   {
+    "say": "Light races to your eyes at about 300,000 kilometres per second. It does not linger.",
+    "do": [
+     [
+      "enter",
+      "observer",
+      85
+     ],
+     [
+      "move",
+      "flash",
+      80,
+      60,
+      {
+       "on": "races"
+      }
+     ],
+     [
+      "point",
+      "observer",
+      "flash"
+     ]
+    ]
+   },
+   {
+    "say": "Sound travels through air at roughly 343 metres per second. Perfectly respectable, but considerably slower.",
+    "do": [
+     [
+      "hide",
+      "flash"
+     ],
+     [
+      "move",
+      "sound",
+      60,
+      40,
+      {
+       "on": "travels"
+      }
+     ],
+     [
+      "move",
+      "sound",
+      70,
+      40,
+      {
+       "on": "slower"
+      }
+     ]
+    ]
+   },
+   {
+    "say": "So the flash arrives first, and thunder follows. Every three seconds of delay means roughly one kilometre of distance.",
+    "do": [
+     [
+      "show",
+      "delay",
+      "clock",
+      25,
+      55,
+      16
+     ],
+     [
+      "move",
+      "sound",
+      85,
+      40,
+      {
+       "on": "follows"
+      }
+     ],
+     [
+      "label",
+      "delay",
+      "3 seconds ≈ 1 km"
+     ],
+     [
+      "rest",
+      "observer"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  6.8,
+  5.7,
+  7.7,
+  7.4
+ ],
+ "scriptChars": 1129,
+ "timing": {
+  "firstPicture_s": 11.5,
+  "plain_s": 5.1,
+  "codex_s": 11.5,
+  "check_ms": 4.5
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 0,
+   "msg": "storm and flash sit on top of each other"
+  }
+ ]
+}

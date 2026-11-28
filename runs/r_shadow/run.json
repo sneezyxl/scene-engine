@@ -1,0 +1,41 @@
+{
+ "question": "Why does furniture cast a shadow under a lamp?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "Furniture casts a shadow because it blocks light from the lamp, leaving the space behind it less brightly lit.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow light from the lamp's hot filament toward the armchair."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Straight ahead",
+    "say": "Our light travels straight through the lampshade's open bottom, heading toward the floor."
+   },
+   {
+    "at": "chair",
+    "as": "block",
+    "label": "The chair intervenes",
+    "say": "The solid chair stops our light. The floor behind it receives less light from the lamp, making a shadow."
+   }
+  ],
+  "closing": "Other light may reach the shadow, so it need not be completely dark.",
+  "conclusion": "Blocked light leaves a shadow"
+ },
+ "voice": [
+  3.2,
+  4.5,
+  6.1,
+  4
+ ],
+ "effort": "low",
+ "codex_s": 12,
+ "issues": []
+}

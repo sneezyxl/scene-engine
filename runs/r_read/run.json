@@ -1,0 +1,48 @@
+{
+ "question": "Why is it hard to read in a dim room?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "Reading is harder in a dim room because less light reaches your eyes from the page, making letters harder to distinguish.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "A little light",
+    "say": "We follow light from the lamp's hot filament toward the book."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Toward the page",
+    "say": "Light travels through the lampshade's opening. In this dim room, little reaches the page."
+   },
+   {
+    "at": "book",
+    "as": "scatter",
+    "label": "Off the paper",
+    "say": "The paper scatters light in many directions. Dark print reflects less. We follow some light toward the reader."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Less detail",
+    "say": "The light enters the eye. With little arriving, vision is less able to separate the fine details of letters."
+   }
+  ],
+  "closing": "The route is lamp, page, eye. More light on the page makes its letters easier to distinguish.",
+  "conclusion": "Less light, less detail"
+ },
+ "voice": [
+  2.86,
+  5.2,
+  6.6,
+  6.2,
+  5.9
+ ],
+ "effort": "low",
+ "codex_s": 13.7,
+ "issues": []
+}

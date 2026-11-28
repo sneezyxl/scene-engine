@@ -1,0 +1,68 @@
+{
+ "question": "What happens to a plastic bottle after you recycle it?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "everyday",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Your Bottle's Next Job",
+  "answer": "If accepted and successfully processed, your plastic bottle can become material for new bottles, clothing, or other products.",
+  "place": "factory",
+  "ground": "teal",
+  "conclusion": "Old plastic, new uses",
+  "steps": [
+   {
+    "say": "Your bottle travels with collected recycling to a sorting facility. Let's follow a common clear drink bottle, made from PET plastic.",
+    "picture": "truck",
+    "name": "Collection trip"
+   },
+   {
+    "say": "Machines and workers separate bottles by plastic type and sometimes color. Unsuitable items are removed; not everything collected gets recycled.",
+    "picture": "bottle",
+    "name": "Sorting bottles"
+   },
+   {
+    "say": "At a processing plant, bottles are shredded into flakes and washed to remove leftover drinks, labels, and other unwanted material.",
+    "picture": "water",
+    "name": "Shred and wash"
+   },
+   {
+    "say": "Clean flakes can be melted and filtered into reusable plastic. Making new drink bottles requires extra cleaning and quality checks.",
+    "picture": "factory",
+    "name": "Prepare reusable plastic"
+   },
+   {
+    "say": "Manufacturers turn the recycled plastic into new bottles, clothing fibers, or other products. Your bottle's next job may look quite different.",
+    "picture": "bottle",
+    "name": "Make new products"
+   }
+  ],
+  "close": {
+   "does": "hold",
+   "say": "Recycling can give plastic another use. Follow local collection rules to help your bottle reach the right place."
+  }
+ },
+ "voice": [
+  7.9,
+  8.8,
+  8.2,
+  7.9,
+  9.2,
+  6.7
+ ],
+ "scriptChars": 1699,
+ "timing": {
+  "firstPicture_s": 18.6,
+  "codex_s": 18.6
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 0,
+   "msg": "No set called factory, used an empty stage"
+  }
+ ]
+}

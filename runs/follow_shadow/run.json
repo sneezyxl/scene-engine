@@ -1,0 +1,46 @@
+{
+ "question": "What makes a shadow?",
+ "note": "Hand-written test of the block state. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "Light travels in straight lines, so anything solid stops it, and the space behind is left without that light.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Made in the filament",
+    "say": "Follow one bit of light, made in the lamp's hot filament."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Straight out",
+    "say": "It leaves the shade in a perfectly straight line. Light cannot bend round corners."
+   },
+   {
+    "at": "chair",
+    "as": "block",
+    "label": "Stopped",
+    "say": "It hits the chair and the reader, and stops. Nothing solid lets it through."
+   },
+   {
+    "at": "shadow",
+    "as": "scatter",
+    "label": "In the shadow",
+    "say": "So the floor behind gets none of this light. That missing light is the shadow."
+   }
+  ],
+  "closing": "A shadow is not a thing. It is the place light could not reach.",
+  "conclusion": "Shadow is blocked light"
+ },
+ "voice": [
+  3.3,
+  4.7,
+  4.5,
+  4.4,
+  3.7
+ ]
+}

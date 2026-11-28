@@ -1,0 +1,48 @@
+{
+ "question": "Why is the hallway dim when only the living room lamp is on?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "We follow lamp light into the hallway, which is dim because little light reaches it directly, and surfaces absorb some before reflecting the rest.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "The lamp's hot filament makes light. We follow one small beam."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Into the room",
+    "say": "Our beam travels straight through the lampshade's open bottom, toward the living room wall."
+   },
+   {
+    "at": "wall",
+    "as": "scatter",
+    "label": "A scattered reflection",
+    "say": "The wall absorbs some arriving light and scatters the rest in many directions. Our beam happens to head toward the doorway."
+   },
+   {
+    "at": "door",
+    "as": "beam",
+    "label": "Little reaches here",
+    "say": "Our beam enters the hallway. Much of the lamp's light never reaches this opening, leaving the hall dim."
+   }
+  ],
+  "closing": "Light travels straight between surfaces; the hallway gets only the small share that finds a path inside.",
+  "conclusion": "Less light reaches the hallway"
+ },
+ "voice": [
+  3.8,
+  4.8,
+  6.7,
+  5.8,
+  6.2
+ ],
+ "effort": "low",
+ "codex_s": 14.9,
+ "issues": []
+}

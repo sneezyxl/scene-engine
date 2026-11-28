@@ -1,0 +1,46 @@
+{
+ "question": "Why does a metal spoon get hot when you leave it in a pan of soup?",
+ "note": "Hand-written test of the spoon spots. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "Metal passes heat along itself quickly: the hot soup warms the spoon's bowl, and the shaking spreads atom to atom up to the handle.",
+  "stops": [
+   {
+    "at": "pan",
+    "as": "store",
+    "label": "In the soup",
+    "say": "Follow one bit of heat in a pan of hot soup."
+   },
+   {
+    "at": "spoon",
+    "as": "conduct",
+    "label": "Into the spoon",
+    "say": "It passes into the metal spoon. The hot metal's atoms shake, and jostle their neighbours."
+   },
+   {
+    "at": "handle",
+    "as": "conduct",
+    "label": "Up the handle",
+    "say": "The shaking passes atom to atom up the spoon, until the handle out of the soup is hot too."
+   },
+   {
+    "at": "hand",
+    "as": "release",
+    "label": "Into a hand",
+    "say": "Grab it, and the heat flows into your fingers. That's the burn."
+   }
+  ],
+  "closing": "Metal passes heat along quickly. Wood and plastic pass it slowly, which is why handles are made of them.",
+  "conclusion": "Metal carries heat along"
+ },
+ "voice": [
+  2.4,
+  5.3,
+  5.3,
+  3.9,
+  6
+ ]
+}

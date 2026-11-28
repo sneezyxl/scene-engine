@@ -1,0 +1,162 @@
+[
+ {
+  "id": "ice3",
+  "label": "Why does ice float on water?",
+  "question": "Why does ice float on water?",
+  "effort": "low",
+  "codex_s": 10.3,
+  "tokens": {
+   "input_tokens": 17102,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 212,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 983,
+  "check_ms": 8.2,
+  "firstVoice_s": 9.57,
+  "allVoice_s": 9.6,
+  "firstPicture_s": 10.3,
+  "firstPictureWithVoice_s": 19.9,
+  "film_s": 32.3,
+  "beats": 5,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 7.6,
+  "story": "chain",
+  "kind": "scene"
+ },
+ {
+  "id": "thunder3",
+  "label": "Why do we see lightning before we hear thunder?",
+  "question": "Why do we see lightning before we hear thunder?",
+  "effort": "low",
+  "codex_s": 9.6,
+  "tokens": {
+   "input_tokens": 17105,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 203,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 935,
+  "check_ms": 8.1,
+  "firstVoice_s": 1.76,
+  "allVoice_s": 1.9,
+  "firstPicture_s": 9.6,
+  "firstPictureWithVoice_s": 11.3,
+  "film_s": 30.1,
+  "beats": 5,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 5.1,
+  "story": "compare",
+  "kind": "scene"
+ },
+ {
+  "id": "anc3",
+  "label": "How do noise-cancelling headphones work?",
+  "question": "How do noise-cancelling headphones work?",
+  "effort": "low",
+  "codex_s": 11.9,
+  "tokens": {
+   "input_tokens": 17104,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 236,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1155,
+  "check_ms": 16.4,
+  "firstVoice_s": 2.13,
+  "allVoice_s": 2.21,
+  "firstPicture_s": 11.9,
+  "firstPictureWithVoice_s": 14,
+  "film_s": 39.9,
+  "beats": 6,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 6.7,
+  "story": "chain",
+  "kind": "scene"
+ },
+ {
+  "id": "plane3",
+  "label": "Why does a plane stay in the air?",
+  "question": "Why does a plane stay in the air?",
+  "effort": "low",
+  "codex_s": 10.3,
+  "tokens": {
+   "input_tokens": 17104,
+   "cached_input_tokens": 16896,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 221,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1021,
+  "check_ms": 3.3,
+  "firstVoice_s": 1.88,
+  "allVoice_s": 1.89,
+  "firstPicture_s": 10.3,
+  "firstPictureWithVoice_s": 12.2,
+  "film_s": 38.3,
+  "beats": 6,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 7.3,
+  "story": "forces",
+  "kind": "scene"
+ },
+ {
+  "id": "interest3",
+  "label": "How does compound interest work?",
+  "question": "How does compound interest work?",
+  "effort": "low",
+  "codex_s": 10,
+  "tokens": {
+   "input_tokens": 17101,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 234,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 976,
+  "check_ms": 7,
+  "firstVoice_s": 2.35,
+  "allVoice_s": 2.44,
+  "firstPicture_s": 10,
+  "firstPictureWithVoice_s": 12.4,
+  "film_s": 42.7,
+  "beats": 5,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 7,
+  "story": "chain",
+  "kind": "scene"
+ }
+]

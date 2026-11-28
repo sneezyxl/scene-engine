@@ -1,0 +1,48 @@
+{
+ "question": "What stops a kettle boiling dry?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "A kettle normally avoids boiling dry because steam triggers its automatic switch, turning off the heating element.",
+  "stops": [
+   {
+    "at": "element",
+    "as": "made",
+    "label": "Heating begins",
+    "say": "We follow heat from the kettle’s heating element."
+   },
+   {
+    "at": "kettle",
+    "as": "soak",
+    "label": "Water heats",
+    "say": "Heat flows into the water, raising its temperature until it boils."
+   },
+   {
+    "at": "tube",
+    "as": "carry",
+    "label": "Steam carries heat",
+    "say": "Steam carries heat down a channel toward the switch."
+   },
+   {
+    "at": "sensor",
+    "as": "expand",
+    "label": "Strip bends",
+    "say": "Heat bends a strip made from two metals. It trips the switch, stopping the heating."
+   }
+  ],
+  "closing": "Steam normally triggers shutoff; a separate overheat cutout protects the kettle if its water runs out.",
+  "conclusion": "Steam switches heating off"
+ },
+ "voice": [
+  2.42,
+  3.9,
+  2.8,
+  5.1,
+  6.2
+ ],
+ "effort": "low",
+ "codex_s": 18.8,
+ "issues": []
+}

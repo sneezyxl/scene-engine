@@ -1,0 +1,82 @@
+{
+ "question": "Why do we get hiccups?",
+ "form": {
+  "story": "plan",
+  "kind": "analogy",
+  "visible": "hidden",
+  "show": "analogy",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Why we hiccup",
+  "answer": "Hiccups happen when your diaphragm suddenly contracts and your vocal cords quickly close, making the hic sound.",
+  "place": "workshop",
+  "ground": "teal",
+  "conclusion": "Sudden squeeze, quick hic",
+  "steps": [
+   {
+    "say": "Your diaphragm is a breathing muscle beneath your lungs. A hiccup starts when it suddenly contracts without you choosing.",
+    "picture": "wave",
+    "name": "Sudden muscle squeeze"
+   },
+   {
+    "say": "That contraction pulls air inward. Your vocal cords quickly close, producing the hic sound.",
+    "picture": "door",
+    "name": "Quick vocal closure"
+   },
+   {
+    "say": "Eating quickly, fizzy drinks, or a full stomach can trigger hiccups. Sometimes there is no obvious trigger.",
+    "picture": "cup",
+    "name": "Possible hiccup triggers"
+   }
+  ],
+  "analogy": {
+   "says": "Think of it like a pump and a door.",
+   "cast": [
+    {
+     "id": "pump",
+     "role": "mechanic"
+    },
+    {
+     "id": "door",
+     "role": "security"
+    }
+   ],
+   "beats": [
+    {
+     "who": "pump",
+     "does": "hold",
+     "thing": "box",
+     "say": "Imagine a pump that helps move air, like your diaphragm helps you breathe."
+    },
+    {
+     "who": "pump",
+     "does": "push",
+     "thing": "box",
+     "say": "An unexpected pump stroke stands for the sudden contraction that draws air in."
+    },
+    {
+     "who": "door",
+     "does": "push",
+     "thing": "door",
+     "say": "Then a door shuts abruptly. That represents your vocal cords closing: hic!"
+    }
+   ]
+  },
+  "close": {
+   "does": "talk",
+   "say": "Hiccups are an automatic breathing reflex. Most stop on their own after a few minutes."
+  }
+ },
+ "voice": [
+  4.1,
+  4.4,
+  4.9
+ ],
+ "scriptChars": 1473,
+ "timing": {
+  "firstPicture_s": 27.6,
+  "codex_s": 27.6
+ },
+ "effort": "low",
+ "issues": []
+}

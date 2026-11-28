@@ -1,0 +1,117 @@
+{
+ "question": "Why does ice float on water?",
+ "script": {
+  "title": "Ice Makes Room",
+  "answer": "Ice floats because freezing arranges water molecules into an open crystal structure, making ice less dense than liquid water.",
+  "set": "lab",
+  "ground": "teal",
+  "beats": [
+   {
+    "say": "In liquid water, molecules move around and stay fairly close together. A sociable arrangement.",
+    "do": [
+     [
+      "show",
+      "liquid",
+      "water",
+      65,
+      35,
+      35
+     ],
+     [
+      "show",
+      "sample",
+      "ice",
+      30,
+      65,
+      18
+     ]
+    ]
+   },
+   {
+    "say": "As water freezes, hydrogen bonds hold its molecules in an open crystal structure, with more space between them.",
+    "do": [
+     [
+      "grow",
+      "sample",
+      24
+     ],
+     [
+      "label",
+      "sample",
+      "Open crystal structure"
+     ]
+    ]
+   },
+   {
+    "say": "The same mass now occupies more space. That makes ice less dense than liquid water.",
+    "do": [
+     [
+      "bar",
+      "iceDensity",
+      25,
+      92,
+      "Ice density"
+     ],
+     [
+      "bar",
+      "waterDensity",
+      80,
+      100,
+      "Water density"
+     ],
+     [
+      "move",
+      "sample",
+      48,
+      65
+     ]
+    ]
+   },
+   {
+    "say": "Ice sinks just enough to displace its own weight in water, then floats with roughly a tenth above the surface.",
+    "do": [
+     [
+      "hide",
+      "iceDensity"
+     ],
+     [
+      "hide",
+      "waterDensity"
+     ],
+     [
+      "move",
+      "sample",
+      65,
+      43
+     ],
+     [
+      "label",
+      "sample",
+      "Floating"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  5.8,
+  6.8,
+  5.1,
+  6.1
+ ],
+ "scriptChars": 1015,
+ "timing": {
+  "firstPicture_s": 10.7,
+  "plain_s": 7.6,
+  "codex_s": 10.7,
+  "check_ms": 3.5
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 1,
+   "msg": "liquid and sample sit on top of each other"
+  }
+ ]
+}

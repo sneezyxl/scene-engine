@@ -1,0 +1,76 @@
+{
+ "question": "Why does a car engine need oil?",
+ "note": "Hand-written test of the new worlds. No model wrote this one.",
+ "form": {
+  "story": "explain",
+  "title": "Oil keeps metal apart",
+  "answer": "Oil puts a thin slippery layer between moving metal parts, so they slide instead of grinding and overheating.",
+  "set": "workshop",
+  "ground": "slate",
+  "conclusion": "Slippery means safe",
+  "cast": [
+   {
+    "id": "mechanic",
+    "role": "mechanic"
+   }
+  ],
+  "shots": [
+   {
+    "world": "room",
+    "who": "mechanic",
+    "does": "hold",
+    "thing": "bottle",
+    "say": "A mechanic tops up the oil."
+   },
+   {
+    "world": "machine",
+    "verb": "run",
+    "label": "Thousands of strokes a minute",
+    "say": "Inside the engine, pistons race up and down thousands of times a minute."
+   },
+   {
+    "world": "machine",
+    "verb": "flow",
+    "a": "oil",
+    "label": "Oil flows to every part",
+    "say": "Oil is pumped through channels to every moving part."
+   },
+   {
+    "world": "machine",
+    "verb": "coat",
+    "a": "oil",
+    "label": "A thin slippery layer",
+    "say": "It coats the metal, so the parts slide instead of scraping."
+   },
+   {
+    "world": "machine",
+    "verb": "grind",
+    "a": "spark",
+    "label": "Without oil: friction",
+    "say": "Without it, metal grinds on metal and heats up fast."
+   },
+   {
+    "world": "machine",
+    "verb": "stop",
+    "a": "heat",
+    "label": "Seized",
+    "say": "Hot enough, and the engine can seize."
+   },
+   {
+    "world": "room",
+    "who": "mechanic",
+    "does": "talk",
+    "say": "That's why oil gets changed on schedule."
+   }
+  ]
+ },
+ "voice": [
+  1.628617,
+  4.403356,
+  2.789569,
+  3.567438,
+  3.322902,
+  2.357143,
+  2.389297
+ ]
+}

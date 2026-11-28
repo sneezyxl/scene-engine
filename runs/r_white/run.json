@@ -1,0 +1,57 @@
+{
+ "question": "Why does a room with white walls look brighter than one with dark walls?",
+ "form": {
+  "story": "follow",
+  "thing": "a beam of light",
+  "set": "room",
+  "loop": false,
+  "answer": "White walls reflect more light around a room, while dark walls absorb more, so white walls usually make it look brighter.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow a beam of light from the lamp's hot filament."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Across the room",
+    "say": "It travels straight toward the white wall. The wall's colour will make a difference."
+   },
+   {
+    "at": "wall",
+    "as": "scatter",
+    "label": "Mostly reflected",
+    "say": "White paint reflects much of the arriving light in many directions. Our beam heads toward the floor."
+   },
+   {
+    "at": "floor",
+    "as": "scatter",
+    "label": "Another bounce",
+    "say": "Some light reflects again. Dark walls would have absorbed more earlier, turning it into a little warmth."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Brightness seen",
+    "say": "Our light enters the reader's eye. More reflected light reaching the eyes makes the room look brighter."
+   }
+  ],
+  "closing": "White walls help the lamp's light reach more of the room before it is absorbed.",
+  "conclusion": "More reflection, brighter room"
+ },
+ "voice": [
+  2.77,
+  4.3,
+  5.7,
+  6,
+  5.2,
+  4.1
+ ],
+ "effort": "low",
+ "codex_s": 16.3,
+ "issues": [
+  "unknown thing a beam of light"
+ ]
+}

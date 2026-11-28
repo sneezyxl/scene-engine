@@ -1,0 +1,230 @@
+{
+ "question": "Why does ice float on water?",
+ "script": {
+  "title": "Why ice floats",
+  "answer": "Ice floats because freezing arranges water molecules into an open crystal structure, making ice less dense than liquid water.",
+  "set": "lab",
+  "ground": "navy",
+  "beats": [
+   {
+    "say": "Ice floats because it is less dense than liquid water. Its molecules are responsible for the seating arrangement.",
+    "do": [
+     [
+      "enter",
+      "guide",
+      18
+     ],
+     [
+      "show",
+      "water",
+      "water",
+      75,
+      25,
+      30
+     ],
+     [
+      "show",
+      "ice",
+      "ice",
+      75,
+      65,
+      12
+     ],
+     [
+      "move",
+      "ice",
+      75,
+      43,
+      {
+       "on": "floats"
+      }
+     ],
+     [
+      "point",
+      "guide",
+      "ice"
+     ]
+    ]
+   },
+   {
+    "say": "As water freezes, hydrogen bonds hold its molecules in an open crystal structure.",
+    "do": [
+     [
+      "show",
+      "m1",
+      "ball",
+      30,
+      77,
+      5
+     ],
+     [
+      "show",
+      "m2",
+      "ball",
+      40,
+      77,
+      5
+     ],
+     [
+      "show",
+      "m3",
+      "ball",
+      50,
+      77,
+      5
+     ],
+     [
+      "show",
+      "m4",
+      "ball",
+      60,
+      77,
+      5
+     ],
+     [
+      "move",
+      "m1",
+      20,
+      77,
+      {
+       "on": "open"
+      }
+     ],
+     [
+      "move",
+      "m2",
+      40,
+      85,
+      {
+       "on": "open"
+      }
+     ],
+     [
+      "move",
+      "m3",
+      60,
+      77,
+      {
+       "on": "open"
+      }
+     ],
+     [
+      "move",
+      "m4",
+      80,
+      85,
+      {
+       "on": "open"
+      }
+     ],
+     [
+      "text",
+      "molecules",
+      45,
+      65,
+      "Water molecules"
+     ]
+    ]
+   },
+   {
+    "say": "The same mass now occupies more space. More volume without more mass means lower density.",
+    "do": [
+     [
+      "show",
+      "volume",
+      "box",
+      38,
+      36,
+      13
+     ],
+     [
+      "label",
+      "volume",
+      "Same mass"
+     ],
+     [
+      "grow",
+      "volume",
+      21,
+      {
+       "on": "space"
+      }
+     ],
+     [
+      "text",
+      "density",
+      38,
+      18,
+      "Lower density"
+     ],
+     [
+      "point",
+      "guide",
+      "volume"
+     ]
+    ]
+   },
+   {
+    "say": "Ice displaces enough water to balance its weight before fully submerging, leaving part of it above the surface.",
+    "do": [
+     [
+      "hide",
+      "volume"
+     ],
+     [
+      "hide",
+      "density"
+     ],
+     [
+      "arrow",
+      "lift",
+      75,
+      14,
+      "up",
+      "Buoyancy"
+     ],
+     [
+      "point",
+      "guide",
+      "ice"
+     ],
+     [
+      "rest",
+      "guide"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  6.4,
+  5.1,
+  5.4,
+  6.4
+ ],
+ "scriptChars": 1395,
+ "timing": {
+  "firstPicture_s": 44.3,
+  "plain_s": 7.6,
+  "codex_s": 44.3,
+  "check_ms": 4.5
+ },
+ "effort": "config default (xhigh)",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 1,
+   "msg": "m3 and m4 sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 1,
+   "msg": "ice and m4 sit on top of each other"
+  },
+  {
+   "level": "warn",
+   "beat": 2,
+   "msg": "water and volume sit on top of each other"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "question": "Why does a plane stay in the air?",
+ "form": {
+  "story": "forces",
+  "title": "What Keeps a Plane Aloft",
+  "answer": "A plane stays in the air because airflow around its wings produces lift that balances its weight in steady, level flight.",
+  "set": "outside",
+  "ground": "teal",
+  "clothes": "sweater",
+  "decor": [],
+  "subject": "plane",
+  "forces": [
+   {
+    "dir": "up",
+    "name": "Lift"
+   },
+   {
+    "dir": "down",
+    "name": "Weight"
+   },
+   {
+    "dir": "right",
+    "name": "Thrust"
+   },
+   {
+    "dir": "left",
+    "name": "Drag"
+   }
+  ],
+  "say": [
+   "A cruising plane is busy balancing four forces. It makes this look pleasantly uneventful.",
+   "Air flowing around the wings creates pressure differences and is deflected downward, producing upward lift.",
+   "Gravity pulls the plane downward. In steady, level flight, lift balances this weight.",
+   "The engines provide thrust, keeping the plane moving forward through the air.",
+   "Air resistance produces drag, opposing that motion. At a steady speed, thrust balances drag.",
+   "With these forces balanced, the plane maintains its speed and altitude. The wings still have plenty of work."
+  ],
+  "conclusion": "Airflow gives wings lift"
+ },
+ "voice": [
+  5.5,
+  6,
+  5.6,
+  4.3,
+  6.4,
+  6.4
+ ],
+ "scriptChars": 1021,
+ "timing": {
+  "firstPicture_s": 10.3,
+  "plain_s": 7.3,
+  "codex_s": 10.3,
+  "check_ms": 3.3
+ },
+ "effort": "low",
+ "issues": []
+}

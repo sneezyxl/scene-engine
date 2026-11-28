@@ -1,0 +1,79 @@
+{
+ "question": "How does your heart pump blood around your body?",
+ "form": {
+  "story": "explain",
+  "title": "A Heartbeat’s Round Trip",
+  "answer": "Your heart pumps blood by squeezing its chambers, sending blood through the lungs and body while valves keep it moving forward.",
+  "set": "clinic",
+  "ground": "teal",
+  "conclusion": "Two pumps, one continuous circuit",
+  "cast": [
+   {
+    "id": "alex"
+   }
+  ],
+  "shots": [
+   {
+    "world": "room",
+    "who": "alex",
+    "does": "think",
+    "thing": "heart",
+    "say": "Your heart is a muscle with four chambers, working as two connected pumps."
+   },
+   {
+    "world": "body",
+    "verb": "flow",
+    "a": "redcell",
+    "b": "redcell",
+    "label": "Right side",
+    "say": "The right side receives blood returning from your body and squeezes it toward your lungs."
+   },
+   {
+    "world": "body",
+    "verb": "flow",
+    "a": "redcell",
+    "b": "redcell",
+    "label": "Through the lungs",
+    "say": "In your lungs, blood releases carbon dioxide and picks up oxygen."
+   },
+   {
+    "world": "body",
+    "verb": "flow",
+    "a": "redcell",
+    "b": "redcell",
+    "label": "Left side",
+    "say": "Blood returns to the left side, which squeezes it into arteries supplying your body."
+   },
+   {
+    "world": "body",
+    "verb": "flow",
+    "a": "redcell",
+    "b": "redcell",
+    "label": "Around the body",
+    "say": "Tiny vessels let blood deliver oxygen and collect waste. Veins carry it back to your heart."
+   },
+   {
+    "world": "room",
+    "who": "alex",
+    "does": "talk",
+    "thing": "heart",
+    "say": "Between squeezes, the chambers relax and refill. Valves prevent backward flow, and electrical signals coordinate each heartbeat."
+   }
+  ]
+ },
+ "voice": [
+  4.3,
+  4.6,
+  4.3,
+  4.8,
+  5.6,
+  8.3
+ ],
+ "scriptChars": 1343,
+ "timing": {
+  "firstPicture_s": 22,
+  "codex_s": 22
+ },
+ "effort": "low",
+ "issues": []
+}

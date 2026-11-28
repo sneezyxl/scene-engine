@@ -1,0 +1,500 @@
+[
+ {
+  "id": "party",
+  "label": "People and depth (hand-written demo)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "pat_journey",
+  "label": "How does a letter get delivered? (pattern test)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "pat_cycle",
+  "label": "How does a refrigerator keep food cold? (pattern test)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "pat_analogy",
+  "label": "How does your immune system remember germs? (pattern test)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "oil_explain",
+  "label": "Why does a car engine need oil? (worlds test)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "vax_explain",
+  "label": "How does a vaccine teach your body to fight a virus? (worlds test)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "hold1",
+  "label": "Holding things (hand-written test)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "ice3",
+  "label": "Why does ice float on water?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "thunder3",
+  "label": "Why do we see lightning before we hear thunder?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "anc3",
+  "label": "How do noise-cancelling headphones work?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "plane3",
+  "label": "Why does a plane stay in the air?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "interest3",
+  "label": "How does compound interest work?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_order",
+  "label": "How does a restaurant order get from your table to your plate?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_fire",
+  "label": "What does a firefighter do when the alarm goes off?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_lunch",
+  "label": "Why do people get sleepy after a big lunch?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_text",
+  "label": "How does a text message reach someone on the other side of the world?",
+  "kind": "journey",
+  "ok": true
+ },
+ {
+  "id": "t_vax",
+  "label": "How does a vaccine teach your body to fight a virus?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_rent",
+  "label": "Is renting or buying a home usually cheaper in the short term?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_bread",
+  "label": "Why does bread dough rise?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_oil",
+  "label": "Why does a car engine need oil?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_coffee",
+  "label": "Why does coffee keep you awake?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "t_mail",
+  "label": "How does a letter get from one city to another?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_sick",
+  "label": "Why doesn't your body get sick from all the germs you touch every day?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_fever",
+  "label": "How does a fever help you fight an infection?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_heart",
+  "label": "How does your heart pump blood around your body?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_brakes",
+  "label": "How do brakes stop a car?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_iss",
+  "label": "How does the Space Station get oxygen?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_fridge",
+  "label": "How does a refrigerator keep food cold?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_sleep",
+  "label": "Why do we need to sleep?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "n_cut",
+  "label": "What happens in your body when you get a cut?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_rain",
+  "label": "Why does it rain?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_vaccine",
+  "label": "How do vaccines work?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_bread",
+  "label": "Why does bread dough rise?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_plane",
+  "label": "How do planes stay up in the air?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_teeth",
+  "label": "Why do kids lose their baby teeth?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_battery",
+  "label": "How does a phone battery store power?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_sun",
+  "label": "How big is the Sun compared to Earth?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_recycle",
+  "label": "What happens to a plastic bottle after you recycle it?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_allergy",
+  "label": "Why are some people allergic to pollen?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "p_hiccup",
+  "label": "Why do we get hiccups?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_seasons",
+  "label": "Why do we have seasons?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_rainbow",
+  "label": "How does a rainbow form?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_ear",
+  "label": "How do we hear sounds?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_bike",
+  "label": "How does a bicycle stay upright when it moves?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_tides",
+  "label": "What causes ocean tides?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_milk",
+  "label": "Why does milk go sour?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_hair",
+  "label": "How small is a bacterium compared to a human hair?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "q_shiver",
+  "label": "Why do we shiver when we are cold?",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "f_puddle",
+  "label": "Where does the water in a puddle go when it dries up?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "f_storm",
+  "label": "Why do clouds go dark before it rains?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "f_snow",
+  "label": "How does snow form?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "f_river",
+  "label": "Where does the water in a river come from?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "f_salt",
+  "label": "Why is rain not salty when the sea is?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "r_white",
+  "label": "Why does a room with white walls look brighter than one with dark walls?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "r_window",
+  "label": "Why can people outside see into a lit room at night, but you can't see out?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "r_hall",
+  "label": "Why is the hallway dim when only the living room lamp is on?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "r_read",
+  "label": "Why is it hard to read in a dim room?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "r_black",
+  "label": "Why does dark clothing warm up under a lamp or in the sun?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "m_grey",
+  "label": "Why is a shadow dark but not completely black?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "m_wall",
+  "label": "Why does a mirror reflect your face but a white wall doesn't?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "m_window",
+  "label": "Why can you see yourself in a dark window at night?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "m_where",
+  "label": "Why does a shadow always fall on the side away from the lamp?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "m_dark",
+  "label": "Why can't we see anything in a completely dark room?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "m_long",
+  "label": "Why does your shadow get bigger when you move closer to the lamp?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "r_mirror",
+  "label": "How does a mirror show you your reflection?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "r_shadow",
+  "label": "Why does furniture cast a shadow under a lamp?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "k_back",
+  "label": "Why is the back of a fridge warm?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "k_ice",
+  "label": "How does water in the freezer turn into ice?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "k_tea",
+  "label": "Why does a cup of tea go cold if you leave it?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "k_power",
+  "label": "Where does the electricity going into a fridge end up?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "k_door",
+  "label": "Why can you not cool the kitchen by leaving the fridge door open?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "k_power2",
+  "label": "Where does the electricity going into a fridge end up?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "s_spoon",
+  "label": "Why does a metal spoon get hot when you leave it in a pan of soup?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "s_switch",
+  "label": "How does a kettle know when to switch itself off?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "s_wood",
+  "label": "Why do cooks stir hot soup with wooden spoons?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "s_dry",
+  "label": "What stops a kettle boiling dry?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "c_wood",
+  "label": "Why do cooks stir hot soup with wooden spoons?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "c_plastic",
+  "label": "Why does a metal handle burn you but a plastic pan handle does not?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "c_kettle",
+  "label": "Why does a kettle boil water faster than a pan on the hob?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "c_fridge",
+  "label": "Why is the inside of a fridge cold but its back warm?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "c_mug",
+  "label": "Why does tea in a mug cool faster than soup in a pan?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "c_wall",
+  "label": "Why does steam fog up a cold window but not a warm wall?",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "c_glow",
+  "label": "Why do toaster wires glow red but a kettle element does not?",
+  "kind": "follow",
+  "ok": true
+ }
+]

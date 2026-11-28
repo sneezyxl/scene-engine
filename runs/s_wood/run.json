@@ -1,0 +1,41 @@
+{
+ "question": "Why do cooks stir hot soup with wooden spoons?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "Cooks use wooden spoons because wood conducts heat poorly, so their handles stay cooler than metal ones.",
+  "stops": [
+   {
+    "at": "pan",
+    "as": "store",
+    "label": "Hot soup",
+    "say": "We follow heat from the soup toward a metal spoon's handle."
+   },
+   {
+    "at": "spoon",
+    "as": "conduct",
+    "label": "Metal carries heat",
+    "say": "Heat enters the metal spoon and travels through it, away from the hot soup."
+   },
+   {
+    "at": "handle",
+    "as": "conduct",
+    "label": "A warming handle",
+    "say": "The metal handle warms as heat reaches it. Wood transfers heat much more slowly, giving the cook a cooler grip."
+   }
+  ],
+  "closing": "A wooden spoon lets you stir while slowing heat's journey toward your hand.",
+  "conclusion": "Wood slows heat transfer"
+ },
+ "voice": [
+  2.95,
+  3.9,
+  6.5,
+  3.8
+ ],
+ "effort": "low",
+ "codex_s": 12.3,
+ "issues": []
+}

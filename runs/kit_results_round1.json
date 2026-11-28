@@ -1,0 +1,364 @@
+[
+ {
+  "id": "ice_plain",
+  "kind": "plain",
+  "question": "Why does ice float on water?",
+  "seconds": 7.6,
+  "chars": 243,
+  "tokens": {
+   "input_tokens": 16726,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 50,
+   "reasoning_output_tokens": 0
+  }
+ },
+ {
+  "id": "ice",
+  "label": "Why does ice float on water?",
+  "question": "Why does ice float on water?",
+  "effort": "low",
+  "codex_s": 10.7,
+  "tokens": {
+   "input_tokens": 17173,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 253,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1015,
+  "check_ms": 3.5,
+  "firstVoice_s": 8.05,
+  "allVoice_s": 8.06,
+  "firstPicture_s": 10.7,
+  "firstPictureWithVoice_s": 18.7,
+  "film_s": 26.8,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 1,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "warn",
+    "beat": 1,
+    "msg": "liquid and sample sit on top of each other"
+   }
+  ],
+  "ok": true,
+  "plain_s": 7.6,
+  "kind": "scene"
+ },
+ {
+  "id": "thunder_plain",
+  "kind": "plain",
+  "question": "Why do we see lightning before we hear thunder?",
+  "seconds": 5.1,
+  "chars": 266,
+  "tokens": {
+   "input_tokens": 16729,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 54,
+   "reasoning_output_tokens": 0
+  }
+ },
+ {
+  "id": "thunder",
+  "label": "Why do we see lightning before we hear thunder?",
+  "question": "Why do we see lightning before we hear thunder?",
+  "effort": "low",
+  "codex_s": 11.5,
+  "tokens": {
+   "input_tokens": 17176,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 313,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1129,
+  "check_ms": 4.5,
+  "firstVoice_s": 1.26,
+  "allVoice_s": 1.26,
+  "firstPicture_s": 11.5,
+  "firstPictureWithVoice_s": 12.8,
+  "film_s": 30.7,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 1,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "warn",
+    "beat": 0,
+    "msg": "storm and flash sit on top of each other"
+   }
+  ],
+  "ok": true,
+  "plain_s": 5.1,
+  "kind": "scene"
+ },
+ {
+  "id": "anc_plain",
+  "kind": "plain",
+  "question": "How do noise-cancelling headphones work?",
+  "seconds": 6.7,
+  "chars": 333,
+  "tokens": {
+   "input_tokens": 16728,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 67,
+   "reasoning_output_tokens": 0
+  }
+ },
+ {
+  "id": "anc",
+  "label": "How do noise-cancelling headphones work?",
+  "question": "How do noise-cancelling headphones work?",
+  "effort": "low",
+  "codex_s": 14.7,
+  "tokens": {
+   "input_tokens": 17175,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 374,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1382,
+  "check_ms": 2.6,
+  "firstVoice_s": 1.22,
+  "allVoice_s": 1.31,
+  "firstPicture_s": 14.7,
+  "firstPictureWithVoice_s": 16,
+  "film_s": 28.3,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 7,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "warn",
+    "beat": 1,
+    "msg": "noise and headphones sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 2,
+    "msg": "noise and opposing sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 2,
+    "msg": "headphones and opposing sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 2,
+    "msg": "ear and opposing sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 2,
+    "msg": "noise and ear sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 3,
+    "msg": "headphones and rumble sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 3,
+    "msg": "ear and rumble sit on top of each other"
+   }
+  ],
+  "ok": true,
+  "plain_s": 6.7,
+  "kind": "scene"
+ },
+ {
+  "id": "plane_plain",
+  "kind": "plain",
+  "question": "Why does a plane stay in the air?",
+  "seconds": 7.3,
+  "chars": 247,
+  "tokens": {
+   "input_tokens": 16728,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 55,
+   "reasoning_output_tokens": 0
+  }
+ },
+ {
+  "id": "plane",
+  "label": "Why does a plane stay in the air?",
+  "question": "Why does a plane stay in the air?",
+  "effort": "low",
+  "codex_s": 13.8,
+  "tokens": {
+   "input_tokens": 17175,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 340,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1263,
+  "check_ms": 1.7,
+  "firstVoice_s": 0.81,
+  "allVoice_s": 0.84,
+  "firstPicture_s": 13.8,
+  "firstPictureWithVoice_s": 14.6,
+  "film_s": 28.3,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 7.3,
+  "kind": "scene"
+ },
+ {
+  "id": "interest_plain",
+  "kind": "plain",
+  "question": "How does compound interest work?",
+  "seconds": 7,
+  "chars": 346,
+  "tokens": {
+   "input_tokens": 16725,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 82,
+   "reasoning_output_tokens": 0
+  }
+ },
+ {
+  "id": "interest",
+  "label": "How does compound interest work?",
+  "question": "How does compound interest work?",
+  "effort": "low",
+  "codex_s": 11.8,
+  "tokens": {
+   "input_tokens": 16223,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 340,
+   "reasoning_output_tokens": 0
+  },
+  "chars": 1276,
+  "check_ms": 1.3,
+  "firstVoice_s": 1.21,
+  "allVoice_s": 1.26,
+  "firstPicture_s": 11.8,
+  "firstPictureWithVoice_s": 13,
+  "film_s": 34.4,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 0,
+   "miss": 0
+  },
+  "issues": [],
+  "ok": true,
+  "plain_s": 7,
+  "kind": "scene"
+ },
+ {
+  "id": "ice_xhigh",
+  "label": "Why does ice float on water? (max thinking)",
+  "question": "Why does ice float on water?",
+  "effort": "config default (xhigh)",
+  "codex_s": 44.3,
+  "tokens": {
+   "input_tokens": 17173,
+   "cached_input_tokens": 13184,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 1283,
+   "reasoning_output_tokens": 859
+  },
+  "chars": 1395,
+  "check_ms": 4.5,
+  "firstVoice_s": 1.76,
+  "allVoice_s": 1.76,
+  "firstPicture_s": 44.3,
+  "firstPictureWithVoice_s": 46,
+  "film_s": 26.3,
+  "beats": 4,
+  "counts": {
+   "fail": 0,
+   "warn": 3,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "warn",
+    "beat": 1,
+    "msg": "m3 and m4 sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 1,
+    "msg": "ice and m4 sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 2,
+    "msg": "water and volume sit on top of each other"
+   }
+  ],
+  "ok": true,
+  "plain_s": 7.6,
+  "kind": "scene_default"
+ },
+ {
+  "id": "thunder_xhigh",
+  "label": "Why do we see lightning before we hear thunder? (max thinking)",
+  "question": "Why do we see lightning before we hear thunder?",
+  "effort": "config default (xhigh)",
+  "codex_s": 35.4,
+  "tokens": {
+   "input_tokens": 17176,
+   "cached_input_tokens": 7168,
+   "cache_write_input_tokens": 0,
+   "output_tokens": 960,
+   "reasoning_output_tokens": 714
+  },
+  "chars": 869,
+  "check_ms": 1.9,
+  "firstVoice_s": 0.67,
+  "allVoice_s": 0.67,
+  "firstPicture_s": 35.4,
+  "firstPictureWithVoice_s": 36,
+  "film_s": 19.8,
+  "beats": 3,
+  "counts": {
+   "fail": 0,
+   "warn": 2,
+   "miss": 0
+  },
+  "issues": [
+   {
+    "level": "warn",
+    "beat": 0,
+    "msg": "storm and lightning sit on top of each other"
+   },
+   {
+    "level": "warn",
+    "beat": 1,
+    "msg": "lightning and rumble sit on top of each other"
+   }
+  ],
+  "ok": true,
+  "plain_s": 5.1,
+  "kind": "scene_default"
+ }
+]

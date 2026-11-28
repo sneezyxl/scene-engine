@@ -1,0 +1,41 @@
+{
+ "question": "Why does a shadow always fall on the side away from the lamp?",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "A shadow forms away from the lamp because an object blocks light travelling straight from the lamp.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Light begins",
+    "say": "We follow light from the lamp's hot filament toward the chair."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Straight ahead",
+    "say": "Our light travels straight out beneath the lampshade. The chair stands in its path."
+   },
+   {
+    "at": "chair",
+    "as": "block",
+    "label": "Journey ends",
+    "say": "The chair stops our light. Behind it, away from the lamp, the floor receives less light and lies in shadow."
+   }
+  ],
+  "closing": "The shadow marks where the chair keeps the lamp's light from reaching.",
+  "conclusion": "Blocked light leaves a shadow"
+ },
+ "voice": [
+  3.1,
+  4.7,
+  6.4,
+  3.5
+ ],
+ "effort": "low",
+ "codex_s": 11.7,
+ "issues": []
+}

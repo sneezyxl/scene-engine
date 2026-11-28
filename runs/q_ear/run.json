@@ -1,0 +1,62 @@
+{
+ "question": "How do we hear sounds?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "hidden",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "How we hear sounds",
+  "answer": "We hear when sound vibrations enter our ears, become nerve signals, and reach our brain.",
+  "place": "living",
+  "ground": "teal",
+  "conclusion": "Vibrations become sounds we recognize",
+  "steps": [
+   {
+    "say": "A vibrating speaker makes nearby air vibrate. Those vibrations travel outward as sound waves.",
+    "picture": "speaker",
+    "name": "Sound begins"
+   },
+   {
+    "say": "Your outer ear collects sound waves. They travel down your ear canal and make your eardrum vibrate.",
+    "picture": "ear",
+    "name": "Eardrum vibrates"
+   },
+   {
+    "say": "Three tiny bones pass these vibrations into fluid inside a curled part of your inner ear called the cochlea.",
+    "picture": "wave",
+    "name": "Fluid moves"
+   },
+   {
+    "say": "Inside the cochlea, moving fluid bends tiny bundles on sensory hair cells. This starts electrical signals in nearby nerves.",
+    "picture": "magnifier",
+    "name": "Cells detect movement"
+   },
+   {
+    "say": "Your hearing nerve carries signals to your brain, which interprets them as sounds, like music or a barking dog.",
+    "picture": "dog",
+    "name": "Brain interprets signals"
+   }
+  ],
+  "close": {
+   "does": "talk",
+   "say": "Your ears turn vibrations into signals. Your brain uses those signals to hear the world."
+  }
+ },
+ "voice": [
+  5.8,
+  5.7,
+  6,
+  7.9,
+  6.6,
+  5.4
+ ],
+ "scriptChars": 1257,
+ "timing": {
+  "firstPicture_s": 21.6,
+  "codex_s": 21.6
+ },
+ "effort": "low",
+ "issues": []
+}

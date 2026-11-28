@@ -1,0 +1,63 @@
+{
+ "question": "How do noise-cancelling headphones work?",
+ "form": {
+  "story": "chain",
+  "title": "A little quiet, engineered",
+  "answer": "Noise-cancelling headphones use microphones and electronics to create opposing sound waves that reduce outside noise at your ears.",
+  "set": "lab",
+  "ground": "teal",
+  "clothes": "sweater",
+  "decor": [
+   "table",
+   "plant"
+  ],
+  "steps": [
+   {
+    "picture": "wave",
+    "name": "Outside noise"
+   },
+   {
+    "picture": "headphones",
+    "name": "Microphones listen"
+   },
+   {
+    "picture": "gear",
+    "name": "Electronics calculate"
+   },
+   {
+    "picture": "speaker",
+    "name": "Opposing sound"
+   },
+   {
+    "picture": "ear",
+    "name": "Less noise"
+   }
+  ],
+  "say": [
+   "Outside noise arrives, bringing the engine's hum along without an invitation.",
+   "Tiny microphones measure sound outside the headphones, inside the earcups, or both.",
+   "Electronics rapidly calculate a sound signal designed to oppose the unwanted noise.",
+   "The speakers play that signal. Where its pressure changes oppose the noise's, the combined sound becomes quieter.",
+   "Your ears receive less noise, especially steady low rumbles. Sudden voices are harder to cancel.",
+   "Active cancellation reduces noise; cushioned earcups also physically block some sound. Silence remains an ambitious project."
+  ],
+  "conclusion": "Opposing waves, quieter ears"
+ },
+ "voice": [
+  4.5,
+  5.6,
+  4.9,
+  6.7,
+  6.1,
+  8
+ ],
+ "scriptChars": 1155,
+ "timing": {
+  "firstPicture_s": 11.9,
+  "plain_s": 6.7,
+  "codex_s": 11.9,
+  "check_ms": 16.4
+ },
+ "effort": "low",
+ "issues": []
+}

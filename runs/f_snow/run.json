@@ -1,0 +1,62 @@
+{
+ "question": "How does snow form?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "weather",
+  "loop": false,
+  "answer": "Snow forms when water vapour becomes ice in cold clouds, growing into crystals that fall and stay frozen.",
+  "stops": [
+   {
+    "at": "sea",
+    "as": "liquid",
+    "label": "Starting at sea",
+    "say": "We follow a little water, warmed by the sun at the sea surface."
+   },
+   {
+    "at": "air",
+    "as": "vapour",
+    "label": "Into the air",
+    "say": "Our water evaporates into invisible vapour. Rising air carries it toward colder heights."
+   },
+   {
+    "at": "high",
+    "as": "ice",
+    "label": "An icy beginning",
+    "say": "In a sufficiently cold cloud, our water becomes part of a tiny ice crystal, passing directly from gas to solid."
+   },
+   {
+    "at": "cloud",
+    "as": "ice",
+    "label": "The crystal grows",
+    "say": "More vapour joins the crystal as ice. It grows, sometimes joining other crystals to make a larger snowflake."
+   },
+   {
+    "at": "fall",
+    "as": "ice",
+    "label": "Down comes snow",
+    "say": "The growing crystal falls. If the air below is cold enough, it reaches the ground without melting."
+   },
+   {
+    "at": "ground",
+    "as": "ice",
+    "label": "A snowy landing",
+    "say": "Our water lands as snow. On this cold field, it stays frozen beside the other arrivals."
+   }
+  ],
+  "closing": "From sea to air to ice: snow grows in cold clouds and survives the journey down.",
+  "conclusion": "Cloud ice becomes snow"
+ },
+ "voice": [
+  3.8,
+  5.1,
+  7,
+  6.8,
+  5.8,
+  5.5,
+  4.7
+ ],
+ "effort": "low",
+ "codex_s": 18.2,
+ "issues": []
+}

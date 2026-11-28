@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="kit_stage.css?v=1"><title>Scene Kit Test</title>
+<style>
+  :root { --bg:#fbfaf7; --ink:#1d1b1f; --dim:#6b6670; --line:#e4e0d8; --user:#efece4; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#141317; --ink:#ece8df; --dim:#a29c91; --line:#2b2930; --user:#222027; } }
+  :root[data-theme="dark"] { --bg:#141317; --ink:#ece8df; --dim:#a29c91; --line:#2b2930; --user:#222027; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:18px 16px 60px; }
+  .pick { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+  .pick button { border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:99px; padding:6px 12px; min-height:36px; font:inherit; font-size:14px; cursor:pointer; text-align:left; }
+  .pick button[aria-pressed="true"] { background:var(--ink); color:var(--bg); }
+  .user { margin:0 0 14px auto; width:fit-content; max-width:80%; padding:9px 14px; background:var(--user); border-radius:16px; }
+  .lead { font-size:clamp(19px,2.5vw,24px); font-weight:600; margin:0 0 12px; line-height:1.25; }
+  .film { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#141a2e; perspective:1500px; }
+  #tilt { position:absolute; inset:-3%; will-change:transform; }
+  #sheet, #front, #people { position:absolute; inset:0; width:100%; height:100%; display:block; font-family:-apple-system,sans-serif; }
+  #front, #people { pointer-events:none; }
+  #sheet .set { transition:opacity .5s; } #sheet rect, #sheet polygon, #sheet .set path { transition:fill .5s; }
+  #grain { position:absolute; inset:0; mix-blend-mode:overlay; opacity:.28; pointer-events:none; }
+  .notes { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .note { position:absolute; left:0; top:0; color:#fff6dc; font:italic clamp(11px,1.7vw,15px)/1.2 Georgia,serif; white-space:nowrap; background:rgba(20,26,46,.82); padding:2px 8px; border-radius:2px; }
+  .big { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:transparent; border:0; cursor:pointer; z-index:4; color:#141a2e; }
+  .big span { display:flex; gap:10px; align-items:center; padding:13px 22px; border-radius:99px; background:#f3e7cc; font:600 16px/1 -apple-system,sans-serif; box-shadow:0 4px 0 #141a2e; }
+  .big[hidden] { display:none; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; padding:10px 0 0; font-size:14px; color:var(--dim); }
+  .controls button { background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:99px; padding:6px 14px; min-height:36px; font:inherit; cursor:pointer; }
+  input[type=range] { flex:1 1 180px; accent-color:#e4603a; min-height:28px; }
+  .time { font-variant-numeric:tabular-nums; }
+  .made { margin:-6px 0 12px; font-size:14px; color:var(--dim); }
+  .tile { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin:18px 0 0; padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .tile b { display:block; font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .tile span { font-size:13px; color:var(--dim); }
+  .iss { margin:12px 0 0; padding:0 0 0 18px; font-size:14px; color:var(--dim); }
+  details { margin-top:12px; font-size:14px; color:var(--dim); }
+  pre { padding:12px; background:var(--user); color:var(--ink); border-radius:6px; font:12px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-word; }
+</style>
+</head>
+<body>
+<main>
+  <div class="pick" id="pick"></div>
+  <div class="user" id="ask"></div>
+  <p class="lead" id="lead"></p>
+  <p class="made" id="made" hidden></p>
+  <div class="stagebox" id="stagebox">
+  <div class="band" id="bar"><div class="crumbs"><span class="crumb">Explainer</span><span class="crumb" id="crumb2"></span></div><span class="gap"></span><div class="ticks" id="tabs"></div></div>
+  <div class="film" id="film">
+    <div id="tilt"><svg id="sheet" preserveAspectRatio="xMidYMid slice" role="img"></svg><canvas id="people"></canvas><svg id="front" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="notes" id="notes"></div></div>
+    <div id="grain"></div>
+    <button class="big" id="big" hidden><span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1.5v13l11-6.5z"/></svg><b id="bigL" style="font-weight:600">Play with sound</b></span></button>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="words" id="sub"></div>
+  </div>
+  <div class="controls">
+    <button id="play">Play</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through the scene">
+    <span class="time" id="time"></span>
+    <button id="theme">Change the theme</button>
+  </div>
+  <div class="tile" id="tile"></div>
+  <ul class="iss" id="iss"></ul>
+  <details><summary>The script</summary><pre id="json"></pre></details>
+</main>
+<script src="motion_clips.js?v=12"></script>
+<script src="rig.js?v=13"></script>
+<script src="kit_wardrobe.js?v=6"></script>
+<script src="kit_objects.js?v=9"></script>
+<script src="kit_camera.js?v=10"></script>
+<script src="kit_repair.js?v=8"></script>
+<script src="kit_core.js?v=30"></script>
+<script src="kit_story.js?v=29"></script>
+<script src="kit_worlds.js?v=3"></script>
+<script src="kit_paper.js?v=29"></script>
+<script src="people_data.js?v=10"></script>
+<script src="kit_people3d.js?v=32"></script>
+<script src="sound.js?v=12"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), still = q.has('t');
+  let manifest = [];
+  try { manifest = await (await fetch('runs/manifest.json', { cache: 'no-store' })).json(); } catch (e) {}
+  const runs = manifest.filter(r => r.kind === 'scene' && r.ok);
+  const id = q.get('run') || (runs[0] && runs[0].id);
+  runs.forEach(r => { const b = document.createElement('button'); b.textContent = r.label; b.setAttribute('aria-pressed', r.id === id); b.onclick = () => { location.search = '?run=' + r.id; }; $('pick').appendChild(b); });
+  manifest.filter(r => r.kind === 'journey' && r.ok).forEach(r => { const b = document.createElement('button'); b.textContent = r.label + ' (journey)'; b.onclick = () => { location.href = 'journey.html?run=' + r.id; }; $('pick').appendChild(b); });
+  if (!id) { $('lead').textContent = 'No test runs yet.'; return; }
+  const run = await (await fetch('runs/' + id + '/run.json', { cache: 'no-store' })).json();
+  if (q.get('motion') === 'off') SceneKit.useMotion = false;
+  const seed = q.get('theme'), t00 = performance.now();
+  const base = run.form ? SceneStory.toScript(run.form) : run.script, script = SceneStory.vary(base, seed);
+  // The world's rules run first and fix what they can; the grade decides whether this would be shown at all.
+  const fixedUp = SceneRepair.run(script, run.voice), tl = fixedUp.tl;
+  const compileMs = performance.now() - t00, found = fixedUp.found, rehearseMs = 0;
+  window.__repair = fixedUp;
+  $('ask').textContent = run.question; $('lead').textContent = script.answer || script.title || '';
+  if (run.note) { $('made').hidden = false; $('made').textContent = run.note; }
+  $('sheet').setAttribute('aria-label', tl.beats.map(b => b.say).join(' '));
+  let people = null;
+  if (q.get('people') !== '2d') { try { await People3D.load(); people = People3D.create($('people')); } catch (e) { console.warn('Drawing 2D people:', e.message); } }
+  const svg = $('sheet'), front = $('front'), P = PaperKit.create(svg, tl, people ? { people3d: true, front, people } : null), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
+  const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
+  (function () { const c = document.createElement('canvas'); c.width = c.height = 220; const g = c.getContext('2d'), d = g.createImageData(220, 220); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 60; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); $('grain').style.backgroundImage = `url(${c.toDataURL()})`; })();
+  tl.beats.forEach((b, i) => { const n = document.createElement('button'); n.setAttribute('aria-label', 'Part ' + (i + 1)); n.onclick = () => seek(b.t0 + .02); $('tabs').appendChild(n); });
+  const PAL_BAR = { teal: '#5b918a', ochre: '#d99450', navy: '#293350', coral: '#c2654f', slate: '#4a6d90', plum: '#785580', green: '#638c66' };
+  const notes = $('notes'), noteEls = new Map(), box = $('film');
+  let t = still ? parseFloat(q.get('t')) : Math.min(2, tl.end / 3), playing = false, clock = 0, last = t, started = false, need = true, nudge = [0, 0], nudgeT = [0, 0], curBeat = -1;
+  const sound = SceneSound(tl.beats.map((b, i) => 'runs/' + id + '/v' + (i + 1) + '.m4a'));
+  const fmt = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+  const sentence = (say, f) => { const ps = say.match(/.+?(?:[.?!]+(?=\s|$)|$)\s*/g) || [say], at = f * say.length; let n = 0; for (const p of ps) { n += p.length; if (at <= n + 1) return p.trim(); } return ps[ps.length - 1].trim(); };
+  function draw() {
+    const cam = OP.at(t), r = P.draw(t, cam);
+    const tiltY = Math.sin(t * .23) * 1.6 + nudge[0] * 3, tiltX = 1 + Math.sin(t * .17) * .6 - nudge[1] * 2;
+    const camW = cam.w, camH = camW * 9 / 16, vx = cam.x - camW / 2 + nudge[0] * 12, vy = cam.y - camH / 2 + nudge[1] * 7;
+    svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`); front.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`);
+    if (people) people.draw([vx, vy, camW, camH], r.people, r.ground);
+    $('tilt').style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+    if (r.bi !== curBeat) { curBeat = r.bi; const b = tl.beats[r.bi]; $('stagebox').style.setProperty('--band', PaperKit.palette(b.ground).acc); $('crumb2').textContent = 'Part ' + (r.bi + 1) + ' of ' + tl.beats.length; document.querySelectorAll('#tabs button').forEach((n, k) => n.setAttribute('aria-current', k === r.bi)); }
+    let sub = ''; for (const b of tl.beats) if (t >= b.voiceAt && t < b.voiceAt + b.vd + .35) sub = sentence(b.say, Math.max(0, Math.min(1, (t - b.voiceAt) / b.vd)));
+    if (!sub && t < tl.end) sub = $('sub').__t || '';
+    if ($('sub').__t !== sub) { $('sub').innerHTML = sub ? '<span></span>' : ''; if (sub) $('sub').firstChild.textContent = sub; $('sub').__t = sub; }
+    $('prog').style.transform = `scaleX(${(t / tl.end).toFixed(4)})`;
+    const sc = box.clientWidth * 1.06 / camW, active = new Set();
+    P.labelsAt(t).forEach(l => { active.add(l.k); let n = noteEls.get(l.k); if (!n) { n = document.createElement('div'); n.className = 'note'; notes.appendChild(n); noteEls.set(l.k, n); } n.textContent = l.text; const nx = Math.max(6, Math.min(box.clientWidth - n.offsetWidth - 6, (l.x - vx) * sc + 6)); n.style.transform = `translate(${nx.toFixed(1)}px,${((l.y - vy) * sc - 20).toFixed(1)}px)`; });
+    noteEls.forEach((n, k) => { n.style.display = active.has(k) ? '' : 'none'; });
+    $('scrub').value = Math.round(t / tl.end * 1000); $('time').textContent = fmt(t) + ' / ' + fmt(tl.end);
+  }
+  const voiceAt = tt => { sound.stopVoice(); for (const b of tl.beats) if (tt >= b.voiceAt && tt < b.voiceAt + b.vd) sound.playVoice(b.idx, tt - b.voiceAt); };
+  async function play() { if (t >= tl.end - .05 || !started) { t = 0; started = true; } if (!sound.ready) await sound.init(); await sound.resume(); clock = sound.now - t; last = t; playing = true; voiceAt(t); $('big').hidden = true; $('play').textContent = 'Pause'; }
+  function pause() { playing = false; sound.stopVoice(); sound.setAmbience(0, false); $('play').textContent = 'Play'; need = true; }
+  function seek(v) { t = v; last = v; started = true; need = true; $('big').hidden = true; if (playing) { clock = sound.now - t; voiceAt(t); } }
+  function tick() {
+    requestAnimationFrame(tick);
+    if (Math.abs(nudgeT[0] - nudge[0]) + Math.abs(nudgeT[1] - nudge[1]) > .002) { nudge[0] += (nudgeT[0] - nudge[0]) * .08; nudge[1] += (nudgeT[1] - nudge[1]) * .08; need = true; }
+    if (playing) { t = sound.now - clock; for (const e of tl.events) if (e.t > last && e.t <= t) sound.fire(e); for (const b of tl.beats) if (b.voiceAt > last && b.voiceAt <= t) sound.playVoice(b.idx, 0); sound.setAmbience(.6, t < tl.end); last = t; if (t >= tl.end) { t = tl.end; pause(); $('big').hidden = false; $('bigL').textContent = 'Watch again'; } need = true; }
+    if (need) { need = false; draw(); }
+  }
+  $('theme').onclick = () => { const u = new URLSearchParams(location.search); u.set('run', id); u.set('theme', String(Date.now() % 100000)); location.search = '?' + u.toString(); };
+  $('big').onclick = play; $('play').onclick = () => { playing ? pause() : play(); }; $('scrub').oninput = e => seek(e.target.value / 1000 * tl.end);
+  box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); nudgeT = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; }); box.addEventListener('pointerleave', () => { nudgeT = [0, 0]; });
+  draw();
+  const m = run.timing || {};
+  const tile = [[m.firstPicture_s ? m.firstPicture_s.toFixed(1) + ' s' : 'n/a', 'question to first picture'], [m.plain_s ? m.plain_s.toFixed(1) + ' s' : 'n/a', 'plain text answer, same question'], [(run.scriptChars || 0).toLocaleString(), 'characters in the script'], [rehearseMs.toFixed(1) + ' ms', 'rehearsal and check, in this browser']];
+  $('tile').innerHTML = tile.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const iss = found.filter(f => f.level !== 'info');
+  const G = fixedUp.grade, gradeLine = `<li><b>Grade ${G.score}</b> · ${G.show ? 'good enough to show' : 'would not be shown; the answer stays in words'}${G.marks.length ? ' · ' + G.marks.join(' · ').replace(/</g, '&lt;') : ''}</li>` + fixedUp.repairs.map(r => `<li>fixed by the ${r.rule} rule: ${r.what.replace(/</g, '&lt;')}</li>`).join('');
+  $('iss').innerHTML = gradeLine + (iss.length ? iss.map(f => `<li>${f.level}: beat ${f.beat + 1}, ${f.msg.replace(/</g, '&lt;')}</li>`).join('') : '<li>The checker found no problems. That does not mean the scene is good.</li>');
+  $('json').textContent = JSON.stringify(run.form || script, null, 1);
+  window.__kit = { tl, found, compileMs, rehearseMs };
+  if (still) { document.title = 'ready'; window.__frameDone = true; } else { $('big').hidden = false; requestAnimationFrame(tick); }
+})();
+</script>
+</body>
+</html>

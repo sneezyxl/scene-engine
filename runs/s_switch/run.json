@@ -1,0 +1,48 @@
+{
+ "question": "How does a kettle know when to switch itself off?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "We follow heat: in a typical kettle, steam heats a strip of two metals that bends and trips the switch off.",
+  "stops": [
+   {
+    "at": "element",
+    "as": "made",
+    "label": "Electricity makes heat",
+    "say": "Electricity heats the metal element. Our journey starts here."
+   },
+   {
+    "at": "kettle",
+    "as": "soak",
+    "label": "Water heats up",
+    "say": "Heat flows into the water. At boiling, bubbles of water vapour form throughout it."
+   },
+   {
+    "at": "tube",
+    "as": "carry",
+    "label": "Steam carries heat",
+    "say": "Some steam travels down a small channel toward the switch, carrying heat with it."
+   },
+   {
+    "at": "sensor",
+    "as": "expand",
+    "label": "Two metals bend",
+    "say": "Steam heats a joined strip of two metals. They expand differently, so the strip bends and trips the switch."
+   }
+  ],
+  "closing": "The switch opens the electrical circuit. Heating stops; the kettle has detected hot steam, without needing to think.",
+  "conclusion": "Steam trips the switch"
+ },
+ "voice": [
+  3.8,
+  4.9,
+  4.8,
+  6.4,
+  7.3
+ ],
+ "effort": "low",
+ "codex_s": 12.4,
+ "issues": []
+}

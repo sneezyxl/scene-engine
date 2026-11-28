@@ -1,0 +1,60 @@
+{
+ "question": "How does a lamp light up a whole room?",
+ "note": "Hand-written test of the room set. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "room",
+  "loop": false,
+  "answer": "The lamp sends out light that bounces off walls, ceiling and floor again and again, so it reaches corners the lamp never points at.",
+  "stops": [
+   {
+    "at": "bulb",
+    "as": "glow",
+    "label": "Made in the filament",
+    "say": "Follow one tiny bit of light. It is made in the lamp's filament, which is hot enough to glow."
+   },
+   {
+    "at": "lamp",
+    "as": "beam",
+    "label": "Out of the shade",
+    "say": "It leaves through the open bottom of the shade, travelling in a straight line."
+   },
+   {
+    "at": "floor",
+    "as": "scatter",
+    "label": "Off the floor",
+    "say": "It hits the floor. A matt surface sends it off in a new, random direction."
+   },
+   {
+    "at": "wall",
+    "as": "scatter",
+    "label": "Off the wall",
+    "say": "Up to the pale wall, and off again. Pale surfaces send most of their light back out."
+   },
+   {
+    "at": "book",
+    "as": "scatter",
+    "label": "Onto the page",
+    "say": "It lands on the page of a book, and bounces up toward the reader."
+   },
+   {
+    "at": "eye",
+    "as": "see",
+    "label": "Seen",
+    "say": "Into the reader's eye. That is what seeing the page means."
+   }
+  ],
+  "closing": "Billions of bits of light do this every second, bouncing until every corner is lit.",
+  "conclusion": "Light bounces to every corner"
+ },
+ "voice": [
+  5.5,
+  3.9,
+  4.7,
+  5.2,
+  3.5,
+  3.3,
+  4.9
+ ]
+}

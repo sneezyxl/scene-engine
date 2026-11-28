@@ -1,0 +1,108 @@
+{
+ "question": "Why do we see lightning before we hear thunder?",
+ "script": {
+  "title": "The flash arrives first",
+  "answer": "We see lightning before we hear thunder because light travels much faster than sound.",
+  "set": "outside",
+  "ground": "navy",
+  "beats": [
+   {
+    "say": "Lightning rapidly heats the air, making it expand suddenly and create thunder.",
+    "do": [
+     [
+      "enter",
+      "observer",
+      10
+     ],
+     [
+      "show",
+      "lightning",
+      "bolt",
+      85,
+      75,
+      "medium"
+     ],
+     [
+      "show",
+      "sound",
+      "wave",
+      60,
+      65,
+      "small",
+      {
+       "on": "thunder"
+      }
+     ]
+    ]
+   },
+   {
+    "say": "Light crosses the distance almost instantly, so your eyes get the news first.",
+    "do": [
+     [
+      "hide",
+      "lightning"
+     ],
+     [
+      "show",
+      "flash",
+      "star",
+      35,
+      75,
+      "small",
+      {
+       "on": "instantly"
+      }
+     ],
+     [
+      "point",
+      "observer",
+      "flash"
+     ]
+    ]
+   },
+   {
+    "say": "Sound travels much more slowly, so thunder arrives later. The farther away the lightning, the longer the wait.",
+    "do": [
+     [
+      "hide",
+      "flash"
+     ],
+     [
+      "move",
+      "sound",
+      35,
+      65,
+      {
+       "on": "arrives"
+      }
+     ],
+     [
+      "point",
+      "observer",
+      "sound"
+     ]
+    ]
+   }
+  ]
+ },
+ "voice": [
+  4.6,
+  4.8,
+  6.6
+ ],
+ "scriptChars": 808,
+ "timing": {
+  "firstPicture_s": 42.9,
+  "plain_s": 5.1,
+  "codex_s": 42.9,
+  "check_ms": 1.1
+ },
+ "effort": "config default (xhigh)",
+ "issues": [
+  {
+   "level": "fail",
+   "beat": 0,
+   "msg": "lightning goes out of the top of the picture"
+  }
+ ]
+}

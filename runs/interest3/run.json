@@ -1,0 +1,58 @@
+{
+ "question": "How does compound interest work?",
+ "form": {
+  "story": "chain",
+  "title": "Interest earns interest",
+  "answer": "Compound interest means earning interest on both your original money and the interest already added.",
+  "set": "room",
+  "ground": "teal",
+  "clothes": "sweater",
+  "decor": [
+   "table",
+   "plant",
+   "clock"
+  ],
+  "steps": [
+   {
+    "picture": "coin",
+    "name": "Start with $100"
+   },
+   {
+    "picture": "coin",
+    "name": "Year one: $105"
+   },
+   {
+    "picture": "coin",
+    "name": "Year two: $110.25"
+   },
+   {
+    "picture": "tree",
+    "name": "Growth builds on growth"
+   }
+  ],
+  "say": [
+   "Start with $100 earning 5% annually, compounded once a year. We will assume no deposits, withdrawals, fees, or taxes.",
+   "After one year, $5 in interest brings your balance to $105. Leave it there; it has a small job.",
+   "In year two, 5% applies to all $105, earning $5.25. Your balance becomes $110.25.",
+   "At that fixed rate, each year's interest grows because the balance earning it grows too.",
+   "That is compound interest: your interest earns interest. Time gives the process more rounds."
+  ],
+  "conclusion": "Interest earns interest"
+ },
+ "voice": [
+  9.8,
+  7.6,
+  11,
+  5,
+  5.7
+ ],
+ "scriptChars": 976,
+ "timing": {
+  "firstPicture_s": 10,
+  "plain_s": 7,
+  "codex_s": 10,
+  "check_ms": 7
+ },
+ "effort": "low",
+ "issues": []
+}

@@ -1,0 +1,93 @@
+{
+ "question": "How does a letter get from one city to another?",
+ "form": {
+  "story": "people",
+  "title": "A Letter Between Cities",
+  "answer": "Postal workers collect a letter, sort it by address, transport it to the destination city, and deliver it.",
+  "set": "city",
+  "ground": "teal",
+  "conclusion": "The address guides the journey",
+  "cast": [
+   {
+    "id": "sender"
+   },
+   {
+    "id": "collector",
+    "role": "mail"
+   },
+   {
+    "id": "sorter",
+    "role": "mail"
+   },
+   {
+    "id": "carrier",
+    "role": "mail"
+   }
+  ],
+  "beats": [
+   {
+    "say": "You write the destination address, add postage, and put your letter in a mailbox.",
+    "who": "sender",
+    "does": "hold",
+    "thing": "envelope",
+    "label": "Address and postage"
+   },
+   {
+    "say": "A postal worker collects it with the other outgoing letters.",
+    "who": "collector",
+    "does": "pickup",
+    "thing": "envelope",
+    "label": "Collection"
+   },
+   {
+    "say": "At a sorting center, machines and workers group letters by destination.",
+    "who": "sorter",
+    "does": "hold",
+    "thing": "envelope",
+    "label": "Sorting"
+   },
+   {
+    "say": "Postal workers send the sorted mail onward, usually by truck or plane, toward the destination city.",
+    "who": "sorter",
+    "does": "push",
+    "thing": "box",
+    "label": "Between cities"
+   },
+   {
+    "say": "There, the mail is sorted again into local delivery routes.",
+    "who": "carrier",
+    "does": "pickup",
+    "thing": "envelope",
+    "label": "Local sorting"
+   },
+   {
+    "say": "A mail carrier takes your letter to the address you wrote. A small journey, neatly addressed.",
+    "who": "carrier",
+    "does": "walk",
+    "to": "right",
+    "label": "Delivery"
+   }
+  ]
+ },
+ "voice": [
+  5.1,
+  3.3,
+  4.3,
+  6.1,
+  3.5,
+  5.3
+ ],
+ "scriptChars": 1326,
+ "timing": {
+  "firstPicture_s": 13.5,
+  "codex_s": 13.5
+ },
+ "effort": "low",
+ "issues": [
+  {
+   "level": "warn",
+   "beat": 4,
+   "msg": "stand_th1 and stand_th4 sit on top of each other"
+  }
+ ]
+}

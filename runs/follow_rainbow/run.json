@@ -1,0 +1,52 @@
+{
+ "question": "How does a rainbow form?",
+ "note": "Hand-written test of the follow engine with light. No model wrote this one.",
+ "form": {
+  "story": "follow",
+  "thing": "light",
+  "set": "sunlight",
+  "answer": "Sunlight enters raindrops, bends and splits into colours, bounces off the back of each drop, and comes out towards you at slightly different angles.",
+  "stops": [
+   {
+    "at": "sun",
+    "as": "beam",
+    "label": "White sunlight",
+    "say": "Follow one beam of sunlight. It looks white, but it is every colour mixed together."
+   },
+   {
+    "at": "drop",
+    "as": "bend",
+    "label": "Enters a raindrop",
+    "say": "With the sun behind you, it reaches a raindrop in front of you and slows down as it goes in."
+   },
+   {
+    "at": "back",
+    "as": "split",
+    "label": "Bends and splits",
+    "say": "Slowing down bends it, and each colour bends a slightly different amount, so they fan apart."
+   },
+   {
+    "at": "out",
+    "as": "bounce",
+    "label": "Bounces back out",
+    "say": "The colours bounce off the back of the drop and leave it heading back your way."
+   },
+   {
+    "at": "eye",
+    "as": "exit",
+    "label": "Reaches your eye",
+    "say": "Each drop sends you just one colour, depending on how high it sits in the sky."
+   }
+  ],
+  "closing": "Millions of drops, each sending one colour, line up into an arc.",
+  "conclusion": "Every drop sends one colour"
+ },
+ "voice": [
+  4.9,
+  5.2,
+  5.5,
+  3.7,
+  4.5,
+  4.1
+ ]
+}

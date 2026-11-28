@@ -1,0 +1,66 @@
+{
+ "question": "How do planes stay up in the air?",
+ "form": {
+  "story": "plan",
+  "kind": "forces",
+  "visible": "hidden",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "How planes stay up",
+  "answer": "Planes stay up because moving air pushes on their wings, producing lift that balances their weight in steady, level flight.",
+  "place": "outside",
+  "ground": "teal",
+  "conclusion": "Lift balances weight",
+  "steps": [
+   {
+    "say": "A flying plane has four main forces acting on it. Staying level means keeping those forces balanced.",
+    "picture": "plane",
+    "name": "A flying plane"
+   },
+   {
+    "say": "Gravity pulls the plane toward Earth. This downward force is its weight.",
+    "picture": "globe",
+    "name": "Weight pulls down",
+    "dir": "down"
+   },
+   {
+    "say": "Moving wings turn air downward. Air pressure pushes on the wings, producing an upward force called lift.",
+    "picture": "plane",
+    "name": "Lift pushes up",
+    "dir": "up"
+   },
+   {
+    "say": "The engines provide thrust, pushing the plane forward so air keeps moving past its wings.",
+    "picture": "plane",
+    "name": "Thrust pushes forward",
+    "dir": "right"
+   },
+   {
+    "say": "Air resistance, called drag, pushes backward. At a steady speed, thrust balances drag.",
+    "picture": "plane",
+    "name": "Drag pushes backward",
+    "dir": "left"
+   }
+  ],
+  "close": {
+   "does": "talk",
+   "say": "In steady, level flight, lift balances weight and thrust balances drag. The plane keeps moving without climbing or sinking."
+  }
+ },
+ "voice": [
+  6,
+  4.1,
+  6.1,
+  5.4,
+  6.3,
+  7.6
+ ],
+ "scriptChars": 1554,
+ "timing": {
+  "firstPicture_s": 15.8,
+  "codex_s": 15.8
+ },
+ "effort": "low",
+ "issues": []
+}

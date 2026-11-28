@@ -1,0 +1,56 @@
+{
+ "question": "Why does bread dough rise?",
+ "form": {
+  "story": "plan",
+  "kind": "cause",
+  "visible": "hidden",
+  "show": "real",
+  "audience": "kid",
+  "accurate": true,
+  "title": "Why Bread Dough Rises",
+  "answer": "Yeast makes carbon dioxide gas that gets trapped in stretchy dough, making it expand.",
+  "place": "kitchen",
+  "ground": "ochre",
+  "conclusion": "Trapped gas lifts dough",
+  "steps": [
+   {
+    "say": "Bread dough made with yeast contains tiny living organisms. They feed on sugars in the dough.",
+    "picture": "bread",
+    "name": "Yeast feeds"
+   },
+   {
+    "say": "As yeast uses those sugars, it releases carbon dioxide gas.",
+    "picture": "bread",
+    "name": "Gas forms"
+   },
+   {
+    "say": "The dough's stretchy gluten network traps that gas in bubbles, which grow and make the dough expand.",
+    "picture": "bread",
+    "name": "Bubbles expand"
+   },
+   {
+    "say": "In the oven, gas expands further, and the bread's structure sets around the bubbles, leaving an airy loaf.",
+    "picture": "bread",
+    "name": "Baking sets bread"
+   }
+  ],
+  "close": {
+   "does": "hold",
+   "say": "The yeast supplies the gas; the dough holds it. That teamwork makes bread rise."
+  }
+ },
+ "voice": [
+  5.3,
+  4.3,
+  5.6,
+  6.5,
+  5
+ ],
+ "scriptChars": 987,
+ "timing": {
+  "firstPicture_s": 9.8,
+  "codex_s": 9.8
+ },
+ "effort": "low",
+ "issues": []
+}

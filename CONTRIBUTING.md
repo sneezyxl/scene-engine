@@ -52,7 +52,7 @@ This tests the retry loop (`kit_loop.js`) against a scripted AI whose mistakes a
 node tools/smoke.cjs
 ```
 
-This opens every page and every working example run in headless Chrome and checks that each one finishes drawing. It takes a few minutes. Set `CHROME` if Chrome isn't in the usual place. Add `--shots shots` to save a few key frames.
+This opens every page and every working example run in headless Chrome and checks that each one finishes drawing. It takes under a minute locally and about a minute on GitHub. Set `CHROME` if Chrome isn't in the usual place. Add `--shots shots` to save a few key frames.
 
 To look at your change in a browser:
 
@@ -75,6 +75,26 @@ python3 -m http.server 4703 --bind 127.0.0.1
 - New dependencies or a required build step. The engine is plain browser JavaScript; anything that changes that needs an issue and agreement first.
 - Art, characters, names or logos from existing shows, films or games. Styles can be *inspired by* a kind of animation; they can't copy someone's work.
 - Assets you can't license. Code is MIT. Bodies and motion are Quaternius CC0, credited in the README. Anything new from outside needs a licence that allows it and a credit.
+
+## Releases
+
+A tag marks a milestone, not a merge. Each one is a finished phase of the [roadmap](README.md#roadmap), so every version on the site's *Then and now* section looks clearly better than the one before.
+
+| Tag | Milestone | Done when |
+|---|---|---|
+| `v0.1` | The prototype, as first imported | Tagged |
+| `v0.2` | Phase 0: Foundation | Every run renders the same frames every time, and a page loads in about 250 KB |
+| `v0.3` | Phase 1: Test bench | One command produces a scoreboard and a contact sheet per model |
+| `v0.4` | Phase 2: One renderer, many styles | One form plays in ten looks, plus one mixed shot |
+| `v0.5` | Phase 3: Endless items | A test list of 10,000 nouns all resolve to something recognisable |
+| `v0.6` | Phase 4: New explainers | A machine you can adjust and watch run |
+| `v0.7` | Phase 5: Skills in motion | A kickflip you can scrub frame by frame |
+| `v1.0` | Phase 6: The website | Anyone can make one |
+
+- **Only the owner tags**, and only when a phase's "done when" is true on `main`.
+- **Each tag is annotated** with a one-line note naming the milestone, because the site shows it: `git tag -a v0.2 -m "Phase 0: every run renders the same, and pages load in 250 KB"`.
+- **After pushing a tag**, run *Publish the demo site* once from the Actions tab so the new version appears under `v/<tag>/`.
+- **A fix to a released version** can get a patch tag such as `v0.2.1`, only if the site's copy of that version is broken.
 
 ## Reporting a problem or an idea
 

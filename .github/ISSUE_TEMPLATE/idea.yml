@@ -1,0 +1,31 @@
+name: Idea
+description: A new story shape, style slot, film move, tool or anything else.
+labels: [idea]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Styles (the style wardrobe)
+        - Film language (cuts, emphasis, framing)
+        - Items and places
+        - Story shapes and forms
+        - Physics, mechanisms, motion
+        - Test bench and the improvement loop
+        - Website and sharing
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What it is and what it would let a film show.
+    validations:
+      required: true
+  - type: textarea
+    id: roadmap
+    attributes:
+      label: Where it fits
+      description: Which roadmap phase, if you know.

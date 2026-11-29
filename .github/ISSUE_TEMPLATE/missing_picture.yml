@@ -1,0 +1,26 @@
+name: Missing picture
+description: A film needed an item, place or person's look that doesn't exist yet.
+labels: [missing-picture]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: What's missing
+      placeholder: a bicycle pump
+    validations:
+      required: true
+  - type: input
+    id: question
+    attributes:
+      label: The question that needed it
+      placeholder: How does a bicycle pump push air into a tyre?
+  - type: textarea
+    id: refusal
+    attributes:
+      label: What the model or engine said
+      description: Paste the refusal or the repair log if there was one.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [Item, Place, Clothing or look, Motion, Something else]

@@ -1,0 +1,69 @@
+# Contributing
+
+Thanks for helping. People and AI agents both work on this repo, and everyone follows the same path: **issue → branch → pull request → checks → review → merge to `main`.** Nobody pushes to `main` directly.
+
+If you are an AI agent, read [AGENTS.md](AGENTS.md) too.
+
+## The one rule
+
+**The model sends data, never code that runs.** Forms, places, items and styles are data the engine checks before it draws anything. A change that lets a model's answer run as HTML, SVG or script will not be merged, however useful it looks.
+
+## How work flows
+
+1. **Start from an issue.** Pick one from [Issues](../../issues), or open one first for anything bigger than a small fix, so the idea gets agreed before the work starts. The roadmap in the [README](README.md#roadmap) says what's planned.
+2. **Make a branch from `main`** with a short name that says what it is:
+
+   | Prefix | For | Example |
+   |---|---|---|
+   | `feat/` | Something new the engine can do | `feat/cel-outline` |
+   | `fix/` | Something broken | `fix/skirt-through-legs` |
+   | `data/` | Items, places, runs, styles | `data/bathroom-place` |
+   | `docs/` | README, guides, diagrams | `docs/style-slots` |
+   | `chore/` | Tools, checks, cleanup | `chore/compress-mesh` |
+
+3. **Keep it to one topic.** A small pull request gets reviewed today; a big one waits. Split anything that touches several areas.
+4. **Run the checks** (below) and fix what they find.
+5. **Open a pull request** into `main`. The template asks what changed, why, how you tested it, and for a picture of anything visual.
+6. **Checks run on GitHub.** Both must pass: *Data and code* and *Every film draws*.
+7. **Review.** The owner reviews every pull request. Answer comments with a new commit rather than rewriting history, so the conversation stays readable.
+8. **Merge.** The owner squash-merges into `main`, so each pull request becomes one commit whose message is the pull request title. The branch is then deleted.
+
+## Before you open a pull request
+
+```bash
+node tools/check.cjs
+```
+
+This is fast and needs no browser. It checks that every JSON file parses, every script parses, every file a page loads exists, every run in `runs/manifest.json` has its form, and every picture in the Markdown exists. It also warns when pages load the same file at different `?v=` tags.
+
+```bash
+node tools/smoke.cjs
+```
+
+This opens every page and every working example run in headless Chrome and checks that each one finishes drawing. It takes a few minutes. Set `CHROME` if Chrome isn't in the usual place. Add `--shots shots` to save a few key frames.
+
+To look at your change in a browser:
+
+```bash
+python3 -m http.server 4703 --bind 127.0.0.1
+```
+
+## What a good pull request has
+
+- **A title in plain words**, starting with a verb: "Add an outline pass for people", not "updates".
+- **Why**, linked to its issue (`Closes #12`).
+- **A picture or a short clip** for anything you can see. The *Every film draws* check also uploads key frames you can link to.
+- **`?v=` tags bumped** on every page that loads a file you changed. Browsers cache these scripts.
+- **Who made it.** Say if an AI wrote it, and which one. Same rules, same review.
+
+## What not to commit
+
+- Narration audio (`*.m4a` is ignored on purpose) or other large media without asking first.
+- Secrets of any kind: API keys, tokens, `.env` files.
+- New dependencies or a required build step. The engine is plain browser JavaScript; anything that changes that needs an issue and agreement first.
+- Art, characters, names or logos from existing shows, films or games. Styles can be *inspired by* a kind of animation; they can't copy someone's work.
+- Assets you can't license. Code is MIT. Bodies and motion are Quaternius CC0, credited in the README. Anything new from outside needs a licence that allows it and a credit.
+
+## Reporting a problem or an idea
+
+Use the issue forms: **Bug**, **Idea**, or **Missing picture**. Missing picture is for when a film needed an item or place that doesn't exist yet. Those misses are the engine's to-do list.

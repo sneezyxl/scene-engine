@@ -34,7 +34,7 @@ If you are an AI agent, read [AGENTS.md](AGENTS.md) too.
 node tools/check.cjs
 ```
 
-This is fast and needs no browser. It checks that every JSON file parses, every script parses, every file a page loads exists, every run in `runs/manifest.json` has its form, and every picture in the Markdown exists. It also warns when pages load the same file at different `?v=` tags.
+This is fast and needs no browser. It checks that every form in `runs/` fits `schema/form.schema.json` (recorded runs with a known flaw are listed in `runs/known_issues.json` and only warned about), that the schema's lists of story shapes, plan kinds and follow things match the engine's, that every JSON file parses, every script parses, every file a page loads exists, every run in `runs/manifest.json` has its form, and every picture in the Markdown exists. It also warns when pages load the same file at different `?v=` tags.
 
 ```bash
 node tools/grade.cjs

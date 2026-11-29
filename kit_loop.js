@@ -18,14 +18,21 @@
   // A grade mark with its numbers taken out, so "3 kinds for 8 steps" and "2 kinds for 6 steps" count as the same lesson.
   const pattern = m => String(m).replace(/\d+(\.\d+)?/g, 'N').trim();
 
-  // The shape a form must have before it's worth staging. A full JSON Schema comes in Phase 0; this catches the common breaks.
+  // The shape a form must have before it's worth staging: schema/form.schema.json when kit_schema.js has it loaded,
+  // so the AI is told exactly which field is wrong ("steps[1].picture is missing"). A few basic checks otherwise.
   function check(form) {
     if (!form || typeof form !== 'object' || Array.isArray(form)) return ['the reply was not one JSON object'];
-    const S = root.SceneStory, out = [];
-    if (!S.SHAPES.includes(form.story)) out.push(`"story" must be one of: ${S.SHAPES.join(', ')}`);
-    if (typeof form.title !== 'string' || !form.title.trim()) out.push('"title" is missing');
-    if (form.say !== undefined && !(Array.isArray(form.say) && form.say.every(s => typeof s === 'string'))) out.push('"say" must be a list of sentences');
-    return out;
+    const S = root.SceneStory, V = root.SceneSchema;
+    if (V && V.schema) { const out = V.validate(form); if (out.length) return out; }
+    else {
+      const out = [];
+      if (typeof form.title !== 'string' || !form.title.trim()) out.push('title is missing');
+      if (form.say !== undefined && !(Array.isArray(form.say) && form.say.every(s => typeof s === 'string'))) out.push('say should be a list of sentences');
+      if (out.length) return out;
+    }
+    // Follow and journey films are drawn straight onto a page, so the loop can't stage them yet.
+    if (!S.SHAPES.includes(form.story)) return [`story "${form.story}" can't be staged by the loop yet; use one of: ${S.SHAPES.join(', ')}`];
+    return [];
   }
 
   // Stage the form exactly as kit.html would, and grade it. Never throws.

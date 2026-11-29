@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sneezyxl.github.io/scene-engine/schema/form.schema.json",
+  "title": "Scene engine form",
+  "description": "What an AI fills in to answer a question with a short animated film. Data only: no code, HTML or SVG. The shape of a form is checked here; whether it plays well is checked afterwards by the engine's repair rules and grade (kit_repair.js). Picture, spot and world names are plain strings here because the grade judges them: an unknown picture is drawn as a plain card and marked down, and a world that isn't approved yet is refused.",
+  "type": "object",
+  "required": ["story"],
+  "properties": {
+    "story": { "enum": ["follow", "chain", "compare", "forces", "people", "explain", "plan", "journey", "none"], "description": "The story shape. Use none, with a reason, when no shape fits: an honest refusal is better than a confusing film." }
+  },
+  "allOf": [
+    { "if": { "required": ["story"], "properties": { "story": { "const": "follow" } } }, "then": { "$ref": "#/$defs/follow" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "chain" } } }, "then": { "$ref": "#/$defs/chain" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "compare" } } }, "then": { "$ref": "#/$defs/compare" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "forces" } } }, "then": { "$ref": "#/$defs/forces" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "people" } } }, "then": { "$ref": "#/$defs/people" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "explain" } } }, "then": { "$ref": "#/$defs/explain" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "plan" } } }, "then": { "$ref": "#/$defs/plan" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "journey" } } }, "then": { "$ref": "#/$defs/journey" } },
+    { "if": { "required": ["story"], "properties": { "story": { "const": "none" } } }, "then": { "$ref": "#/$defs/none" } }
+  ],
+  "$defs": {
+    "line": { "type": "string", "minLength": 1, "maxLength": 240, "description": "One or two short spoken sentences." },
+    "lines": { "type": "array", "items": { "$ref": "#/$defs/line" }, "minItems": 1, "maxItems": 10, "description": "One spoken line per beat, in order." },
+    "name": { "type": "string", "maxLength": 60, "description": "A short on-screen label; about 24 to 40 characters are shown." },
+    "picture": { "type": "string", "minLength": 1, "maxLength": 40, "description": "A picture name the engine can draw, such as kettle, gear or flame. tools/loop.cjs --show-prompt lists all of them." },
+    "common": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 80 },
+        "answer": { "type": "string", "maxLength": 300, "description": "The answer in one sentence." },
+        "conclusion": { "type": "string", "maxLength": 60, "description": "The closing card; about 34 characters are shown." },
+        "closing": { "type": "string", "maxLength": 240 },
+        "set": { "type": "string", "maxLength": 40, "description": "The place, such as kitchen, workshop, lab, clinic, city or outside." },
+        "place": { "type": "string", "maxLength": 40 },
+        "ground": { "enum": ["teal", "ochre", "navy", "coral", "slate", "plum", "green"], "description": "The base colour; everything is a tint of it." },
+        "clothes": { "type": "string", "maxLength": 40 },
+        "decor": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "maxItems": 12 },
+        "cast": { "type": "array", "items": { "$ref": "#/$defs/person" }, "minItems": 1, "maxItems": 4, "description": "Up to four people; more are not shown." }
+      }
+    },
+    "person": {
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 24 }, "role": { "type": "string", "maxLength": 40 } }
+    },
+    "beat": {
+      "type": "object",
+      "properties": {
+        "who": { "type": "string", "maxLength": 24 },
+        "does": { "type": "string", "maxLength": 24, "description": "What they do, such as talk, think, point, walk, hold, give, sit, type, reach, pickup, push, fix, dance, crouch, shrug." },
+        "thing": { "$ref": "#/$defs/picture" },
+        "label": { "$ref": "#/$defs/name" },
+        "to": { "type": "string", "maxLength": 24 },
+        "say": { "$ref": "#/$defs/line" }
+      }
+    },
+
+    "follow": {
+      "description": "Follow one thing (water, light, heat or power) through a place, stop by stop.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["thing", "stops"],
+      "properties": {
+        "thing": { "enum": ["water", "light", "heat", "power", "electricity", "current", "electric", "warmth", "steam", "vapour"], "description": "What to follow. electricity, current and electric mean power; warmth means heat; steam and vapour mean water." },
+        "loop": { "type": "boolean" },
+        "stops": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "required": ["at", "as"],
+            "properties": {
+              "at": { "type": "string", "minLength": 1, "maxLength": 40, "description": "A named spot in the place, such as mug, kettle, window or air." },
+              "as": { "type": "string", "minLength": 1, "maxLength": 24, "description": "What the thing is doing there, such as store, release, carry, spread, boil or condense." },
+              "label": { "$ref": "#/$defs/name" },
+              "say": { "$ref": "#/$defs/line" }
+            }
+          }
+        }
+      }
+    },
+    "chain": {
+      "description": "A causes B causes C: up to five steps, then the whole chain in a row.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["steps", "say"],
+      "properties": {
+        "steps": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "object", "required": ["picture", "name"], "properties": { "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" } } } },
+        "say": { "$ref": "#/$defs/lines" }
+      }
+    },
+    "compare": {
+      "description": "Two things side by side, by a test or bars, or followed stop by stop.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["a", "b"],
+      "properties": {
+        "a": { "$ref": "#/$defs/side" },
+        "b": { "$ref": "#/$defs/side" },
+        "test": { "type": "string", "maxLength": 24, "description": "bars shows a_value and b_value as bars; anything else drops both to compare them." },
+        "a_value": { "type": "number", "minimum": 0, "maximum": 100 },
+        "b_value": { "type": "number", "minimum": 0, "maximum": 100 },
+        "say": { "$ref": "#/$defs/lines" },
+        "thing": { "type": "string", "maxLength": 40 },
+        "stops": { "type": "array", "maxItems": 8, "items": { "type": "object", "properties": { "say": { "$ref": "#/$defs/line" }, "a": { "type": "object" }, "b": { "type": "object" } } } }
+      }
+    },
+    "side": {
+      "type": "object",
+      "properties": { "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" }, "note": { "$ref": "#/$defs/name" } }
+    },
+    "forces": {
+      "description": "The forces on one object, as arrows: up to four.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["subject", "forces", "say"],
+      "properties": {
+        "subject": { "$ref": "#/$defs/picture" },
+        "forces": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "object", "required": ["dir", "name"], "properties": { "dir": { "enum": ["up", "down", "left", "right"] }, "name": { "$ref": "#/$defs/name" } } } },
+        "say": { "$ref": "#/$defs/lines" }
+      }
+    },
+    "people": {
+      "description": "People doing things in a place: who does what, in order. Up to seven beats.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["beats"],
+      "properties": { "beats": { "type": "array", "minItems": 1, "maxItems": 7, "items": { "$ref": "#/$defs/beat" } } }
+    },
+    "explain": {
+      "description": "Shots in a room and inside a world, such as the body. Up to nine shots.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["shots"],
+      "properties": {
+        "shots": {
+          "type": "array", "minItems": 1, "maxItems": 9,
+          "items": {
+            "type": "object",
+            "properties": {
+              "world": { "type": "string", "maxLength": 24, "description": "room, or a world to go inside. Only approved worlds play." },
+              "verb": { "type": "string", "maxLength": 24 },
+              "a": { "type": "string", "maxLength": 24 },
+              "b": { "type": "string", "maxLength": 24 },
+              "label": { "$ref": "#/$defs/name" },
+              "into": { "type": "string", "maxLength": 12 },
+              "who": { "type": "string", "maxLength": 24 },
+              "does": { "type": "string", "maxLength": 24 },
+              "thing": { "$ref": "#/$defs/picture" },
+              "say": { "$ref": "#/$defs/line" }
+            }
+          }
+        }
+      }
+    },
+    "plan": {
+      "description": "A teaching pattern: the engine stages the steps the pattern calls for, and can act them out as an analogy.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["inside", "journey", "cycle", "defense", "cause", "compare", "scale", "growth", "forces", "beforeafter", "steps", "analogy"] },
+        "audience": { "enum": ["kid", "adult", "expert"] },
+        "visible": { "enum": ["everyday", "hidden", "huge", "tiny"] },
+        "show": { "type": "string", "maxLength": 24 },
+        "accurate": { "type": "boolean" },
+        "thing": { "type": "string", "maxLength": 40 },
+        "key": { "type": "integer", "minimum": 0 },
+        "steps": { "type": "array", "maxItems": 8, "items": { "type": "object", "properties": { "say": { "$ref": "#/$defs/line" }, "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" }, "world": { "type": "string", "maxLength": 24 }, "verb": { "type": "string", "maxLength": 24 }, "a": { "type": "string", "maxLength": 24 }, "b": { "type": "string", "maxLength": 24 }, "who": { "type": "string", "maxLength": 24 }, "dir": { "type": "string", "maxLength": 12 } } } },
+        "values": { "type": "array", "maxItems": 8 },
+        "analogy": {
+          "type": "object",
+          "properties": {
+            "says": { "type": "string", "maxLength": 120 },
+            "cast": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/person" } },
+            "beats": { "type": "array", "maxItems": 7, "items": { "$ref": "#/$defs/beat" } }
+          }
+        },
+        "close": { "type": "object", "properties": { "does": { "type": "string", "maxLength": 24 }, "say": { "$ref": "#/$defs/line" } } }
+      }
+    },
+    "journey": {
+      "description": "A longer film with a travelling camera, such as a message crossing the internet.",
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "required": ["say"],
+      "properties": { "word": { "type": "string", "maxLength": 40 }, "address": { "type": "string", "maxLength": 80 }, "say": { "$ref": "#/$defs/lines" } }
+    },
+    "none": {
+      "description": "No shape fits. Say why, so the reason can become a to-do item.",
+      "required": ["reason"],
+      "properties": { "reason": { "type": "string", "minLength": 1, "maxLength": 300 } }
+    }
+  }
+}

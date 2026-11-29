@@ -7,6 +7,7 @@ You are working on a scene engine: a language model answers "how does this work?
 - **The model sends data, never code that runs.** Don't add any path where form content becomes HTML, SVG markup, script or `eval`. Text from a form goes into the page as text.
 - **No dependencies and no required build step.** The pages run straight from a static server. Tools in `tools/` may use Node's standard library only.
 - **Never push to `main`.** Work on a branch, open a pull request, let the checks run, and wait for review. Don't merge your own pull request.
+- **Never create or push tags.** A tag marks a finished roadmap phase, and only the owner makes one (see Releases in [CONTRIBUTING.md](CONTRIBUTING.md#releases)). If you think a phase is done, say so in your pull request.
 - **Don't copy existing shows, films or games.** No characters, names, logos or recreated scenes. Generic styles (cel anime, soft pastel, mixed media) are fine.
 
 ## Commands

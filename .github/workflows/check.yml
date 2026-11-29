@@ -28,6 +28,8 @@ jobs:
         run: node tools/check.cjs
       - name: No scene film's grade got worse
         run: node tools/grade.cjs
+      - name: The retry loop, with a scripted AI
+        run: node tools/loop_test.cjs
 
   films-draw:
     name: Every film draws

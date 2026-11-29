@@ -43,6 +43,8 @@ Browsers cache the scripts, so bump the `?v=` tags on a page after editing a fil
 
 2. **Check and repair.** `kit_repair.js` applies general repair rules before playback, logs what it fixed, and refuses anything that scores below 70. The grade can't see taste problems like poses or cloth, so look at frames too.
 
+   Because a grade takes milliseconds, `kit_loop.js` can retry before anyone sees a film. A question close to one answered well before starts from that answer, often with no AI call. Otherwise the AI drafts a form, and if it falls short only the grade's problems go back to it for a patch, up to three rounds. Problems that past films failed on, kept in `runs/lessons.json`, go into the first prompt so the same mistake isn't made twice.
+
 3. **Stage and play.** Places are data. `places/kitchen.json` holds the spots, routes between them, states (heat, water, power), react rules, effects and seeded looks: `?seed=` varies the room and `?look=time:night` pins a look. The camera frames each beat (`kit_camera.js`). People are real 3-D skeletons drawn in flat tints (`kit_people3d.js`, `rig.js`), dressed by `kit_wardrobe.js` (22 uniforms, and tens of thousands of everyday outfits before colour). They hold and use 175 objects (`kit_objects.js`), and the objects know where they belong.
 
 ## Folder layout
@@ -52,6 +54,7 @@ Browsers cache the scripts, so bump the `?v=` tags on a page after editing a fil
 | `kit_core.js` | Scene runtime: beats, acts, people's motion, checks |
 | `kit_story.js`, `kit_follow.js`, `kit_journey.js`, `kit_worlds.js` | Story shapes and worlds |
 | `kit_repair.js` | Repair rules and the grade gate |
+| `kit_loop.js` | The retry loop: memory, drafts, patches and lessons around any AI (`node tools/loop.cjs "a question"`) |
 | `kit_paper.js`, `kit_people3d.js`, `rig.js`, `motion_clips.js`, `people_data.js`, `people_mesh.bin` | Drawing, people and motion |
 | `kit_objects.js`, `kit_wardrobe.js` | Objects and clothes |
 | `kit_camera.js`, `kit_stage.css`, `sound.js` | Camera moves, stage styling, sound effects |

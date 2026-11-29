@@ -43,6 +43,12 @@ node tools/grade.cjs
 This grades every scene film in `runs/` with the engine's own repair rules, in Node, in well under a second each. It fails if any film's score drops below its baseline in `runs/grades.json`, if a film that was shown is now refused, or if a new run has no baseline yet. If your change makes films better, or adds a run, update the baseline with `node tools/grade.cjs --update` and say why in the pull request. Follow and journey films are built straight onto the page, so the next check covers them.
 
 ```bash
+node tools/loop_test.cjs
+```
+
+This tests the retry loop (`kit_loop.js`) against a scripted AI whose mistakes and fixes are known in advance, so it needs no network or keys.
+
+```bash
 node tools/smoke.cjs
 ```
 

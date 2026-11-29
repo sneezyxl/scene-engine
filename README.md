@@ -58,6 +58,19 @@ The look is only half of what makes a show or a game feel the way it does. The o
 
 So the same kettle film can play as a calm explainer, as an anime with an impact frame when the water boils, or as a cartoon that cuts away to a gag.
 
+### A film-craft library
+
+Directors, cinematographers, screenwriters, set decorators and costume designers have worked out a lot of reliable craft: how to frame a shot, when to cut, how to make a room feel lived in, how clothes tell you who someone is before they speak. The plan is to collect those techniques as data the engine applies and checks, the same way places and wardrobes are data now.
+
+| Craft | Techniques, as rules the engine can follow or grade |
+|---|---|
+| **Camera** | A wide shot to set the place, then closer for detail and feeling. The 180-degree rule, so left and right stay where the viewer expects. Looking room in front of a face. Moving only when something on screen gives the camera a reason. Cutting on an action. Holding a beat before a reveal. |
+| **Story** | Set up early what pays off later. Show rather than say. One idea per beat. Open on a question and close on its answer, with a small last beat after the explanation lands. |
+| **Places that feel lived in** | Depth in layers: something close, the action, something far. Signs of use, like a mug left out or a coat on a chair. Clutter where hands go. Light coming from things in the room, like lamps and windows. Wear, and a few personal objects. |
+| **Wardrobe and character** | A silhouette that reads at a glance. One colour story per character. Clothes that say job, era and mood. People who can't be confused with each other. |
+
+Each technique becomes either a rule the director follows (a shot list, a set-dressing pass) or a check the grade can see ("the camera crossed the line", "nothing in the foreground"). It's built from what makes these techniques work, studied across many films, not by copying any one film's scenes.
+
 ### Endless items
 
 The picture set is the main limit today: 175 hand-drawn objects. The plan is to make the library unlimited:
@@ -85,7 +98,7 @@ The films play where people already are, in a browser, with nothing to install. 
 |---|---|---|
 | **0. Foundation** | Types and a JSON Schema for the forms, also given to each AI as its structured-output format, so a malformed form is caught before repair runs. Repair stays for what a schema can't see. A grade baseline for every scene run, failing any drop (started in [#2](https://github.com/sneezyxl/scene-engine/pull/2)). Snapshot tests that render every run in `runs/`, run on every pull request by GitHub Actions. Motion stored once, the mesh compressed, a release bundle. Download cut from ~600 KB to ~250 KB gzipped. | Every run renders the same frames every time |
 | **1. Test bench** | One command sends the same questions to Claude, GPT, Gemini and local models, then repairs, grades, renders and scores each answer. Key frames judged by a vision model as well as by the grade. Every refusal and repair warning filed as a GitHub issue, so the backlog writes itself. | One command produces a scoreboard and a contact sheet per model |
-| **2. One renderer, many styles** | One scene format drawn through one GPU path. The style wardrobe, starting with the cheap slots: line, shading, palette, texture, timing. Ten named presets. A style per item, layer and shot. The first film-language moves: impact frame, freeze frame, cutaway. Dense worlds (particles, heat, cells) move from per-frame SVG updates to the GPU. | One form plays in ten looks, plus one mixed shot |
+| **2. One renderer, many styles** | One scene format drawn through one GPU path. The style wardrobe, starting with the cheap slots: line, shading, palette, texture, timing. Ten named presets. A style per item, layer and shot. The first film-language moves: impact frame, freeze frame, cutaway. The first film-craft rules: shot sizes, the 180-degree rule, lived-in set dressing. Dense worlds (particles, heat, cells) move from per-frame SVG updates to the GPU. | One form plays in ten looks, plus one mixed shot |
 | **3. Endless items** | The parts format, the 175 objects converted, the resolver with stand-ins, AI-drafted items with review, CC0 packs imported. | A test list of 10,000 nouns all resolve to something recognisable |
 | **4. New explainers** | Charts, timelines, calendars, notes and step lists. A small deterministic physics and mechanism simulator for gravity, gears, motors and circuits, with live sliders so a viewer can change a value and watch the film respond. Arrows, ghost trails, slow motion, freeze frames. First target: get the held-back `machine` world to a clear piston engine a mechanic would sign off. | A machine you can adjust and watch run |
 | **5. Skills in motion** | More motion, inverse kinematics, foot and hand contacts, props held by the body. | A kickflip you can scrub frame by frame |

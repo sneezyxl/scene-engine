@@ -140,7 +140,7 @@ function roadmap() {
   const P = [
     ['Foundation', ['types and a schema for forms', 'snapshot tests in GitHub Actions', 'download down to ~250 KB'], 'every run renders the same', C.slate],
     ['Test bench', ['same questions to many AIs', 'repair, grade, render, score', 'contact sheet per model'], 'one command, one scoreboard', C.slateL],
-    ['Style wardrobe', ['line, shade, palette, texture, timing', 'ten presets, mixed per shot', 'impact frames, cutaways'], 'one form in ten looks, a mix', C.teal],
+    ['Style wardrobe', ['line, shade, palette, texture, timing', 'ten presets, mixed per shot', 'film-craft rules, cutaways'], 'one form in ten looks, a mix', C.teal],
     ['Endless items', ['objects as trees of parts', 'resolver with stand-ins', 'AI-drafted items, reviewed'], '10,000 nouns all resolve', C.tealM],
     ['New explainers', ['charts, calendars, notes, steps', 'physics with live sliders', 'arrows, trails, slow motion'], 'a machine you can tweak', C.plum],
     ['Skills in motion', ['more motion, IK, contacts', 'props held by the body', 'kickflip as the flagship'], 'a kickflip you can scrub', C.ochreD],

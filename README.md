@@ -1,8 +1,97 @@
 # Scene engine
 
+**Ask how something works. Get a short animated film that shows you.**
+
+![A frame from the tea film: a kitchen with a kettle, a pan on the stove, a person, a mug of tea and an open fridge, drawn in flat tints](docs/frame_wide.png)
+
 Short animated explainer films, built from data. A language model answers a "how does this work?" question by filling in a small form: a story shape, the places it visits, and one line of narration per beat. The engine checks that form and then does all the drawing: the set, the people, the props, the camera, the cuts and the motion.
 
 **The rule everything rests on: the model sends data, never code that runs.** It never writes HTML, SVG or script. So a bad answer is refused or repaired before it plays, never drawn half-broken. The same form can also be drawn with different clothes, colours and rooms, without another model call.
+
+<table><tr>
+<td width="50%"><img src="docs/frame_close.png" alt="Close-up of the mug with a 'Heat escapes' label and the narration strip below"></td>
+<td width="50%"><img src="docs/frame_ward.png" alt="Rows of 3-D people in different tops, drawn flat in teal tints"></td>
+</tr><tr>
+<td><sub>The camera finds the mug and labels the beat: <code>follow.html?run=k_tea</code></sub></td>
+<td><sub>Real 3-D bodies drawn flat, dressed from 24,000+ outfits: <code>flat3d.html</code></sub></td>
+</tr></table>
+
+## Where this is going
+
+Text answers cost almost nothing to make. A good visual explanation still costs an artist hours. The goal is a visual explanation that costs about as much as text, and that can be checked for correctness because it's built from data and simulation rather than drawn freehand.
+
+The subjects are meant to be open-ended: how gravity pulls, how a motor turns, why tea goes cold, how to land a kickflip, what a budget looks like as a chart, how a week fits on a calendar. Any AI fills in the same form, and the engine does the rest.
+
+![Pipeline: question, any AI, the form, check and repair, build the scene, draw in styles, film. An item library feeds the scene and a style library feeds the drawing.](docs/pipeline.svg)
+
+### One item, many styles, mixed in one shot
+
+![The engine's mug drawn five ways: flat, cel/anime, sketch, ASCII, and a hybrid that mixes them](docs/styles.svg)
+
+Because every item is stored once as shapes rather than as a finished picture, every style can draw it.
+
+**Looks are dressed like people.** The wardrobe builds 24,202 sensible outfits from a few dozen tops, bottoms and shoes. Styles work the same way: a look is one choice per slot, and rules rule out the clashes.
+
+| Slot | Options |
+|---|---|
+| **Line** | none, thin ink, thick ink, coloured line, sketchy, brush, offset print, dotted |
+| **Shading** | flat, two-tone cel, three-tone, soft gradient, halftone dots, hatching, watercolour wash, posterised |
+| **Palette** | tints of the ground (today), pastel, bold primaries, duotone, ink only, night neon, earth tones, two- or three-ink print |
+| **Texture** | none, paper grain, film grain, canvas, crayon, print noise, pixel grid, photo |
+| **Faces** | none (today), dots, simple, big anime eyes, expressive cartoon |
+| **Body shape** | realistic, big-headed, long-limbed, round, blocky low-poly, pixel |
+| **Background** | flat set, painted, soft depth blur, photo, blueprint, chalkboard, paper cut-out layers |
+| **Timing** | smooth, on twos, on threes, stop-motion jitter, snappy holds, squash and stretch |
+
+That is about 7.5 million looks before the rules. Named presets play the part of the 22 uniforms: cel anime, soft pastel, mixed-media cartoon, blueprint, chalkboard, print zine, pixel, paper cut-out, storybook, noir ink. A `?seed=` picks a random sensible look, the way it varies rooms today. Line, shading, palette, texture and timing are mostly a few numbers in a shader, so each new option costs a line and no download. Faces, body shapes and backgrounds need real art work and come later.
+
+Styles can also be **mixed**. Each item, layer or shot can carry its own style, as in mixed-media cartoons where hand-drawn, 3-D and photographic characters share one scene. A cel-shaded mug can sit under flat labels, sketchy steam and an ASCII readout. A film can cut to a different style for a single beat, then come back. One shared palette across all the styles is what makes a mix look designed rather than broken.
+
+### How scenes move: a film-language kit
+
+The look is only half of what makes a show or a game feel the way it does. The other half is how scenes cut, hold, zoom and react. That gets its own kit, chosen by the AI as data the same way it picks a story shape:
+
+- **Cuts:** a cutaway gag, a reaction shot, a smash cut, a match cut
+- **Emphasis:** an impact frame, speed lines, a freeze frame with labels, a zoom into a detail
+- **Explaining:** an x-ray view, a split screen, comic panels, slow motion with ghost trails
+- **Framing:** a game-style follow camera, an on-screen display, a handheld documentary feel
+
+So the same kettle film can play as a calm explainer, as an anime with an impact frame when the water boils, or as a cartoon that cuts away to a gag.
+
+### Endless items
+
+The picture set is the main limit today: 175 hand-drawn objects. The plan is to make the library unlimited:
+
+- **Items as trees of parts.** A mug is a cylinder, a handle and a liquid level; a chair is a seat, legs and a back. About 50 basic parts with sizes can describe millions of everyday things, each in a few hundred bytes.
+- **A resolver that never fails.** A name is matched exactly, then by synonym, then by closest meaning, then by a generic stand-in. A missing item never breaks a film. It gets logged, and the log becomes the to-do list.
+- **Streamed by name.** The library can live on a server with millions of entries while a film downloads only the ~30 items it uses.
+- **AI-drafted, human-checked.** An AI can draft a new item as parts data (data, not code, so the main rule holds). The draft is drawn as a thumbnail, checked by a vision model, reviewed, then added.
+
+### The improvement loop
+
+![The improvement loop: ask, make films, judge, find the gap, fix it as data, prove it, with a scoreboard in the middle](docs/loop.svg)
+
+The engine improves by running the same questions through many AIs, judging the films, and fixing what's missing as data: a new item, a repair rule, a style tweak, a better example. A change lands only if the scoreboard goes up on the test questions, including held-out questions it was never tuned on, and the snapshot tests still pass.
+
+### Why plain JavaScript
+
+The films play where people already are, in a browser, with nothing to install. The drawing already runs on the GPU (WebGL2 for people, SVG for sets), and each film renders on the viewer's own device, so the only per-film cost is the model call. The same code renders MP4s and stills in headless Chrome. The weight is in the data, not the code, so a faster language wouldn't shrink it. Heavy parts such as physics can come in later as WebAssembly modules, and offline tools can use any language.
+
+## Roadmap
+
+![Roadmap with seven phases: foundation, test bench, style wardrobe, endless items, new explainers, skills in motion, the website](docs/roadmap.svg)
+
+| Phase | What gets built | Done when |
+|---|---|---|
+| **0. Foundation** | Types and a JSON Schema for the forms. Snapshot tests that render every run in `runs/`, run on every pull request by GitHub Actions. Motion stored once, the mesh compressed, a release bundle. Download cut from ~600 KB to ~250 KB gzipped. | Every run renders the same frames every time |
+| **1. Test bench** | One command sends the same questions to Claude, GPT, Gemini and local models, then repairs, grades, renders and scores each answer. | One command produces a scoreboard and a contact sheet per model |
+| **2. One renderer, many styles** | One scene format drawn through one GPU path. The style wardrobe, starting with the cheap slots: line, shading, palette, texture, timing. Ten named presets. A style per item, layer and shot. The first film-language moves: impact frame, freeze frame, cutaway. | One form plays in ten looks, plus one mixed shot |
+| **3. Endless items** | The parts format, the 175 objects converted, the resolver with stand-ins, AI-drafted items with review, CC0 packs imported. | A test list of 10,000 nouns all resolve to something recognisable |
+| **4. New explainers** | Charts, timelines, calendars, notes and step lists. A small deterministic physics and mechanism simulator for gravity, gears, motors and circuits. Arrows, ghost trails, slow motion, freeze frames. | A machine you can adjust and watch run |
+| **5. Skills in motion** | More motion, inverse kinematics, foot and hand contacts, props held by the body. | A kickflip you can scrub frame by frame |
+| **6. The website** | Type a question, get a film. Share links, MP4 export, an embed, an API, narration. | Anyone can make one |
+
+The improvement loop starts at Phase 1 and runs alongside everything after it.
 
 ## Run it
 
@@ -74,7 +163,8 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 | `kit_camera.js`, `kit_stage.css`, `sound.js` | Camera moves, stage styling, sound effects |
 | `places/` | Places written as data |
 | `runs/` | Example forms written by a model on fresh questions (forms only; narration audio isn't included) |
-| `tools/` | `bake_wardrobe.cjs` and `glb.cjs`, which turn the CC0 character packs into `people_data.js` |
+| `tools/` | `bake_wardrobe.cjs` and `glb.cjs`, which turn the CC0 character packs into `people_data.js`; `draw_docs.cjs`, which draws the diagrams in `docs/` |
+| `docs/` | README pictures: frames rendered by the engine, and diagrams from `node tools/draw_docs.cjs` |
 
 ## Status
 

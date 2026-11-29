@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene engine: ask how something works, get a film that shows you</title>
+<meta name="description" content="Short animated explainer films built from data. An AI fills in a small form; the engine checks it and does all the drawing, directing and motion in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151c33'/%3E%3Cpath d='M18 18h28v28H18z' fill='%23e7ad34'/%3E%3Cpath d='M28 25l12 7-12 7z' fill='%23141a2e'/%3E%3C/svg%3E">
+<script src="scene-player.js?v=1" defer></script>
+<style>
+  :root { --night: #10151f; --navy: #151c33; --navy2: #293350; --cream: #f3e7cc; --muted: #a29c91; --ochre: #e7ad34; --coral: #e4603a; --teal: #3b7470; --tealL: #73a79e; --plum: #785580; }
+  * { box-sizing: border-box; }
+  html { background: var(--night); color: var(--cream); }
+  body { margin: 0; font: 17px/1.55 "Avenir Next", Futura, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  a { color: var(--ochre); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; text-decoration: none; color: var(--cream); }
+  .brand i { width: 26px; height: 26px; border-radius: 7px; background: var(--ochre); display: grid; place-items: center; }
+  .brand i::before { content: ""; margin-left: 3px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent var(--navy); }
+  nav a { color: var(--cream); text-decoration: none; margin-left: 20px; font-size: 15px; opacity: .85; }
+  nav a:hover { opacity: 1; color: var(--ochre); }
+  .hero { display: grid; grid-template-columns: 1fr 1.35fr; gap: 40px; align-items: center; padding: 28px 0 56px; }
+  h1 { font-size: clamp(32px, 4.6vw, 54px); line-height: 1.05; margin: 0 0 18px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: var(--ochre); }
+  .lede { font-size: 19px; color: #e5dbc4; margin: 0 0 22px; }
+  .rule { border-left: 3px solid var(--coral); padding: 2px 0 2px 14px; color: #e5dbc4; font-size: 16px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 8px; }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--tealL); margin: 0 0 6px; }
+  section { padding: 56px 0; border-top: 1px solid #1d2536; }
+  .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .step { background: var(--navy); border: 1px solid var(--navy2); border-radius: 14px; padding: 20px 20px 18px; }
+  .step b { display: block; font-size: 18px; margin-bottom: 6px; }
+  .step span { color: #d9cfb8; font-size: 15px; }
+  .step .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--teal); font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .gallery figure { margin: 0; }
+  .gallery figcaption { font-size: 14px; color: var(--muted); padding: 8px 2px 0; }
+  .try { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
+  textarea { width: 100%; min-height: 380px; resize: vertical; background: #0b0f17; color: #cfe3dc; border: 1px solid var(--navy2); border-radius: 12px; padding: 14px; font: 13px/1.5 "SF Mono", Menlo, Consolas, monospace; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  button.btn { background: var(--ochre); color: #141a2e; border: 0; border-radius: 99px; padding: 10px 20px; font: 700 15px/1 inherit; font-family: inherit; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--cream); border: 1px solid #3a4566; }
+  .msg { font-size: 14px; color: var(--muted); }
+  .msg.bad { color: #e8ae6d; }
+  #out .empty { aspect-ratio: 16 / 10; border: 1px dashed #3a4566; border-radius: 12px; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 20px; }
+  pre.code { background: #0b0f17; border: 1px solid var(--navy2); border-radius: 12px; padding: 16px; overflow: auto; font: 13px/1.6 "SF Mono", Menlo, Consolas, monospace; color: #cfe3dc; margin: 0; }
+  .versions { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .ver { background: var(--navy); border: 1px solid var(--navy2); border-radius: 14px; padding: 18px; }
+  .ver .tag { font-weight: 700; font-size: 20px; }
+  .ver .tag small { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--night); background: var(--tealL); border-radius: 99px; padding: 2px 8px; margin-left: 8px; vertical-align: 3px; }
+  .ver .when { color: var(--muted); font-size: 14px; }
+  .ver p { margin: 8px 0 12px; font-size: 15px; color: #d9cfb8; }
+  .ver a { font-size: 14px; margin-right: 12px; }
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; border-top: 1px solid #1d2536; }
+  @media (max-width: 860px) { .hero, .try { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } nav a { margin-left: 12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><i></i>Scene engine</a>
+    <nav><a href="#films">Films</a><a href="#try">Try a form</a><a href="#versions">Then and now</a><a href="https://github.com/sneezyxl/scene-engine">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Ask how something works. <em>Get a film that shows you.</em></h1>
+      <p class="lede">An AI answers by filling in a small form: a story shape, the places it visits, a line per beat. The engine checks it, then does all the drawing, directing and motion, right here in your browser.</p>
+      <p class="rule">The AI sends data, never code. A bad answer is repaired or refused before it plays, never drawn half-broken.</p>
+    </div>
+    <scene-player run="k_tea" poster="docs/posters/k_tea.jpg" label="Why does a cup of tea go cold if you leave it?"></scene-player>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">How a film is made</p>
+    <h2>A few KB of data in, a directed film out</h2>
+    <p class="sub">Every film on this page is a small JSON form. The same form can be played again with different rooms, clothes and colours, with no new AI call.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b>The AI fills in a form</b><span>It picks a story shape (follow, chain, compare, forces, people, explain) and writes one short line per beat. No HTML, no script.</span></div>
+      <div class="step"><span class="n">2</span><b>The engine checks it</b><span>Repair rules fix collisions, crowding and repetition in milliseconds. Anything that grades below 70 is refused, honestly.</span></div>
+      <div class="step"><span class="n">3</span><b>It stages and plays</b><span>Places, real 3-D people drawn flat, 175 objects, a camera that frames each beat, and narration timing, all from the form.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="films">
+  <div class="wrap">
+    <p class="kicker">Films</p>
+    <h2>Each of these answered a fresh question</h2>
+    <p class="sub">Forms written by a model on questions it hadn't seen, kept in <a href="https://github.com/sneezyxl/scene-engine/tree/main/runs">runs/</a>. Click any film to play it.</p>
+    <div class="gallery">
+      <figure><scene-player run="n_brakes" poster="docs/posters/n_brakes.jpg" label="How do brakes stop a car?"></scene-player><figcaption>chain: cause after cause</figcaption></figure>
+      <figure><scene-player run="plane3" poster="docs/posters/plane3.jpg" label="Why does a plane stay in the air?"></scene-player><figcaption>forces: what pushes and pulls</figcaption></figure>
+      <figure><scene-player run="vax_explain" poster="docs/posters/vax_explain.jpg" label="How does a vaccine teach your body to fight a virus?"></scene-player><figcaption>explain: a trip inside the body</figcaption></figure>
+      <figure><scene-player run="t_rent" poster="docs/posters/t_rent.jpg" label="Is renting or buying cheaper in the short term?"></scene-player><figcaption>compare: two things side by side</figcaption></figure>
+      <figure><scene-player run="p_allergy" poster="docs/posters/p_allergy.jpg" label="Why are some people allergic to pollen?"></scene-player><figcaption>plan: an analogy told with people</figcaption></figure>
+      <figure><scene-player run="t_lunch" poster="docs/posters/t_lunch.jpg" label="Why do people get sleepy after a big lunch?"></scene-player><figcaption>people: someone living it</figcaption></figure>
+      <figure><scene-player run="t_text" poster="docs/posters/t_text.jpg" label="How does a text reach the other side of the world?"></scene-player><figcaption>journey: a camera that travels</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <p class="kicker">Try a form</p>
+    <h2>Edit the data, play the film</h2>
+    <p class="sub">This is the whole answer the AI gave for "How do brakes stop a car?". Change a line, a picture or the story shape, then play it. The engine checks your form exactly as it checks an AI's.</p>
+    <div class="try">
+      <div>
+        <textarea id="form" spellcheck="false" aria-label="Film form as JSON"></textarea>
+        <div class="row"><button class="btn" id="play">Play this form</button><button class="btn ghost" id="reset">Reset</button><span class="msg" id="msg"></span></div>
+      </div>
+      <div id="out"><div class="empty">Your film plays here.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="embed">
+  <div class="wrap">
+    <p class="kicker">Embed</p>
+    <h2>Put a film on any page</h2>
+    <p class="sub">One script and one tag. Give it a saved film, or your own form as data. It plays in a frame, so your page and the film stay apart.</p>
+<pre class="code">&lt;script src="https://sneezyxl.github.io/scene-engine/scene-player.js"&gt;&lt;/script&gt;
+
+&lt;scene-player run="k_tea"&gt;&lt;/scene-player&gt;
+
+&lt;scene-player&gt;
+  &lt;script type="application/json"&gt;{ "question": "How do brakes stop a car?", "form": { "story": "chain", ... } }&lt;/script&gt;
+&lt;/scene-player&gt;</pre>
+  </div>
+</section>
+
+<section id="versions">
+  <div class="wrap">
+    <p class="kicker">Then and now</p>
+    <h2>Every release stays playable</h2>
+    <p class="sub">Each tagged version of the engine is kept on this site exactly as it was, so you can open the same film in an early version and in today's and see what changed.</p>
+    <div class="versions" id="vlist"><div class="ver"><div class="tag">Latest</div><div class="when">this page</div><p>The engine as it is on main today.</p><a href="follow.html?run=k_tea">Tea film</a><a href="kit.html">All story shapes</a></div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Code is MIT. Bodies, heads and motion are from Quaternius's Universal Base Characters and Universal Animation Library, CC0. Everything else was made for this project. <a href="https://github.com/sneezyxl/scene-engine">Source on GitHub</a>.</div>
+</footer>
+
+<script>
+  // Try a form: the textarea starts with a real AI-written form. Playing it builds a <scene-player> with the form as JSON data.
+  const $ = id => document.getElementById(id);
+  let start = '';
+  fetch('runs/n_brakes/run.json').then(r => r.json()).then(r => { start = JSON.stringify({ question: r.question, form: r.form }, null, 2); $('form').value = start; });
+  $('reset').onclick = () => { $('form').value = start; $('msg').textContent = ''; };
+  $('play').onclick = () => {
+    let run;
+    try { run = JSON.parse($('form').value); } catch (e) { $('msg').className = 'msg bad'; $('msg').textContent = 'That isn’t valid JSON: ' + e.message; return; }
+    if (!run || typeof run.form !== 'object') { $('msg').className = 'msg bad'; $('msg').textContent = 'It needs a "form" object.'; return; }
+    $('msg').className = 'msg'; $('msg').textContent = 'Checked and playing. Change it and play again.';
+    const p = document.createElement('scene-player'), s = document.createElement('script');
+    s.type = 'application/json'; s.textContent = JSON.stringify(run); p.append(s); p.setAttribute('autoplay', '');
+    $('out').replaceChildren(p);
+  };
+
+  // Then and now: versions.json is written when the site is published, one entry per tagged release.
+  fetch('versions.json').then(r => r.ok ? r.json() : []).then(list => {
+    for (const v of list) {
+      const card = document.createElement('div'); card.className = 'ver';
+      const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = v.tag;
+      if (v === list[0]) { const s = document.createElement('small'); s.textContent = 'first'; tag.append(s); }
+      const when = document.createElement('div'); when.className = 'when'; when.textContent = v.date;
+      const note = document.createElement('p'); note.textContent = v.subject;
+      card.append(tag, when, note);
+      for (const [text, path] of [['Tea film', 'follow.html?run=k_tea'], ['All story shapes', 'kit.html']]) { const a = document.createElement('a'); a.href = 'v/' + encodeURIComponent(v.tag) + '/' + path; a.textContent = text; card.append(a); }
+      $('vlist').insertBefore(card, $('vlist').lastElementChild);
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>

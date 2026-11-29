@@ -16,3 +16,9 @@
 .words span { animation: wordsIn .22s ease-out; }
 @keyframes wordsIn { from { opacity: .15; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .words span { animation: none; } }
+/* Embed mode (?embed=1): only the film and its controls, edge to edge, for <scene-player>. */
+html.embed, html.embed body { overflow: hidden; }
+html.embed body { padding: 0; background: transparent; }
+html.embed main { max-width: none; margin: 0; padding: 0; }
+html.embed main > :not(.stagebox):not(.ctl):not(.controls) { display: none; }
+html.embed .ctl, html.embed .controls { margin: 8px 0 0; }

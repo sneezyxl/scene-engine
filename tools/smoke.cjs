@@ -33,13 +33,16 @@ const drew = out => /<title>ready<\/title>/.test(out);
   const PAGE = { scene: id => `kit.html?run=${id}&t=2`, follow: id => `follow.html?run=${id}&t=2`, journey: id => `journey.html?run=${id}&t=2` };
   const pages = ['flat3d.html', 'places.html', 'look.html', 'hold.html', 'people_sheet.html', 'journey.html?t=2'];
   for (const r of manifest) if (PAGE[r.kind]) pages.push(PAGE[r.kind](r.id));
+  // The embed, and a form handed over in the address instead of a saved run, the way <scene-player> uses them.
+  const brakes = JSON.parse(fs.readFileSync(path.join(ROOT, 'runs/n_brakes/run.json'), 'utf8'));
+  pages.push('follow.html?run=k_tea&t=2&embed=1', 'kit.html?t=2&embed=1#form=' + Buffer.from(JSON.stringify({ question: brakes.question, form: brakes.form })).toString('base64url'));
   const failed = []; let done = 0;
   const queue = pages.slice(), workers = Array.from({ length: Number(process.env.SMOKE_JOBS) || 4 }, async () => {
     while (queue.length) {
       const page = queue.shift(), { out, err } = await run(['--dump-dom', base + page]);
       if (err) { console.error(`Could not start Chrome at "${CHROME}": ${err}. Set CHROME to its path.`); process.exit(2); }
       const ok = drew(out); if (!ok) failed.push(page);
-      done++; console.log(`${ok ? 'ok  ' : 'retry'} ${String(done).padStart(3)}/${pages.length}  ${page}`);
+      done++; console.log(`${ok ? 'ok  ' : 'retry'} ${String(done).padStart(3)}/${pages.length}  ${page.length > 90 ? page.slice(0, 90) + '…' : page}`);
     }
   });
   await Promise.all(workers);

@@ -1,0 +1,29 @@
+/* Loads the engine into Node the way kit.html does, in the same order, with this process standing in for the window.
+   Used by grade.cjs, loop.cjs and loop_test.cjs. Returns the engine's globals. */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+const FILES = ['motion_clips.js', 'rig.js', 'kit_wardrobe.js', 'kit_objects.js', 'kit_camera.js', 'kit_repair.js', 'kit_core.js', 'kit_story.js', 'kit_worlds.js', 'kit_loop.js'];
+let loaded = null;
+function load() {
+  if (loaded) return loaded;
+  globalThis.window = globalThis;
+  for (const f of FILES) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
+  const { SceneStory, SceneRepair, SceneKit, SceneWorlds, SceneLoop } = globalThis;
+  return (loaded = { SceneStory, SceneRepair, SceneKit, SceneWorlds, SceneLoop, ROOT });
+}
+const readJSON = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+
+// Past forms that played well, for the loop's memory: every scene run in the grade baseline at or above a score.
+function memory(min = 70) {
+  const grades = fs.existsSync(path.join(ROOT, 'runs/grades.json')) ? readJSON('runs/grades.json') : {};
+  return Object.entries(grades).filter(([, g]) => g.show && g.score >= min).map(([id, g]) => { const r = readJSON(`runs/${id}/run.json`); return r.form ? { id, question: r.question, form: r.form, score: g.score } : null; }).filter(Boolean);
+}
+// One example form per story shape, the best-graded one, so the AI sees what a good form looks like.
+function examples(mem = memory(90)) {
+  const best = {};
+  for (const m of mem) if (!best[m.form.story] || m.score > best[m.form.story].score) best[m.form.story] = m;
+  return Object.values(best).map(m => ({ question: m.question, form: m.form }));
+}
+const lessons = () => (fs.existsSync(path.join(ROOT, 'runs/lessons.json')) ? readJSON('runs/lessons.json') : []);
+
+module.exports = { load, memory, examples, lessons, readJSON, ROOT };

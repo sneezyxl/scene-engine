@@ -5,14 +5,9 @@
    A run fails the check when its score goes down, when a film that was shown is now refused, or when it
    has no baseline yet. Scores going up never fail; they print a note to update the baseline.
    Follow and journey films are built straight onto the page, so tools/smoke.cjs covers those instead. */
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const ROOT = path.join(__dirname, '..'), BASE = path.join(ROOT, 'runs/grades.json'), update = process.argv.includes('--update');
-
-// Load the engine the way kit.html does, in the same order, with this process standing in for the window.
-globalThis.window = globalThis;
-for (const f of ['motion_clips.js', 'rig.js', 'kit_wardrobe.js', 'kit_objects.js', 'kit_camera.js', 'kit_repair.js', 'kit_core.js', 'kit_story.js', 'kit_worlds.js'])
-  vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
-const { SceneStory, SceneRepair } = globalThis;
+const fs = require('fs'), path = require('path');
+const { SceneStory, SceneRepair, ROOT } = require('./engine.cjs').load();
+const BASE = path.join(ROOT, 'runs/grades.json'), update = process.argv.includes('--update');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'runs/manifest.json'), 'utf8')).filter(r => r.kind === 'scene');
 const before = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : {};

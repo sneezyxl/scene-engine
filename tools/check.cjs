@@ -21,10 +21,11 @@ for (const f of scripts) { const r = spawnSync(process.execPath, ['--check', f],
 const versions = {};
 for (const f of files.filter(f => f.endsWith('.html'))) {
   const html = fs.readFileSync(f, 'utf8');
-  for (const m of html.matchAll(/(?:src|href)="([^"#:]+?)(?:\?v=([^"]*))?"/g)) {
-    const target = m[1]; if (!target || target.startsWith('//')) continue;
+  for (const m of html.matchAll(/(?:src|href|poster)="([^"#:]*)(?:#[^"]*)?"/g)) {
+    const [target, query = ''] = m[1].split('?'), v = (/(?:^|&)v=([^&]*)/.exec(query) || [])[1];
+    if (!target || target.startsWith('//')) continue;
     if (!fs.existsSync(path.join(path.dirname(f), target))) errors.push(`${rel(f)}: loads ${target}, which doesn't exist`);
-    if (m[2] !== undefined) (versions[target] = versions[target] || {})[m[2]] = (versions[target][m[2]] || []).concat(rel(f));
+    if (v !== undefined) (versions[target] = versions[target] || {})[v] = (versions[target][v] || []).concat(rel(f));
   }
 }
 for (const [file, vs] of Object.entries(versions)) if (Object.keys(vs).length > 1) warnings.push(`${file} is loaded at different versions: ${Object.entries(vs).map(([v, p]) => `v=${v} (${p.join(', ')})`).join('; ')}`);

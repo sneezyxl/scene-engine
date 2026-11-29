@@ -25,6 +25,19 @@ Then open:
 
 Browsers cache the scripts, so bump the `?v=` tags on a page after editing a file it loads.
 
+### Watch it online
+
+**[sneezyxl.github.io/scene-engine](https://sneezyxl.github.io/scene-engine/)** plays the films in your browser, lets you edit a real form and play it, and keeps every tagged release playable under `v/<tag>/`, so you can watch the same film in v0.1 and in today's engine. It republishes on every change to `main` (`.github/workflows/pages.yml`, built by `node tools/site.cjs _site`).
+
+To put a film on any page:
+
+```html
+<script src="https://sneezyxl.github.io/scene-engine/scene-player.js"></script>
+<scene-player run="k_tea"></scene-player>
+```
+
+Or give it your own form as data: `<scene-player><script type="application/json">{"question": "...", "form": {...}}</script></scene-player>`. Pages also play a form passed in the address (`kit.html#form=<base64url JSON>`), and `?embed=1` shows only the film.
+
 ## How a film is made
 
 1. **The model picks a story shape and fills in its form.** Shapes live in `kit_story.js` and `kit_follow.js`:
@@ -55,6 +68,7 @@ Browsers cache the scripts, so bump the `?v=` tags on a page after editing a fil
 | `kit_story.js`, `kit_follow.js`, `kit_journey.js`, `kit_worlds.js` | Story shapes and worlds |
 | `kit_repair.js` | Repair rules and the grade gate |
 | `kit_loop.js` | The retry loop: memory, drafts, patches and lessons around any AI (`node tools/loop.cjs "a question"`) |
+| `index.html`, `scene-player.js`, `kit_inline.js` | The demo site, the `<scene-player>` embed, and forms passed in the address |
 | `kit_paper.js`, `kit_people3d.js`, `rig.js`, `motion_clips.js`, `people_data.js`, `people_mesh.bin` | Drawing, people and motion |
 | `kit_objects.js`, `kit_wardrobe.js` | Objects and clothes |
 | `kit_camera.js`, `kit_stage.css`, `sound.js` | Camera moves, stage styling, sound effects |

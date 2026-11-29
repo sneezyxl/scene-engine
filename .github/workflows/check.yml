@@ -34,7 +34,6 @@ jobs:
   films-draw:
     name: Every film draws
     runs-on: ubuntu-latest
-    needs: data-and-code
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

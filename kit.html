@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="kit_stage.css?v=1"><title>Scene Kit Test</title>
+<link rel="stylesheet" href="kit_stage.css?v=3"><script src="kit_inline.js?v=1"></script><title>Scene Kit Test</title>
 <style>
   :root { --bg:#fbfaf7; --ink:#1d1b1f; --dim:#6b6670; --line:#e4e0d8; --user:#efece4; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#141317; --ink:#ece8df; --dim:#a29c91; --line:#2b2930; --user:#222027; } }
@@ -89,7 +89,7 @@
   runs.forEach(r => { const b = document.createElement('button'); b.textContent = r.label; b.setAttribute('aria-pressed', r.id === id); b.onclick = () => { location.search = '?run=' + r.id; }; $('pick').appendChild(b); });
   manifest.filter(r => r.kind === 'journey' && r.ok).forEach(r => { const b = document.createElement('button'); b.textContent = r.label + ' (journey)'; b.onclick = () => { location.href = 'journey.html?run=' + r.id; }; $('pick').appendChild(b); });
   if (!id) { $('lead').textContent = 'No test runs yet.'; return; }
-  const run = await (await fetch('runs/' + id + '/run.json', { cache: 'no-store' })).json();
+  const run = SceneInline.read() || await (await fetch('runs/' + id + '/run.json', { cache: 'no-store' })).json();
   if (q.get('motion') === 'off') SceneKit.useMotion = false;
   const seed = q.get('theme'), t00 = performance.now();
   const base = run.form ? SceneStory.toScript(run.form) : run.script, script = SceneStory.vary(base, seed);

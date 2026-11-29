@@ -19,6 +19,7 @@ You are working on a scene engine: a language model answers "how does this work?
 | Check a form against the schema | `node tools/loop.cjs --validate form.json` (`--show-schema` prints it, for structured output) |
 | The retry loop works | `node tools/loop_test.cjs` (a scripted AI; no network) |
 | Answer a question with the loop | `node tools/loop.cjs "a question"` (memory only), add `--ai "<command>"` for any AI command line that reads stdin |
+| What your change does to the films | `node tools/frames.cjs --against main` (report in `frames/index.html`; say why in the pull request if frames changed) |
 | Every page and example run draws | `node tools/smoke.cjs` (headless Chrome; `CHROME=/path` if needed) |
 | Serve locally | `python3 -m http.server 4703 --bind 127.0.0.1` |
 | Redraw README diagrams | `node tools/draw_docs.cjs` |
@@ -40,6 +41,7 @@ You are working on a scene engine: a language model answers "how does this work?
 
 - **Bump `?v=` tags.** After changing a script, bump its `?v=` on every page that loads it, or browsers keep the old copy. `tools/check.cjs` warns when pages disagree.
 - **Match the file you're in.** Code style differs between files; follow what's around your change rather than reformatting a whole file in an unrelated pull request.
+- **Keep frames steady.** A film must draw the same frame every time at the same `?t=`. Don't use `Math.random()` or the clock in drawing code; use a fixed seed. `node tools/frames.cjs` fails on any frame that comes out different twice.
 - **The grade can't see taste.** A form can pass the grade and still look wrong. For anything visual, look at frames and put a picture in the pull request.
 - **Keep pull requests to one topic.** Say which model you are in the pull request description.
 - **`runs/` are records.** Don't edit an existing run to make a test pass; add a new one.

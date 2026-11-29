@@ -54,6 +54,12 @@ node tools/smoke.cjs
 
 This opens every page and every working example run in headless Chrome and checks that each one finishes drawing. It takes under a minute locally and about a minute on GitHub. Set `CHROME` if Chrome isn't in the usual place. Add `--shots shots` to save a few key frames.
 
+```bash
+node tools/frames.cjs --against main
+```
+
+Frame snapshots. This renders a key frame of every film for your change and for `main` on your machine, and writes `frames/index.html`: every frame that changed, before and after, with the changed pixels in red. A visual change is often the point, so changed frames don't fail anything, but say in your pull request what changed and why. Without `--against`, it renders every frame twice and fails if any come out different, because the engine must draw the same frame every time. On GitHub, the *Frames* check does the same comparison for every pull request that touches the engine, and the report is in its **frame-changes** artifact.
+
 To look at your change in a browser:
 
 ```bash

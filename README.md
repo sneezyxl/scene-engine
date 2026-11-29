@@ -83,15 +83,26 @@ The films play where people already are, in a browser, with nothing to install. 
 
 | Phase | What gets built | Done when |
 |---|---|---|
-| **0. Foundation** | Types and a JSON Schema for the forms. Snapshot tests that render every run in `runs/`, run on every pull request by GitHub Actions. Motion stored once, the mesh compressed, a release bundle. Download cut from ~600 KB to ~250 KB gzipped. | Every run renders the same frames every time |
-| **1. Test bench** | One command sends the same questions to Claude, GPT, Gemini and local models, then repairs, grades, renders and scores each answer. | One command produces a scoreboard and a contact sheet per model |
-| **2. One renderer, many styles** | One scene format drawn through one GPU path. The style wardrobe, starting with the cheap slots: line, shading, palette, texture, timing. Ten named presets. A style per item, layer and shot. The first film-language moves: impact frame, freeze frame, cutaway. | One form plays in ten looks, plus one mixed shot |
+| **0. Foundation** | Types and a JSON Schema for the forms, also given to each AI as its structured-output format, so a malformed form is caught before repair runs. Repair stays for what a schema can't see. A grade baseline for every scene run, failing any drop (started in [#2](https://github.com/sneezyxl/scene-engine/pull/2)). Snapshot tests that render every run in `runs/`, run on every pull request by GitHub Actions. Motion stored once, the mesh compressed, a release bundle. Download cut from ~600 KB to ~250 KB gzipped. | Every run renders the same frames every time |
+| **1. Test bench** | One command sends the same questions to Claude, GPT, Gemini and local models, then repairs, grades, renders and scores each answer. Key frames judged by a vision model as well as by the grade. Every refusal and repair warning filed as a GitHub issue, so the backlog writes itself. | One command produces a scoreboard and a contact sheet per model |
+| **2. One renderer, many styles** | One scene format drawn through one GPU path. The style wardrobe, starting with the cheap slots: line, shading, palette, texture, timing. Ten named presets. A style per item, layer and shot. The first film-language moves: impact frame, freeze frame, cutaway. Dense worlds (particles, heat, cells) move from per-frame SVG updates to the GPU. | One form plays in ten looks, plus one mixed shot |
 | **3. Endless items** | The parts format, the 175 objects converted, the resolver with stand-ins, AI-drafted items with review, CC0 packs imported. | A test list of 10,000 nouns all resolve to something recognisable |
-| **4. New explainers** | Charts, timelines, calendars, notes and step lists. A small deterministic physics and mechanism simulator for gravity, gears, motors and circuits. Arrows, ghost trails, slow motion, freeze frames. | A machine you can adjust and watch run |
+| **4. New explainers** | Charts, timelines, calendars, notes and step lists. A small deterministic physics and mechanism simulator for gravity, gears, motors and circuits, with live sliders so a viewer can change a value and watch the film respond. Arrows, ghost trails, slow motion, freeze frames. First target: get the held-back `machine` world to a clear piston engine a mechanic would sign off. | A machine you can adjust and watch run |
 | **5. Skills in motion** | More motion, inverse kinematics, foot and hand contacts, props held by the body. | A kickflip you can scrub frame by frame |
-| **6. The website** | Type a question, get a film. Share links, MP4 export, an embed, an API, narration. | Anyone can make one |
+| **6. The website** | Type a question, get a film. Share links, an API, MP4 and WebM export in the browser (WebCodecs). Narration with word-level timing, so the words drive gestures and cuts. An embed that is only a few KB of form data, drawn on the reader's device. | Anyone can make one |
 
 The improvement loop starts at Phase 1 and runs alongside everything after it.
+
+### Further out
+
+- **Explainers that live inside other things.** Textbooks, repair manuals, medical leaflets and software docs carry a few KB of form data instead of a picture. It draws on any screen and in any language, and can be pitched at a beginner or an expert.
+- **A tutor that shows instead of tells.** Instead of five paragraphs, an AI stages a 30-second film, lets the learner change the values, and picks the next beat from what they tried.
+
+### Decided against, for now
+
+- **Rewriting in a 3-D game engine or a raymarcher.** Flat, clear pictures that load instantly are the point. A heavier renderer doesn't make "why does tea go cold?" any clearer.
+- **AI video generation as the renderer.** It's slow and costly, and it can't promise correct labels, consistent physics, or an edit to one beat. Data plus simulation can.
+- **Test frameworks and packages for the checks.** Node and a stock Chrome already render every film in CI. Keeping the checks dependency-free keeps them easy to run anywhere.
 
 ## Run it
 

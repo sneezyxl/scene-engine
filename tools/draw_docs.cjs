@@ -142,9 +142,9 @@ function roadmap() {
     ['Test bench', ['same questions to many AIs', 'repair, grade, render, score', 'contact sheet per model'], 'one command, one scoreboard', C.slateL],
     ['Style wardrobe', ['line, shade, palette, texture, timing', 'ten presets, mixed per shot', 'impact frames, cutaways'], 'one form in ten looks, a mix', C.teal],
     ['Endless items', ['objects as trees of parts', 'resolver with stand-ins', 'AI-drafted items, reviewed'], '10,000 nouns all resolve', C.tealM],
-    ['New explainers', ['charts, calendars, notes, steps', 'physics, gears, motors', 'arrows, trails, slow motion'], 'a machine you can tweak', C.plum],
+    ['New explainers', ['charts, calendars, notes, steps', 'physics with live sliders', 'arrows, trails, slow motion'], 'a machine you can tweak', C.plum],
     ['Skills in motion', ['more motion, IK, contacts', 'props held by the body', 'kickflip as the flagship'], 'a kickflip you can scrub', C.ochreD],
-    ['The website', ['type a question, get a film', 'share links, MP4, embed', 'API and narration'], 'anyone can make one', C.coral]
+    ['The website', ['type a question, get a film', 'share links, MP4, embed', 'word-timed narration'], 'anyone can make one', C.coral]
   ];
   let b = header('Roadmap', 'Each phase ends in something you can show. The loop starts at Phase 1 and never stops.');
   b += `<path d="M${xs - 40} ${ly}H${xe + 40}" stroke="${C.navy2}" stroke-width="6" stroke-linecap="round"/>`;

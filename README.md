@@ -167,7 +167,7 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 
    For example, `runs/k_tea/run.json` answers "Why does a cup of tea go cold if you leave it?" with `story: "follow"`, `thing: "heat"`, `set: "kitchen"`, and four stops: mug (store), mug (release), air (carry), air (spread).
 
-2. **Check and repair.** `kit_repair.js` applies general repair rules before playback, logs what it fixed, and refuses anything that scores below 70. The grade can't see taste problems like poses or cloth, so look at frames too.
+2. **Check and repair.** First the form's shape is checked against [`schema/form.schema.json`](schema/form.schema.json) by `kit_schema.js`: a wrong field is named exactly (`steps[1].picture is missing`), so it can go straight back to the AI. Then `kit_repair.js` applies general repair rules before playback, logs what it fixed, and refuses anything that scores below 70. The grade can't see taste problems like poses or cloth, so look at frames too.
 
    Because a grade takes milliseconds, `kit_loop.js` can retry before anyone sees a film. A question close to one answered well before starts from that answer, often with no AI call. Otherwise the AI drafts a form, and if it falls short only the grade's problems go back to it for a patch, up to three rounds. Problems that past films failed on, kept in `runs/lessons.json`, go into the first prompt so the same mistake isn't made twice.
 
@@ -179,6 +179,7 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 |---|---|
 | `kit_core.js` | Scene runtime: beats, acts, people's motion, checks |
 | `kit_story.js`, `kit_follow.js`, `kit_journey.js`, `kit_worlds.js` | Story shapes and worlds |
+| `schema/form.schema.json`, `kit_schema.js` | The shape every form must have, as JSON Schema, and a small validator for it. Give the schema to an AI as its structured-output format (`node tools/loop.cjs --show-schema`) |
 | `kit_repair.js` | Repair rules and the grade gate |
 | `kit_loop.js` | The retry loop: memory, drafts, patches and lessons around any AI (`node tools/loop.cjs "a question"`) |
 | `index.html`, `scene-player.js`, `kit_inline.js` | The demo site, the `<scene-player>` embed, and forms passed in the address |

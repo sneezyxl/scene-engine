@@ -40,7 +40,29 @@ for (const f of files.filter(f => f.endsWith('.md'))) {
   for (const m of md.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)|<img[^>]+src="([^"]+)"/g)) { const t = m[1] || m[2]; if (/^https?:/.test(t)) continue; if (!fs.existsSync(path.join(path.dirname(f), t))) errors.push(`${rel(f)}: picture ${t} doesn't exist`); }
 }
 
+// 6. Every form in runs/ fits schema/form.schema.json, and the schema's fixed lists match the engine's own.
+//    Runs are records, so a recorded run with a known flaw is listed in runs/known_issues.json and only warned about.
+{
+  const E = require('./engine.cjs').load(), schema = E.SceneSchema.schema;
+  const known = fs.existsSync(path.join(ROOT, 'runs/known_issues.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'runs/known_issues.json'), 'utf8')) : {};
+  for (const r of manifest) {
+    const p = path.join(ROOT, 'runs', r.id, 'run.json'); if (!fs.existsSync(p)) continue;
+    const form = JSON.parse(fs.readFileSync(p, 'utf8')).form; if (!form) continue;
+    const problems = E.SceneSchema.validate(form);
+    if (problems.length && known[r.id]) warnings.push(`runs/${r.id}: known issue, kept as recorded (${problems[0]})`);
+    else if (problems.length) errors.push(`runs/${r.id}/run.json doesn't fit the form schema: ${problems.slice(0, 3).join('; ')}`);
+    else if (known[r.id]) warnings.push(`runs/${r.id} now fits the form schema; remove it from runs/known_issues.json`);
+  }
+  const has = (list, want, where) => { for (const w of want) if (!list.includes(w)) errors.push(`schema/form.schema.json: ${where} is missing "${w}", which the engine has`); };
+  has(schema.properties.story.enum, [...E.SceneStory.SHAPES, 'follow', 'journey', 'none'], 'story');
+  has(schema.$defs.plan.properties.kind.enum, E.SceneStory.PATTERNS, 'plan kind');
+  try {
+    require('vm').runInThisContext(fs.readFileSync(path.join(ROOT, 'kit_follow.js'), 'utf8'), { filename: 'kit_follow.js' });
+    has(schema.$defs.follow.properties.thing.enum, Object.keys(globalThis.SceneFollow.STATES), 'follow thing');
+  } catch (e) { errors.push('could not load kit_follow.js to compare its things with the schema: ' + e.message); }
+}
+
 for (const w of warnings) console.log('warning: ' + w);
 for (const e of errors) console.log('error: ' + e);
-console.log(`\nChecked ${jsonCount} JSON files, ${scripts.length} scripts, ${manifest.length} runs: ${errors.length} errors, ${warnings.length} warnings.`);
+console.log(`\nChecked ${jsonCount} JSON files, ${scripts.length} scripts, ${manifest.length} runs against the form schema: ${errors.length} errors, ${warnings.length} warnings.`);
 process.exit(errors.length ? 1 : 0);

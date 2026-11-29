@@ -16,6 +16,7 @@ You are working on a scene engine: a language model answers "how does this work?
 |---|---|
 | Fast checks (run before every pull request) | `node tools/check.cjs` |
 | No scene film's grade got worse | `node tools/grade.cjs` (`--update` writes a new baseline; explain why in the pull request) |
+| Check a form against the schema | `node tools/loop.cjs --validate form.json` (`--show-schema` prints it, for structured output) |
 | The retry loop works | `node tools/loop_test.cjs` (a scripted AI; no network) |
 | Answer a question with the loop | `node tools/loop.cjs "a question"` (memory only), add `--ai "<command>"` for any AI command line that reads stdin |
 | Every page and example run draws | `node tools/smoke.cjs` (headless Chrome; `CHROME=/path` if needed) |
@@ -26,6 +27,7 @@ You are working on a scene engine: a language model answers "how does this work?
 ## Where things are
 
 - Story shapes: `kit_story.js`, `kit_follow.js`, `kit_journey.js`, `kit_worlds.js`
+- The shape every form must have: `schema/form.schema.json`, checked by `kit_schema.js`. Add a story shape, plan kind or follow thing to the engine and you must add it here too; `tools/check.cjs` fails until you do
 - Repair rules and the grade gate (refuses below 70): `kit_repair.js`
 - The retry loop (memory, drafts, patches, lessons): `kit_loop.js`; lessons it applies: `runs/lessons.json`
 - Runtime, beats and motion: `kit_core.js`; camera: `kit_camera.js`

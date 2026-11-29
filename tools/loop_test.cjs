@@ -97,6 +97,34 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
     expect(ctx.lessons.every(l => ask.seen[0].system.includes(l.note)), 'a lesson is missing from the first prompt');
   });
 
+  await test('a form with the wrong shape gets field-by-field problems, and the patch fixes it', async () => {
+    const broken = Object.assign(clone(good), { steps: good.steps.map((st, i) => (i === 1 ? { name: st.name, picture: 7 } : st)), say: undefined });
+    const g = SceneLoop.grade(broken);
+    expect(g.score === 0 && !g.show, 'a form with the wrong shape should never be staged, got score ' + g.score);
+    expect(g.marks.includes('steps[1].picture should be text, not a number') && g.marks.includes('say is missing'), 'expected exact field problems, got ' + JSON.stringify(g.marks));
+    const ask = scripted([broken, good]);
+    const r = await SceneLoop.run({ question: 'How do brakes stop a car?', ask, memory: [], ctx });
+    expect(r.outcome === 'shown' && r.calls === 2, `expected the patch to fix it in 2 calls, got ${r.outcome} after ${r.calls}`);
+    expect(/steps\[1\]\.picture should be text/.test(ask.seen[1].user), 'the patch prompt did not name the broken field');
+  });
+
+  await test('a made-up story shape is named in the problem, with the shapes that exist', () => {
+    const g = SceneLoop.grade(Object.assign(clone(good), { story: 'chian' }));
+    expect(g.score === 0 && /story is "chian"; it should be one of: .*chain/.test(g.marks[0]), 'expected the story problem, got ' + JSON.stringify(g.marks));
+  });
+
+  await test('too many steps is caught before staging, since the engine would drop the extra ones', () => {
+    const g = SceneLoop.grade(Object.assign(clone(good), { steps: Array.from({ length: 7 }, (_, i) => ({ picture: 'gear', name: 'Step ' + i })) }));
+    expect(g.marks.some(m => m === 'steps has 7; only 5 are used, so cut it to 5'), 'expected the step limit, got ' + JSON.stringify(g.marks));
+  });
+
+  await test('every saved form fits the schema, apart from the recorded known issues', () => {
+    const fs = require('fs'), path = require('path'), known = E.readJSON('runs/known_issues.json');
+    const misfits = E.readJSON('runs/manifest.json').filter(r => fs.existsSync(path.join(E.ROOT, 'runs', r.id, 'run.json')))
+      .map(r => [r.id, E.readJSON(`runs/${r.id}/run.json`).form]).filter(([id, f]) => f && !known[id] && globalThis.SceneSchema.validate(f).length);
+    expect(!misfits.length, 'these runs do not fit: ' + misfits.map(m => m[0]).join(', '));
+  });
+
   await test('the prompt only offers pictures the engine can draw', () => {
     const p = SceneLoop.prompts.draft('anything', ctx).system, list = p.match(/Pictures you can use: ([^.]+)\./)[1].split(', ');
     expect(list.length > 100 && list.every(n => globalThis.SceneKit.ICONS[n]), 'the picture list has names the engine does not know');

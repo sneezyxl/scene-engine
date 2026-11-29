@@ -6,14 +6,24 @@
    Options: --drafts N (first drafts at once, default 1)  --rounds N (most AI calls, default 3)
             --aim N (score that ends early, default 90)   --pass N (lowest score shown, default 70)
             --no-memory   --show-prompt (print the first prompt and stop)   --out file.json (save the result)
+   node tools/loop.cjs --validate form.json   check a form or saved run against schema/form.schema.json
+   node tools/loop.cjs --show-schema          print the schema, for an AI that takes a structured-output format
    No packages, no keys in the repo: the AI is whatever command you already use, with its own sign-in. */
 const fs = require('fs'), { spawn } = require('child_process');
-const E = require('./engine.cjs'), { SceneLoop } = E.load();
+const E = require('./engine.cjs'), { SceneLoop, SceneSchema } = E.load();
 
 const argv = process.argv.slice(2), flag = n => argv.includes('--' + n), opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
-const valued = new Set(['ai', 'drafts', 'rounds', 'aim', 'pass', 'out']);
+const valued = new Set(['ai', 'drafts', 'rounds', 'aim', 'pass', 'out', 'validate']);
 const question = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && valued.has(argv[i - 1].slice(2)))).join(' ').trim();
-if (!question) { console.log('Usage: node tools/loop.cjs "a question" [--ai "<command>"] [--drafts N] [--rounds N] [--show-prompt] [--out file.json]'); process.exit(2); }
+// For an AI that takes a structured-output format: the schema its reply has to fit.
+if (flag('show-schema')) { console.log(JSON.stringify(SceneSchema.schema, null, 2)); process.exit(0); }
+// Check a form, or a saved run, against the schema without asking any AI.
+if (opt('validate', null)) {
+  const file = opt('validate'), raw = JSON.parse(fs.readFileSync(file, 'utf8')), problems = SceneSchema.validate(raw.form || raw);
+  console.log(problems.length ? `${file} doesn't fit the form schema:\n  ${problems.join('\n  ')}` : `${file} fits the form schema.`);
+  process.exit(problems.length ? 1 : 0);
+}
+if (!question) { console.log('Usage: node tools/loop.cjs "a question" [--ai "<command>"] [--drafts N] [--rounds N] [--show-prompt] [--out file.json]\n       node tools/loop.cjs --validate form.json      check a form or saved run against the schema\n       node tools/loop.cjs --show-schema             print the schema, for AIs that take a structured-output format'); process.exit(2); }
 
 const memory = flag('no-memory') ? [] : E.memory();
 const ctx = { lessons: E.lessons(), examples: E.examples() };

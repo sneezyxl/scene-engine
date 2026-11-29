@@ -1,0 +1,28 @@
+name: Bug
+description: Something draws wrong, breaks, or doesn't load.
+labels: [bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page and address
+      description: The full address, including ?run= and ?t= if you can.
+      placeholder: follow.html?run=k_tea&t=12
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Picture
+      description: A screenshot helps more than anything else.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Chrome 131 on macOS 15

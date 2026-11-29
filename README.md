@@ -71,6 +71,12 @@ A working prototype. Known limits:
 
 Bodies, heads and motion come from Quaternius's Universal Base Characters and Universal Animation Library, released under CC0 1.0 (public domain): https://quaternius.com. Clothes, hair, hats, objects, places and all code were made for this project.
 
+## Contributing
+
+[![Check](https://github.com/sneezyxl/scene-engine/actions/workflows/check.yml/badge.svg)](https://github.com/sneezyxl/scene-engine/actions/workflows/check.yml)
+
+People and AI agents both contribute, through pull requests into `main`. Every pull request runs two checks: *Data and code* (`node tools/check.cjs`, plus `node tools/grade.cjs`, which fails if any scene film's grade drops) and *Every film draws* (`node tools/smoke.cjs`, which opens every page and example run in headless Chrome). See [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands, and [AGENTS.md](AGENTS.md) for AI agents.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). The Quaternius bodies and motion stay CC0, as credited above.

@@ -1,0 +1,271 @@
+{
+ "anc3": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "hold1": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "ice3": {
+  "score": 88,
+  "show": true,
+  "marks": [
+   "the pictures barely change (3 kinds for 8 steps)"
+  ]
+ },
+ "interest3": {
+  "score": 88,
+  "show": true,
+  "marks": [
+   "the pictures barely change (2 kinds for 8 steps)"
+  ]
+ },
+ "n_brakes": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "n_cut": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
+ },
+ "n_fever": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
+ },
+ "n_fridge": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "n_heart": {
+  "score": 70,
+  "show": true,
+  "marks": [
+   "3 world shots repeat the one before",
+   "2 worlds"
+  ]
+ },
+ "n_iss": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "n_sick": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
+ },
+ "n_sleep": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "oil_explain": {
+  "score": 0,
+  "show": false,
+  "marks": [
+   "machine world is not approved yet",
+   "2 worlds"
+  ]
+ },
+ "p_allergy": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "p_battery": {
+  "score": 88,
+  "show": true,
+  "marks": [
+   "the pictures barely change (3 kinds for 8 steps)"
+  ]
+ },
+ "p_bread": {
+  "score": 88,
+  "show": true,
+  "marks": [
+   "the pictures barely change (1 kinds for 8 steps)"
+  ]
+ },
+ "p_hiccup": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "p_plane": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "p_rain": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "p_recycle": {
+  "score": 85,
+  "show": true,
+  "marks": [
+   "1 small warnings",
+   "the pictures barely change (4 kinds for 10 steps)"
+  ]
+ },
+ "p_sun": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "p_teeth": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "p_vaccine": {
+  "score": 92,
+  "show": true,
+  "marks": [
+   "little variety in what happens",
+   "2 worlds"
+  ]
+ },
+ "party": {
+  "score": 92,
+  "show": true,
+  "marks": [
+   "1 collisions left"
+  ]
+ },
+ "pat_analogy": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "pat_cycle": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "pat_journey": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "plane3": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_bike": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_ear": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_hair": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_milk": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_rainbow": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_seasons": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_shiver": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "q_tides": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "t_bread": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "t_coffee": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "t_fire": {
+  "score": 97,
+  "show": true,
+  "marks": [
+   "1 small warnings"
+  ]
+ },
+ "t_lunch": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "t_mail": {
+  "score": 88,
+  "show": true,
+  "marks": [
+   "the pictures barely change (2 kinds for 5 steps)"
+  ]
+ },
+ "t_oil": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "t_order": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "t_rent": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "t_vax": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "thunder3": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "vax_explain": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
+ }
+}

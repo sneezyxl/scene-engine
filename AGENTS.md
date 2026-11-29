@@ -1,0 +1,40 @@
+# Notes for AI agents
+
+You are working on a scene engine: a language model answers "how does this work?" by filling in a form, and this engine checks the form and draws a short film from it. Read the [README](README.md) for what it does and where it's going, and [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands. This file is the short version, plus what's easy to get wrong.
+
+## Rules that are never bent
+
+- **The model sends data, never code that runs.** Don't add any path where form content becomes HTML, SVG markup, script or `eval`. Text from a form goes into the page as text.
+- **No dependencies and no required build step.** The pages run straight from a static server. Tools in `tools/` may use Node's standard library only.
+- **Never push to `main`.** Work on a branch, open a pull request, let the checks run, and wait for review. Don't merge your own pull request.
+- **Don't copy existing shows, films or games.** No characters, names, logos or recreated scenes. Generic styles (cel anime, soft pastel, mixed media) are fine.
+
+## Commands
+
+| What | Command |
+|---|---|
+| Fast checks (run before every pull request) | `node tools/check.cjs` |
+| No scene film's grade got worse | `node tools/grade.cjs` (`--update` writes a new baseline; explain why in the pull request) |
+| Every page and example run draws | `node tools/smoke.cjs` (headless Chrome; `CHROME=/path` if needed) |
+| Serve locally | `python3 -m http.server 4703 --bind 127.0.0.1` |
+| Redraw README diagrams | `node tools/draw_docs.cjs` |
+| Render one frame | open `follow.html?run=k_tea&t=12` (`?t=` freezes time and sets the title to `ready`) |
+
+## Where things are
+
+- Story shapes: `kit_story.js`, `kit_follow.js`, `kit_journey.js`, `kit_worlds.js`
+- Repair rules and the grade gate (refuses below 70): `kit_repair.js`
+- Runtime, beats and motion: `kit_core.js`; camera: `kit_camera.js`
+- Drawing: `kit_paper.js` (SVG sets and objects), `kit_people3d.js` (WebGL2 people), `rig.js`
+- Items and clothes: `kit_objects.js`, `kit_wardrobe.js`
+- Places as data: `places/`; example forms from models: `runs/` (listed in `runs/manifest.json`)
+- Generated data, don't hand-edit: `people_data.js`, `people_mesh.bin`, `motion_clips.js`
+
+## Easy to get wrong
+
+- **Bump `?v=` tags.** After changing a script, bump its `?v=` on every page that loads it, or browsers keep the old copy. `tools/check.cjs` warns when pages disagree.
+- **Match the file you're in.** Code style differs between files; follow what's around your change rather than reformatting a whole file in an unrelated pull request.
+- **The grade can't see taste.** A form can pass the grade and still look wrong. For anything visual, look at frames and put a picture in the pull request.
+- **Keep pull requests to one topic.** Say which model you are in the pull request description.
+- **`runs/` are records.** Don't edit an existing run to make a test pass; add a new one.
+- **Never lower `runs/grades.json` to get a check through.** A score drop means a film got worse. Fix the cause, or explain in the pull request why the drop is right.

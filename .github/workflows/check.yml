@@ -1,0 +1,52 @@
+name: Check
+
+# Runs on every pull request and on every change to main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push to the same pull request cancels the older run.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  data-and-code:
+    name: Data and code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: JSON, scripts, page links, manifest, README pictures
+        run: node tools/check.cjs
+      - name: No scene film's grade got worse
+        run: node tools/grade.cjs
+
+  films-draw:
+    name: Every film draws
+    runs-on: ubuntu-latest
+    needs: data-and-code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open every page and example run in headless Chrome
+        run: node tools/smoke.cjs --shots shots
+        env:
+          CHROME: google-chrome
+      - name: Keep key frames for reviewers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: key-frames
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 14

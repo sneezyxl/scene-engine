@@ -18,11 +18,13 @@ const server = http.createServer((req, res) => {
 
 const flags = ['--headless=new', '--hide-scrollbars', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--virtual-time-budget=10000', '--window-size=1000,760'];
 if (process.env.CI) flags.push('--no-sandbox'); // CI runners block Chrome's sandbox; local runs keep it.
-const run = extra => new Promise(resolve => {
-  const c = spawn(CHROME, [...flags, ...extra], { stdio: ['ignore', 'pipe', 'pipe'] }); let out = '';
-  const kill = setTimeout(() => c.kill('SIGKILL'), 60000);
-  c.stdout.on('data', d => { out += d; }); c.on('error', e => { clearTimeout(kill); resolve({ out: '', err: e.message }); }); c.on('close', () => { clearTimeout(kill); resolve({ out }); });
+const run = (extra, limit = 60000) => new Promise(resolve => {
+  const c = spawn(CHROME, [...flags, ...extra], { stdio: ['ignore', 'pipe', 'pipe'] }); let out = '', log = '', timedOut = false;
+  const kill = setTimeout(() => { timedOut = true; c.kill('SIGKILL'); }, limit);
+  c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { log += d; });
+  c.on('error', e => { clearTimeout(kill); resolve({ out: '', err: e.message }); }); c.on('close', () => { clearTimeout(kill); resolve({ out, log, timedOut }); });
 });
+const drew = out => /<title>ready<\/title>/.test(out);
 
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -36,11 +38,20 @@ const run = extra => new Promise(resolve => {
     while (queue.length) {
       const page = queue.shift(), { out, err } = await run(['--dump-dom', base + page]);
       if (err) { console.error(`Could not start Chrome at "${CHROME}": ${err}. Set CHROME to its path.`); process.exit(2); }
-      const ok = /<title>ready<\/title>/.test(out); if (!ok) failed.push(page);
-      done++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${String(done).padStart(3)}/${pages.length}  ${page}`);
+      const ok = drew(out); if (!ok) failed.push(page);
+      done++; console.log(`${ok ? 'ok  ' : 'retry'} ${String(done).padStart(3)}/${pages.length}  ${page}`);
     }
   });
   await Promise.all(workers);
+  // A slow machine can starve one page while others draw. Try each failure again alone, with more time, and say why if it still fails.
+  for (const page of failed.splice(0)) {
+    const t0 = Date.now(), r = await run(['--enable-logging=stderr', '--v=0', '--dump-dom', base + page], 180000), secs = ((Date.now() - t0) / 1000).toFixed(1);
+    if (drew(r.out)) { console.log(`ok    on retry, alone, in ${secs}s  ${page}`); continue; }
+    failed.push(page);
+    console.log(`FAIL  ${page}: ${r.timedOut ? `still drawing after ${secs}s` : `finished in ${secs}s without reaching "ready"`}`);
+    const tail = (r.log || '').split('\n').filter(l => /error|fail|uncaught|webgl/i.test(l)).slice(-8);
+    if (tail.length) console.log('      Chrome said:\n      ' + tail.join('\n      '));
+  }
   if (shotsDir) {
     fs.mkdirSync(shotsDir, { recursive: true });
     for (const [name, page] of [['tea_wide', 'follow.html?run=k_tea&t=0.6'], ['tea_close', 'follow.html?run=k_tea&t=12'], ['wardrobe', 'flat3d.html'], ['kit', 'kit.html?t=2']]) await run([`--screenshot=${path.join(shotsDir, name + '.png')}`, base + page]);

@@ -9,6 +9,7 @@
 ## How I checked it
 
 - [ ] `node tools/check.cjs` passes
+- [ ] `node tools/grade.cjs` passes (or I updated `runs/grades.json` and said why)
 - [ ] `node tools/smoke.cjs` passes, or CI ran it
 - [ ] Bumped `?v=` on every page that loads a changed file
 - [ ] Looked at the result in a browser

@@ -26,6 +26,8 @@ jobs:
           node-version: 22
       - name: JSON, scripts, page links, manifest, README pictures
         run: node tools/check.cjs
+      - name: No scene film's grade got worse
+        run: node tools/grade.cjs
 
   films-draw:
     name: Every film draws

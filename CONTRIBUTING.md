@@ -24,7 +24,7 @@ If you are an AI agent, read [AGENTS.md](AGENTS.md) too.
 3. **Keep it to one topic.** A small pull request gets reviewed today; a big one waits. Split anything that touches several areas.
 4. **Run the checks** (below) and fix what they find.
 5. **Open a pull request** into `main`. The template asks what changed, why, how you tested it, and for a picture of anything visual.
-6. **Checks run on GitHub.** Both must pass: *Data and code* and *Every film draws*.
+6. **Checks run on GitHub.** Both must pass: *Data and code* (which includes the grade) and *Every film draws*.
 7. **Review.** The owner reviews every pull request. Answer comments with a new commit rather than rewriting history, so the conversation stays readable.
 8. **Merge.** The owner squash-merges into `main`, so each pull request becomes one commit whose message is the pull request title. The branch is then deleted.
 
@@ -35,6 +35,12 @@ node tools/check.cjs
 ```
 
 This is fast and needs no browser. It checks that every JSON file parses, every script parses, every file a page loads exists, every run in `runs/manifest.json` has its form, and every picture in the Markdown exists. It also warns when pages load the same file at different `?v=` tags.
+
+```bash
+node tools/grade.cjs
+```
+
+This grades every scene film in `runs/` with the engine's own repair rules, in Node, in well under a second each. It fails if any film's score drops below its baseline in `runs/grades.json`, if a film that was shown is now refused, or if a new run has no baseline yet. If your change makes films better, or adds a run, update the baseline with `node tools/grade.cjs --update` and say why in the pull request. Follow and journey films are built straight onto the page, so the next check covers them.
 
 ```bash
 node tools/smoke.cjs

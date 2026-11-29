@@ -75,7 +75,7 @@ Bodies, heads and motion come from Quaternius's Universal Base Characters and Un
 
 [![Check](https://github.com/sneezyxl/scene-engine/actions/workflows/check.yml/badge.svg)](https://github.com/sneezyxl/scene-engine/actions/workflows/check.yml)
 
-People and AI agents both contribute, through pull requests into `main`. Every pull request runs two checks: *Data and code* (`node tools/check.cjs`) and *Every film draws* (`node tools/smoke.cjs`, which opens every page and example run in headless Chrome). See [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands, and [AGENTS.md](AGENTS.md) for AI agents.
+People and AI agents both contribute, through pull requests into `main`. Every pull request runs two checks: *Data and code* (`node tools/check.cjs`, plus `node tools/grade.cjs`, which fails if any scene film's grade drops) and *Every film draws* (`node tools/smoke.cjs`, which opens every page and example run in headless Chrome). See [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands, and [AGENTS.md](AGENTS.md) for AI agents.
 
 ## License
 

@@ -14,6 +14,7 @@ You are working on a scene engine: a language model answers "how does this work?
 | What | Command |
 |---|---|
 | Fast checks (run before every pull request) | `node tools/check.cjs` |
+| No scene film's grade got worse | `node tools/grade.cjs` (`--update` writes a new baseline; explain why in the pull request) |
 | Every page and example run draws | `node tools/smoke.cjs` (headless Chrome; `CHROME=/path` if needed) |
 | Serve locally | `python3 -m http.server 4703 --bind 127.0.0.1` |
 | Redraw README diagrams | `node tools/draw_docs.cjs` |
@@ -36,3 +37,4 @@ You are working on a scene engine: a language model answers "how does this work?
 - **The grade can't see taste.** A form can pass the grade and still look wrong. For anything visual, look at frames and put a picture in the pull request.
 - **Keep pull requests to one topic.** Say which model you are in the pull request description.
 - **`runs/` are records.** Don't edit an existing run to make a test pass; add a new one.
+- **Never lower `runs/grades.json` to get a check through.** A score drop means a film got worse. Fix the cause, or explain in the pull request why the drop is right.

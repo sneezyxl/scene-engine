@@ -129,7 +129,9 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
     loading = (async () => {
       if (!window.PEOPLE3D) throw new Error('People data did not load');
       D = window.PEOPLE3D;
-      meshBuf = await (await fetch((base || '') + 'people_mesh.bin?v=10')).arrayBuffer();
+      // The mesh comes packed, with no hair, hats or skirt; kit_pack.js unpacks it and builds those from their shapes.
+      if (!window.PeoplePack) throw new Error('kit_pack.js did not load');
+      meshBuf = window.PeoplePack.unpack(D, await (await fetch((base || '') + 'people_mesh.bin?v=11')).arrayBuffer());
       const index = {}; D.main.forEach((n, i) => { index[n] = i; }); D.mainIdx = index;
       D.size = { m: measure('m'), f: measure('f') };
     })();

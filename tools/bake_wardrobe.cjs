@@ -21,13 +21,9 @@ const chunk = (T, a) => { const b = Buffer.from(new T(a).buffer), off = blob.len
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const smooth = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const along = (p, a, b) => { const d = sub(b, a), l2 = dot3(d, d); return Math.max(0, Math.min(1, dot3(sub(p, a), d) / l2)); };
-function pack(o) {
-  const { pos, nor, uv, jnt, wgt, part, idx, reg } = o, mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], pos[i + k]); mx[k] = Math.max(mx[k], pos[i + k]); }
-  const q16 = pos.map((v, i) => Math.round(((v - mn[i % 3]) / ((mx[i % 3] - mn[i % 3]) || 1)) * 65535) - 32768);
-  const wq = []; for (let i = 0; i < wgt.length; i += 4) { const r = [wgt[i], wgt[i + 1], wgt[i + 2], wgt[i + 3]].map(v => Math.round(v * 255)); r[r.indexOf(Math.max(...r))] += 255 - r.reduce((x, y) => x + y, 0); wq.push(...r); }
-  return { verts: pos.length / 3, tris: idx.length / 3, bmin: mn.map(v => +v.toFixed(4)), bmax: mx.map(v => +v.toFixed(4)), pos: chunk(Int16Array, q16), nor: chunk(Int8Array, nor.map(v => Math.round(v * 127))), uv: chunk(Uint16Array, uv.map(v => Math.round(Math.max(0, Math.min(1, v)) * 65535))), jnt: chunk(Uint8Array, jnt), wgt: chunk(Uint8Array, wq), part: chunk(Uint8Array, part), idx: chunk(Uint16Array, idx), reg: reg ? chunk(Uint8Array, reg) : null };
-}
+// Shapes and quantising are shared with the page (kit_pack.js), so what the page builds is what was baked.
+const P = require('../kit_pack.js');
+function pack(o) { const q = P.quant(o); return { verts: q.verts, tris: q.tris, bmin: q.bmin, bmax: q.bmax, pos: chunk(Int16Array, q.pos), nor: chunk(Int8Array, q.nor), uv: chunk(Uint16Array, q.uv), jnt: chunk(Uint8Array, q.jnt), wgt: chunk(Uint8Array, q.wgt), part: chunk(Uint8Array, q.part), idx: chunk(Uint16Array, q.idx), reg: q.reg ? chunk(Uint8Array, q.reg) : null }; }
 function normalsOf(pos, idx) { const n = new Float64Array(pos.length); for (let t = 0; t < idx.length; t += 3) { const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]], pa = pos.slice(a * 3, a * 3 + 3), f = cross(sub(pos.slice(b * 3, b * 3 + 3), pa), sub(pos.slice(c * 3, c * 3 + 3), pa)); for (const v of [a, b, c]) for (let k = 0; k < 3; k++) n[v * 3 + k] += f[k]; } const out = []; for (let v = 0; v < pos.length / 3; v++) { const l = Math.hypot(n[v * 3], n[v * 3 + 1], n[v * 3 + 2]) || 1; out.push(n[v * 3] / l, n[v * 3 + 1] / l, n[v * 3 + 2] / l); } return out; }
 const skeletons = {}, parts = {};
 const rebindFrom = (src, sk) => { const s = src.json.skins[0], sn = s.joints.map(i => src.nodes[i].name), si = src.read(s.inverseBindMatrices); return sn.map((name, i) => mul(sk.rest[sk.names.indexOf(name)], si[i])); };
@@ -117,45 +113,15 @@ for (const [g, G] of [['m', { skel: 'Male_Peasant.gltf', base: 'Superhero_Male_F
     uv.push(T / 1.6, 0);
   });
   parts[g + '_body'] = pack({ pos, nor, uv, jnt: order.flatMap(v => J[v]), wgt: order.flatMap(v => W[v]), part: order.map(() => 0), idx, reg });
-  // ---- shapes tied to the head: hair volumes and hats
-  const H = sk.names.indexOf('Head'), C = sk.headC, R = sk.headR;
-  const make = (shapes, jointIdx) => { const pos2 = [], nor2 = [], idx2 = [], pp = []; const put = (p, n, t) => { pos2.push(...p); nor2.push(...n); pp.push(t); return pos2.length / 3 - 1; };
-    for (const sh of shapes) { const tone = sh.t === 2 ? 7 : 6;
-      if (sh.ball) { const [cx, cy, cz] = sh.ball, [rx, ry, rz] = sh.r, la = sh.la || 10, lo = sh.lo || 14, base = pos2.length / 3; for (let i = 0; i <= la; i++) for (let j = 0; j < lo; j++) { const a = i / la * Math.PI, c = j / lo * Math.PI * 2, nx = Math.sin(a) * Math.cos(c), ny = Math.cos(a), nz = Math.sin(a) * Math.sin(c); put([C[0] + R[0] * (cx + nx * rx), C[1] + R[1] * (cy + ny * ry), C[2] + R[2] * (cz + nz * rz)], [nx, ny, nz], tone); } for (let i = 0; i < la; i++) for (let j = 0; j < lo; j++) { const q0 = base + i * lo + j, u = base + i * lo + (j + 1) % lo; idx2.push(q0, u, q0 + lo, u, u + lo, q0 + lo); } }
-      if (sh.tube) { const pts = sh.tube, ra = sh.rad, n = 10, base = pos2.length / 3; pts.forEach((c, i) => { const r = ra[Math.min(i, ra.length - 1)] * R[0], cw = [C[0] + R[0] * c[0], C[1] + R[1] * c[1], C[2] + R[2] * c[2]]; for (let j = 0; j < n; j++) { const a = j / n * Math.PI * 2; put([cw[0] + Math.cos(a) * r, cw[1], cw[2] + Math.sin(a) * r], [Math.cos(a), 0, Math.sin(a)], tone); } }); for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < n; j++) { const q0 = base + i * n + j, u = base + i * n + (j + 1) % n; idx2.push(q0, q0 + n, u, u, q0 + n, u + n); } }
-    }
-    const verts = pos2.length / 3, jnt = [], wgt = [], uv2 = []; for (let v = 0; v < verts; v++) { jnt.push(jointIdx, 0, 0, 0); wgt.push(1, 0, 0, 0); uv2.push(0, 0); }
-    return pack({ pos: pos2, nor: nor2, uv: uv2, jnt, wgt, part: pp, idx: idx2 }); };
-  const HAIR = {
-    afro: [{ ball: [0, .62, -.42], r: [1.36, 1.05, 1.08], la: 12, lo: 18 }], curly: [[-.55, .78, .12], [.5, .82, .14], [0, 1.02, .02], [-.3, .92, -.45], [.35, .9, -.5], [-.86, .42, -.42], [.86, .42, -.4], [0, .86, .34]].map(q0 => ({ ball: q0, r: [.42, .4, .42], la: 6, lo: 8 })),
-    mohawk: [{ ball: [0, .92, -.1], r: [.13, .42, .95], la: 8, lo: 10 }], topknot: [{ ball: [0, 1.32, -.18], r: [.34, .34, .34], la: 8, lo: 10 }], bob: [{ ball: [0, -.1, -.5], r: [1.2, .92, .78], la: 10, lo: 16 }],
-    ponytail: [{ tube: [[0, .45, -1.02], [0, .22, -1.32], [0, -.25, -1.42], [0, -.8, -1.32], [0, -1.35, -1.16]], rad: [.2, .27, .25, .19, .07] }], pigtails: [-1, 1].map(s => ({ tube: [[s * .92, .32, -.1], [s * 1.28, .08, -.14], [s * 1.36, -.42, -.14], [s * 1.26, -.98, -.1]], rad: [.2, .26, .22, .06] })),
-    updo: [{ ball: [0, 1.1, -.42], r: [.56, .48, .54], la: 8, lo: 12 }], buns: [-1, 1].map(s => ({ ball: [s * .62, 1, -.25], r: [.36, .34, .36], la: 7, lo: 10 })), wavy: [{ ball: [0, -.55, -.6], r: [1.22, 1.32, .68], la: 10, lo: 16 }, { ball: [-1.02, -.82, -.34], r: [.38, .72, .4], la: 7, lo: 10 }, { ball: [1.02, -.82, -.34], r: [.38, .72, .4], la: 7, lo: 10 }],
-    long: [{ ball: [0, -.9, -.72], r: [1.14, 1.9, .5], la: 10, lo: 16 }], pixie: [{ ball: [.42, .58, .62], r: [.5, .28, .4], la: 7, lo: 10 }], braid: [{ tube: [[.76, .22, -.72], [.92, -.18, -.5], [.8, -.62, -.1], [.62, -1.08, .22], [.5, -1.52, .32]], rad: [.2, .2, .18, .15, .05] }], man_bun: [{ ball: [0, .98, -.82], r: [.34, .32, .34], la: 7, lo: 10 }], shag: [{ ball: [0, -.02, -.55], r: [1.18, .78, .72], la: 9, lo: 14 }]
-  };
-  for (const [k, shapes] of Object.entries(HAIR)) parts[`${g}_hair_${k}`] = make(shapes, H);
-  const brim = (rx, rz, y, cz, t) => ({ ball: [0, y, cz || 0], r: [rx, .05, rz], la: 6, lo: 20, t });
-  const HATS = {
-    cap: [{ ball: [0, .6, -.06], r: [1.08, .72, 1.1], la: 8, lo: 14 }, { ball: [0, .44, 1.02], r: [.62, .06, .62], la: 5, lo: 12, t: 2 }],
-    cowboy: [brim(2, 2.25, .46, -.04), { ball: [0, .95, -.04], r: [.92, .82, 1.1], la: 8, lo: 14 }, { tube: [[0, .56, -.04], [0, .7, -.04]], rad: [1, 1], t: 2 }],
-    fire: [{ ball: [0, .66, -.04], r: [1.12, .9, 1.22], la: 8, lo: 14 }, brim(1.28, 1.9, .34, -.42, 2), { ball: [0, 1.35, -.04], r: [.14, .24, .9], la: 6, lo: 8, t: 2 }, { ball: [0, .92, 1.05], r: [.3, .3, .1], la: 5, lo: 8, t: 2 }],
-    pilot: [{ ball: [0, .94, -.04], r: [1.3, .24, 1.34], la: 6, lo: 16 }, { tube: [[0, .42, -.02], [0, .88, -.02]], rad: [1.06, 1.14], t: 2 }, { ball: [0, .4, 1.02], r: [.66, .05, .56], la: 5, lo: 12, t: 2 }, { ball: [0, .78, 1.2], r: [.2, .18, .08], la: 5, lo: 8 }],
-    police: [{ ball: [0, .96, -.04], r: [1.24, .3, 1.3], la: 6, lo: 16 }, { tube: [[0, .42, -.02], [0, .86, -.02]], rad: [1.06, 1.1] }, { ball: [0, .4, 1.02], r: [.66, .05, .56], la: 5, lo: 12, t: 2 }],
-    beanie: [{ ball: [0, .52, -.04], r: [1.1, .98, 1.14], la: 8, lo: 14 }, { tube: [[0, .26, -.04], [0, .52, -.04]], rad: [1.1, 1.08], t: 2 }],
-    chef: [{ ball: [0, 1.5, -.04], r: [1.18, .72, 1.16], la: 8, lo: 14 }, { tube: [[0, .5, -.04], [0, 1.2, -.04]], rad: [1.04, 1.04], t: 2 }],
-    hard: [{ ball: [0, .62, -.04], r: [1.16, .92, 1.24], la: 8, lo: 14 }, brim(1.28, 1.42, .34, 0, 2), { ball: [0, 1.28, -.04], r: [.16, .3, 1.02], la: 5, lo: 8, t: 2 }],
-    beret: [{ ball: [.22, .88, -.05], r: [1.26, .34, 1.16], la: 7, lo: 14 }], top: [brim(1.56, 1.6, .5), { tube: [[0, .5, -.04], [0, 1.72, -.04]], rad: [.98, 1.02] }, { ball: [0, 1.72, -.04], r: [1.02, .03, 1.02], la: 4, lo: 12 }, { tube: [[0, .54, -.04], [0, .8, -.04]], rad: [1, 1], t: 2 }],
-    sun: [brim(2.5, 2.5, .44, -.02), { ball: [0, .78, -.04], r: [.98, .62, 1.1], la: 7, lo: 12 }, { tube: [[0, .46, -.04], [0, .62, -.04]], rad: [1.02, 1.02], t: 2 }],
-    hood: [{ ball: [0, -.1, -.65], r: [1.25, 1.1, .78], la: 8, lo: 14 }]
-  };
-  for (const [k, shapes] of Object.entries(HATS)) parts[`${g}_hat_${k}`] = make(shapes, H);
+  // ---- hair volumes and hats: shapes around the head, from kit_pack.js. The page builds these itself; they are baked too so the mesh lists them.
+  for (const [k, o] of Object.entries(P.headShapes(g, sk))) parts[k] = pack(o);
   if (g === 'm') { const f = find('Hair_Beard.gltf').find(x => /Rigged to Head Bone/.test(x)), hg = loadAny(f), r = rebindFrom(hg, sk), pr = []; for (const n of hg.nodes) if (n.mesh !== undefined) pr.push(...hg.json.meshes[n.mesh].primitives); const p0 = pr[0], PP = hg.read(p0.attributes.POSITION), JJ = hg.read(p0.attributes.JOINTS_0), WW = hg.read(p0.attributes.WEIGHTS_0), II = hg.read(p0.indices), mv = PP.map((p, v) => tp(r[JJ[v][0]], p)), ys = mv.map(p => p[1]), xs = mv.map(p => p[0]), lo = Math.min(...ys), hi = Math.max(...ys), xc = (Math.min(...xs) + Math.max(...xs)) / 2, xw = (Math.max(...xs) - Math.min(...xs)) / 2;
     const cut = (name, keep) => { const mp = new Int32Array(mv.length).fill(-1), od = [], ix = []; const use = v => { if (mp[v] < 0) { mp[v] = od.length; od.push(v); } return mp[v]; }; for (let t = 0; t < II.length; t += 3) { const tri = [II[t], II[t + 1], II[t + 2]]; if (tri.every(keep)) ix.push(...tri.map(use)); } const ps = od.flatMap(v => mv[v]); parts['m_face_' + name] = pack({ pos: ps, nor: normalsOf(ps, ix), uv: od.flatMap(() => [0, 0]), jnt: od.flatMap(v => JJ[v]), wgt: od.flatMap(v => WW[v]), part: od.map(() => 6), idx: ix }); };
     cut('beard', () => true); cut('goatee', v => { const u = (mv[v][1] - lo) / (hi - lo); return u <= .55 && Math.abs(mv[v][0] - xc) < xw * .42; }); cut('mustache', v => { const u = (mv[v][1] - lo) / (hi - lo); return u >= .56 && u <= .86 && Math.abs(mv[v][0] - xc) < xw * .62; }); }
   delete sk.rest; sk.base = sk.base.map(v => +v.toFixed(5)); sk.ibm = sk.ibm.map(m => m.map(v => +v.toFixed(5))); sk.restT = sk.restT.map(a => a.map(v => +v.toFixed(5))); sk.restR = sk.restR.map(a => a.map(v => +v.toFixed(5)));
 }
 // one skirt cone, unit circle by ring: its size is decided each frame from where the legs are
-{ const rings = 14, sides = 26, pos = [], nor = [], uv = [], jnt = [], wgt = [], part = [], idx = []; for (let r = 0; r <= rings; r++) for (let a = 0; a < sides; a++) { const t = r / rings, ang = a / sides * Math.PI * 2, x = Math.cos(ang), z = Math.sin(ang); pos.push(x, t, z); nor.push(x, 0, z); uv.push(t / 1.6, 0); jnt.push(0, 0, 0, 0); wgt.push(1, 0, 0, 0); part.push(5); } for (let r = 0; r < rings; r++) for (let a = 0; a < sides; a++) { const i = r * sides + a, j = r * sides + (a + 1) % sides, k = i + sides, l = j + sides; idx.push(i, k, j, j, k, l); } parts.skirt = pack({ pos, nor, uv, jnt, wgt, part, idx }); }
+parts.skirt = pack(P.skirt());
 // clips
 const U = loadAny(ualFile), uskin = U.json.skins[0], unames = uskin.joints.map(i => U.nodes[i].name), MAIN = unames.filter(n => !/index|middle|ring|pinky|thumb/.test(n));
 const nlerp = (a, c, t) => { const d = a[0] * c[0] + a[1] * c[1] + a[2] * c[2] + a[3] * c[3], s = d < 0 ? -1 : 1, r = a.map((v, i) => v + (s * c[i] - v) * t), l = Math.hypot(...r); return r.map(v => v / l); };
@@ -175,3 +141,4 @@ const body = '/* Bodies, heads and motion come from Universal Base Characters an
 fs.writeFileSync(path.join(outDir, 'people_data.js'), body);
 console.log('parts', Object.keys(parts).length, Object.keys(parts).filter(k => !/hair|hat/.test(k)).map(k => k + ':' + parts[k].tris).join(' '));
 console.log('index bytes', body.length, 'mesh bytes', blob.length);
+console.log('Now pack them for the pages: node tools/pack_people.cjs (with these files in the repo root)');

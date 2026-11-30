@@ -1,6 +1,6 @@
 # Notes for AI agents
 
-You are working on a scene engine: a language model answers "how does this work?" by filling in a form, and this engine checks the form and draws a short film from it. Read the [README](README.md) for what it does and where it's going, [docs/DESIGN.md](docs/DESIGN.md) for the full design section by section, and [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands. This file is the short version, plus what's easy to get wrong.
+You are working on a scene engine: a language model answers "how does this work?" by filling in a form, and this engine checks the form and draws a short film from it. Read the [README](README.md) for what it does and where it's going, [docs/DESIGN.md](docs/DESIGN.md) for the full design section by section ([docs/LEARN_AND_PLAY.md](docs/LEARN_AND_PLAY.md) is a separate roadmap that waits until scenes work), and [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands. This file is the short version, plus what's easy to get wrong.
 
 ## Rules that are never bent
 

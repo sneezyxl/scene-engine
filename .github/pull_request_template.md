@@ -13,6 +13,7 @@
 - [ ] `node tools/smoke.cjs` passes, or CI ran it
 - [ ] Bumped `?v=` on every page that loads a changed file
 - [ ] Looked at the result in a browser
+- [ ] If the *Frames* check lists changed frames, said below what changed and why
 
 ## Picture
 

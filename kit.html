@@ -104,7 +104,8 @@
   if (q.get('people') !== '2d') { try { await People3D.load(); people = People3D.create($('people')); } catch (e) { console.warn('Drawing 2D people:', e.message); } }
   const svg = $('sheet'), front = $('front'), P = PaperKit.create(svg, tl, people ? { people3d: true, front, people } : null), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
-  (function () { const c = document.createElement('canvas'); c.width = c.height = 220; const g = c.getContext('2d'), d = g.createImageData(220, 220); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - .5) * 60; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); $('grain').style.backgroundImage = `url(${c.toDataURL()})`; })();
+  // Film grain from a fixed seed, so every load draws the same frame and snapshot tests can compare them.
+  (function () { let seed = 0x9e3779b9; const rand = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; }; const c = document.createElement('canvas'); c.width = c.height = 220; const g = c.getContext('2d'), d = g.createImageData(220, 220); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (rand() - .5) * 60; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); $('grain').style.backgroundImage = `url(${c.toDataURL()})`; })();
   tl.beats.forEach((b, i) => { const n = document.createElement('button'); n.setAttribute('aria-label', 'Part ' + (i + 1)); n.onclick = () => seek(b.t0 + .02); $('tabs').appendChild(n); });
   const PAL_BAR = { teal: '#5b918a', ochre: '#d99450', navy: '#293350', coral: '#c2654f', slate: '#4a6d90', plum: '#785580', green: '#638c66' };
   const notes = $('notes'), noteEls = new Map(), box = $('film');

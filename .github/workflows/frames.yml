@@ -1,0 +1,51 @@
+name: Frames
+
+# Runs only when something that draws films changes. On a pull request, every film's key frame is rendered for the
+# pull request and for its base branch on the same machine and compared; changed frames are listed on the checks
+# page and kept as a report. On main, every key frame is rendered twice and must come out the same.
+on:
+  pull_request:
+    paths: ['*.js', '*.html', '*.css', '*.bin', 'places/**', 'runs/**', 'schema/**', 'tools/chrome.cjs', 'tools/frames.cjs', 'tools/png.cjs', '.github/workflows/frames.yml']
+  push:
+    branches: [main]
+    paths: ['*.js', '*.html', '*.css', '*.bin', 'places/**', 'runs/**', 'schema/**', 'tools/chrome.cjs', 'tools/frames.cjs', 'tools/png.cjs', '.github/workflows/frames.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: frames-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frames:
+    name: Frames
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare every film's key frame with the base branch
+        if: github.event_name == 'pull_request'
+        run: node tools/frames.cjs --against ${{ github.event.pull_request.base.sha }} --out frames
+        env:
+          CHROME: google-chrome
+          FRAMES_BROWSERS: 4
+      - name: Every film's key frame comes out the same twice
+        if: github.event_name != 'pull_request'
+        run: node tools/frames.cjs --out frames
+        env:
+          CHROME: google-chrome
+          FRAMES_BROWSERS: 4
+      - name: Keep the frame report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-changes
+          path: frames/
+          if-no-files-found: ignore
+          retention-days: 14

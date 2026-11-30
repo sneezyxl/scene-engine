@@ -1,3 +1,6 @@
 .DS_Store
 *.m4a
 node_modules/
+frames/
+shots/
+_site/

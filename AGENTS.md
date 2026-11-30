@@ -16,6 +16,7 @@ You are working on a scene engine: a language model answers "how does this work?
 |---|---|
 | Fast checks (run before every pull request) | `node tools/check.cjs` |
 | No scene film's grade got worse | `node tools/grade.cjs` (`--update` writes a new baseline; explain why in the pull request) |
+| Pack the people data after baking | `node tools/pack_people.cjs` (`--check` changes nothing) |
 | Check a form against the schema | `node tools/loop.cjs --validate form.json` (`--show-schema` prints it, for structured output) |
 | The retry loop works | `node tools/loop_test.cjs` (a scripted AI; no network) |
 | Answer a question with the loop | `node tools/loop.cjs "a question"` (memory only), add `--ai "<command>"` for any AI command line that reads stdin |
@@ -32,10 +33,10 @@ You are working on a scene engine: a language model answers "how does this work?
 - Repair rules and the grade gate (refuses below 70): `kit_repair.js`
 - The retry loop (memory, drafts, patches, lessons): `kit_loop.js`; lessons it applies: `runs/lessons.json`
 - Runtime, beats and motion: `kit_core.js`; camera: `kit_camera.js`
-- Drawing: `kit_paper.js` (SVG sets and objects), `kit_people3d.js` (WebGL2 people), `rig.js`
+- Drawing: `kit_paper.js` (SVG sets and objects), `kit_people3d.js` (WebGL2 people), `kit_pack.js` (unpacks the people mesh and builds hair, hats and skirts), `rig.js`
 - Items and clothes: `kit_objects.js`, `kit_wardrobe.js`
 - Places as data: `places/`; example forms from models: `runs/` (listed in `runs/manifest.json`)
-- Generated data, don't hand-edit: `people_data.js`, `people_mesh.bin`, `motion_clips.js`
+- Generated data, don't hand-edit: `people_data.js`, `people_mesh.bin`, `motion_clips.js`. They are packed: after baking, run `node tools/pack_people.cjs`, which checks they unpack to exactly what was baked (`tools/check.cjs` fails until you do). Hair and hat shapes live in `kit_pack.js`, shared by the baker and the page
 
 ## Easy to get wrong
 

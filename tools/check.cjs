@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Fast checks that need no browser. Run before every pull request: node tools/check.cjs
    Fails on: broken JSON, JavaScript that doesn't parse, a page loading a file that doesn't exist,
-   a manifest entry with no run.json, or a Markdown picture that points nowhere.
+   a manifest entry with no run.json, a Markdown picture that points nowhere, a form that doesn't fit the schema,
+   or people data that isn't packed or doesn't unpack to the same mesh and motion.
    Warns (without failing) when pages load the same file with different ?v= tags. */
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), rel = f => path.relative(ROOT, f);
@@ -61,6 +62,9 @@ for (const f of files.filter(f => f.endsWith('.md'))) {
     has(schema.$defs.follow.properties.thing.enum, Object.keys(globalThis.SceneFollow.STATES), 'follow thing');
   } catch (e) { errors.push('could not load kit_follow.js to compare its things with the schema: ' + e.message); }
 }
+
+// 7. The people data is packed, and unpacks to the same mesh and motion (tools/pack_people.cjs).
+{ const r = spawnSync(process.execPath, [path.join(__dirname, 'pack_people.cjs'), '--check'], { encoding: 'utf8' }); if (r.status !== 0) errors.push((r.stderr || r.stdout || 'pack_people.cjs --check failed').trim()); }
 
 for (const w of warnings) console.log('warning: ' + w);
 for (const e of errors) console.log('error: ' + e);

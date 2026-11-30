@@ -36,7 +36,7 @@ You are working on a scene engine: a language model answers "how does this work?
 - Drawing: `kit_paper.js` (SVG sets and objects), `kit_people3d.js` (WebGL2 people), `kit_pack.js` (unpacks the people mesh and builds hair, hats and skirts), `rig.js`
 - Items and clothes: `kit_objects.js`, `kit_wardrobe.js`
 - Places as data: `places/`; example forms from models: `runs/` (listed in `runs/manifest.json`)
-- Generated data, don't hand-edit: `people_data.js`, `people_mesh.bin`, `motion_clips.js`. They are packed: after baking, run `node tools/pack_people.cjs`, which checks they unpack to exactly what was baked (`tools/check.cjs` fails until you do). Hair and hat shapes live in `kit_pack.js`, shared by the baker and the page
+- Generated data, don't hand-edit: `people_data.js`, `people_mesh_m.bin` and `people_mesh_f.bin` (one per body), `motion_clips.js`. They are packed: after baking, run `node tools/pack_people.cjs`, which turns the baker's `people_mesh.bin` into the two files and checks they unpack to exactly what was baked (`tools/check.cjs` fails until you do). Hair and hat shapes live in `kit_pack.js`, shared by the baker and the page
 
 ## Easy to get wrong
 

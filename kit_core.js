@@ -80,10 +80,13 @@
   const HAIR = W.HAIR, FACES = W.FACES;
   const hashOf = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   // Every person gets a look from a number, so a scene's cast varies without anyone choosing. A script can still ask for any of it.
+  // Every body a film's cast uses, noted as each person is dressed, so the page downloads only those bodies.
+  const bodies = new Set();
   function dressFor(id, seed, clothes, want) {
     let x = hashOf(id + '|' + seed) || 1; const pick = a => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return a[x % a.length]; };
     const rand = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
     const gender = want.gender || (clothes === 'cowgirl' || clothes === 'skirt' ? 'f' : null) || ((W.BOTTOMS[clothes] || W.ONEPIECE[clothes] || W.TOPS[clothes] || {}).for) || pick(['m', 'f', 'm', 'f']);
+    bodies.add(gender === 'f' ? 'f' : 'm');
     const fit = W.cast(rand, gender, clothes, want);
     return Object.assign(fit, { gender, height: HEIGHTS[want.height] || pick([.95, 1, 1, 1.05, 1.08, .92]), build: BUILDS[want.build] || pick([.92, 1, 1, 1.07, 1.14]), hair: want.hair || pick(HAIR[gender === 'f' ? 'f' : 'm']), face: gender === 'f' ? 'none' : (want.face || pick(FACES)) });
   }
@@ -495,5 +498,5 @@
     }
     return found;
   }
-  root.SceneKit = { dressAt: (e, t) => { if (!e.dresses) return e.dress; let d = e.dress; for (const x of e.dresses) if (t >= x.t) d = x.dress; return d; }, settle, dressFor, HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
+  root.SceneKit = { dressAt: (e, t) => { if (!e.dresses) return e.dress; let d = e.dress; for (const x of e.dresses) if (t >= x.t) d = x.dress; return d; }, settle, dressFor, bodies: () => [...bodies], HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
 })(typeof window !== 'undefined' ? window : globalThis);

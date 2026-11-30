@@ -113,7 +113,8 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
     return { upper: d, fore: norm([d[0] * Math.cos(el) + perp[0] * Math.sin(el), d[1] * Math.cos(el) + perp[1] * Math.sin(el), d[2] * Math.cos(el) + perp[2] * Math.sin(el)]) };
   }
   const FINGER_AXIS = [1, 0, 0];
-  let D = null, meshBuf = null, loading = null;
+  let D = null, meshBuf = null, loading = null, from = '', version = 0;
+  const have = {}, fetching = {};
   // Skirts need the true width of each body at waist and hip, so measure it once from the mesh.
   function measure(g) {
     const c = D.parts[g + '_body'], land = D.skeletons[g].land, pos = new Int16Array(meshBuf, c.pos.off, c.pos.n), reg = new Uint8Array(meshBuf, c.reg.off, c.reg.n);
@@ -124,19 +125,31 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
     let nx = 0, nz0 = 1e9, nz1 = -1e9; for (let i = 0; i < c.verts; i++) { if (Math.abs(at(i, 1) - land.neck - .065) > .015 || reg[i * 4] > 127) continue; nx = Math.max(nx, Math.abs(at(i, 0))); nz0 = Math.min(nz0, at(i, 2)); nz1 = Math.max(nz1, at(i, 2)); }
     return { waist: ring(land.waist), hip: ring(land.hip), foot: [f0, f1], neck: [(nz0 + nz1) / 2, nx + .022] };
   }
-  function load(base) {
-    if (loading) return loading;
-    loading = (async () => {
+  // Load the people, and the bodies listed (both unless told otherwise). A film passes only the bodies its cast uses
+  // (SceneKit.bodies()), so a cast that's all one body never downloads the other.
+  function load(base, bodies) {
+    if (!loading) loading = (async () => {
       if (!window.PEOPLE3D) throw new Error('People data did not load');
-      D = window.PEOPLE3D;
-      // The mesh comes packed, with no hair, hats or skirt; kit_pack.js unpacks it and builds those from their shapes.
+      D = window.PEOPLE3D; from = base || '';
+      // The mesh comes packed, one file per body, with no hair, hats or skirt: kit_pack.js builds those from their shapes.
       if (!window.PeoplePack) throw new Error('kit_pack.js did not load');
-      meshBuf = window.PeoplePack.unpack(D, await (await fetch((base || '') + 'people_mesh.bin?v=11')).arrayBuffer());
+      meshBuf = window.PeoplePack.layout(D);
       const index = {}; D.main.forEach((n, i) => { index[n] = i; }); D.mainIdx = index;
-      D.size = { m: measure('m'), f: measure('f') };
+      D.size = {};
     })();
-    return loading;
+    return loading.then(() => need(bodies === undefined ? ['m', 'f'] : bodies));
   }
+  // Download and unpack more bodies. Each is fetched once; drawing waits for nothing, and skips a person whose body
+  // hasn't arrived (asking for it). settle() waits for any body still on its way, and says whether there was one, so
+  // a page draws its frame again only then (drawing again moves people on, since they follow from the frame before).
+  function need(bodies) {
+    return loading.then(() => Promise.all([...new Set((bodies || []).map(g => (g === 'f' ? 'f' : 'm')))].map(g => fetching[g] || (fetching[g] = (async () => {
+      const res = await fetch(from + 'people_mesh_' + g + '.bin?v=12'); if (!res.ok) throw new Error(`people_mesh_${g}.bin: ${res.status}`);
+      window.PeoplePack.fill(D, meshBuf, await res.arrayBuffer(), g);
+      D.size[g] = measure(g); have[g] = true; version++;
+    })()))));
+  }
+  const settle = async () => { const late = Object.keys(fetching).some(g => !have[g]); await Promise.all(Object.values(fetching)); return late; };
   const clipAt = (name, t) => { const c = D.clips[name]; if (!c) return null; const pos = c.loop ? ((t * c.fps) % c.n + c.n) % c.n : Math.max(0, Math.min(c.n - 1.001, t * c.fps)), i = Math.floor(pos); return { a: c.f[i], b: c.f[(i + 1) % c.n], u: pos - i, c }; };
   function bones(ch, pose, out) {
     if (!ch.at) { ch.at = {}; ch.fingerOf = {}; ch.names.forEach((n, i) => { ch.at[n] = i; const m = /^(thumb|index|middle|ring|pinky)_0([123])_([lr])$/.exec(n); if (m) ch.fingerOf[i] = { thumb: m[1] === 'thumb', seg: +m[2] - 1, side: m[3].toUpperCase(), axis: FINGER_AXIS }; }); }
@@ -171,8 +184,10 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); gl.useProgram(p); gl.enable(gl.DEPTH_TEST);
     const u = {}; ['uB', 'uVP', 'uYaw', 'uAt', 'uS', 'uShade', 'uBmin', 'uBspan', 'uWide', 'uInf', 'uFlare', 'uMode', 'uDecal', 'uG1', 'uG2', 'uG3', 'uH1', 'uH2', 'uHC', 'uHR', 'uLand', 'uFZ', 'uNeck', 'uC1', 'uC2', 'uC3', 'uFit', 'uWaistY', 'uSkC', 'uSkR', 'uSkX', 'uSkZ', 'uHide', 'uRoll', 'uPivot', 'uNight', 'uGlow', 'uOpen', 'uBend', 'uLeftX', 'uEnds'].forEach(n => { u[n] = gl.getUniformLocation(p, n); });
     const meshes = {};
-    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, meshBuf, gl.STATIC_DRAW);
-    const ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, meshBuf, gl.STATIC_DRAW);
+    const vbo = gl.createBuffer(), ibo = gl.createBuffer(); let sent = -1;
+    // The mesh goes to the GPU again whenever another body has arrived since it was last sent.
+    const send = () => { if (sent === version) return; gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, meshBuf, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, meshBuf, gl.STATIC_DRAW); sent = version; };
+    send();
     const regLoc = gl.getAttribLocation(p, 'aReg'); gl.vertexAttrib4f(regLoc, 0, 0, 0, 0);
     function meshOf(key) {
       if (meshes[key]) return meshes[key];
@@ -236,7 +251,9 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
         gl.uniformMatrix4fv(u.uVP, false, new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, -.0004, 0, -cx * sx, -cy * sy, 0, 1]));
         const T = tonesFor(ground);
         gl.uniform1f(u.uShade, 1);
+        send();
         for (const person of people) {
+          if (!have[(person.dress || {}).gender === 'f' ? 'f' : 'm']) { need([(person.dress || {}).gender]); continue; }
           const dress = person.dress || {}, g = dress.gender === 'f' ? 'f' : 'm', ch = D.skeletons[g], land = ch.land, sz = D.size[g], S = person.scale * (1.75 / 1.82) * (dress.height || 1);
           let fit = outfits.get(dress); if (!fit) { fit = W.outfitOf(dress); outfits.set(dress, fit); }
           const G = bones(ch, person.pose, bonesBuf);
@@ -292,5 +309,5 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
     };
     return api;
   }
-  return { load, create };
+  return { load, need, settle, create };
 })();

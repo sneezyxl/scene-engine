@@ -7,7 +7,7 @@
 <div class="stagebox" id="box"><div class="band"><div class="crumbs"><span class="crumb">Explainer</span><span class="crumb" id="chap"></span></div><span class="gap"></span><span class="count" id="count"></span></div><div id="stage"><svg id="back" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An animated explanation that follows one thing"></svg><canvas id="people"></canvas><svg id="front" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><button id="big" hidden>Play with sound</button></div><div class="progress"><i id="prog"></i></div><div class="words" id="cap"></div></div>
 <div class="ctl"><button id="play">Pause</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="time"></span><span id="notes" style="color:#a29c91;font-size:13px"></span></div>
 </main>
-<script src="motion_clips.js?v=13"></script><script src="rig.js?v=13"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=9"></script><script src="kit_camera.js?v=10"></script><script src="kit_core.js?v=30"></script><script src="kit_paper.js?v=29"></script><script src="people_data.js?v=11"></script><script src="kit_pack.js?v=1"></script><script src="kit_people3d.js?v=33"></script><script src="sound.js?v=12"></script><script src="kit_follow.js?v=28"></script>
+<script src="motion_clips.js?v=13"></script><script src="rig.js?v=13"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=9"></script><script src="kit_camera.js?v=10"></script><script src="kit_core.js?v=31"></script><script src="kit_paper.js?v=29"></script><script src="people_data.js?v=11"></script><script src="kit_pack.js?v=2"></script><script src="kit_people3d.js?v=35"></script><script src="sound.js?v=12"></script><script src="kit_follow.js?v=28"></script>
 <script>
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),RUN=Q.get('run')||'follow_rain';
 (async()=>{const r=SceneInline.read()||await (await fetch('runs/'+RUN+'/run.json',{cache:'no-store'})).json(),f=r.form||{};
@@ -15,8 +15,8 @@ const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),R
 if(f.set&&!SceneFollow.SETS[f.set]){try{SceneFollow.addPlace(f.set,await (await fetch('places/'+encodeURIComponent(f.set)+'.json',{cache:'no-store'})).json())}catch(e){console.warn('No place file for',f.set)}}
 const force={};String(Q.get('look')||'').split(',').filter(Boolean).forEach(p=>{const[k,v]=p.split(':');force[k]=v});
 const spec=Object.assign({},f,{question:r.question,voice:r.voice,seed:Q.get('seed')||RUN,look:Q.get('seed')||r.look||RUN,force});
-$('q').textContent=r.question;$('a').textContent=f.answer||'';await People3D.load();const people=People3D.create($('people'));
-const J=SceneFollow.create({back:$('back'),front:$('front'),people,dressFor:(id,s)=>SceneKit.dressFor(id,String(s),null,{})},spec);window.__J=J;
+$('q').textContent=r.question;$('a').textContent=f.answer||'';await People3D.load(undefined,[]);const people=People3D.create($('people'));
+const J=SceneFollow.create({back:$('back'),front:$('front'),people,dressFor:(id,s)=>SceneKit.dressFor(id,String(s),null,{})},spec);window.__J=J;await People3D.need(SceneKit.bodies());
 $('notes').textContent=J.notes.length?'Changed: '+J.notes.join('; '):'';$('box').style.setProperty('--band','#2f6a92');let lastSay='',lastT=0,sound=null,withSound=false;
 let t=+(Q.get('t')||0),playing=false,last=performance.now();$('big').hidden=!!Q.get('t');$('big').onclick=async()=>{await startSound();t=0;lastT=0;playing=true;$('big').hidden=true;$('play').textContent='Pause'};
 const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
@@ -25,5 +25,5 @@ function soundTick(){if(!withSound||!sound||!sound.ready)return;for(const e of J
 async function startSound(){sound=sound||SceneSound(J.voiceAt.map((_,n)=>'runs/'+RUN+'/v'+(n+1)+'.m4a'));try{if(!sound.ready)await sound.init();await sound.resume();withSound=true;sound.setAmbience(.3,true)}catch(e){console.warn('Sound did not start:',e.message)}}
 function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){t+=dt;if(t>=J.end){t=J.end;playing=false;$('play').textContent='Replay';if(sound&&sound.ready)sound.setAmbience(0,false)}soundTick();render()}requestAnimationFrame(loop)}render();requestAnimationFrame(loop);
 $('play').textContent='Play';$('play').onclick=async()=>{await startSound();$('big').hidden=true;if(t>=J.end){t=0;lastT=0}lastT=t;playing=!playing;if(!playing&&sound&&sound.ready)sound.stopVoice();$('play').textContent=playing?'Pause':'Play'};$('seek').oninput=e=>{t=e.target.value/1000*J.end;lastT=t;playing=false;$('big').hidden=true;if(sound&&sound.ready)sound.stopVoice();$('play').textContent='Play';render()};
-window.__seek=x=>{t=x;lastT=x;playing=false;$('big').hidden=true;render()};document.title='ready'})();
+window.__seek=x=>{t=x;lastT=x;playing=false;$('big').hidden=true;render()};if(await People3D.settle())render();document.title='ready'})();
 </script></body></html>

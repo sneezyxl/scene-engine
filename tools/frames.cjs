@@ -6,9 +6,11 @@
                                            machine, and write a report of every frame that changed: before, after, and
                                            the difference in red
    Options: --out frames (where the report goes)   --times 6 (seconds into each film; several as 2,6,12)
+   Each picture is of the film itself (the page's film box), wherever it sits on the page.
    No stored baseline pictures: both sides render on the same machine in the same run, so fonts, Chrome versions and
    operating systems can't cause false alarms. A frame counts as changed when more than 50 pixels differ by more than
-   16 colour levels; render noise measured at most 2. A frame that differs between two renders of the same code is
+   16 colour levels, unless every change is on one row or one column of pixels (a thin line rounded to the next pixel);
+   render noise measured at most 2. A frame that differs between two renders of the same code is
    reported as unsteady, and that fails the run. Changed frames don't: a visual change is often the point, so they
    are flagged for a person to look at. */
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
@@ -35,10 +37,12 @@ function framesOf(root) {
 
 async function render(Bs, site, list) {
   const out = {}, q = list.slice();
-  await Promise.all(Bs.map(async B => { while (q.length) { const f = q.shift(), r = await C.draw(B, site.base + f.page, 60000, { shot: true, scale: SCALE }); out[f.name] = r.png || null; } }));
+  await Promise.all(Bs.map(async B => { while (q.length) { const f = q.shift(), r = await C.draw(B, site.base + f.page, 60000, { shot: true, film: true, scale: SCALE }); out[f.name] = r.png || null; } }));
   return out;
 }
-const same = r => r.changed <= NOISE;
+// The same frame: at most NOISE pixels changed, or every change sits on one row or one column of pixels. That is a
+// thin line (a 2 px progress bar) landing a fraction of a pixel lower, which Chrome rounds differently now and then.
+const same = r => r.changed <= NOISE || (r.box && (r.box[1] === r.box[3] || r.box[0] === r.box[2]));
 
 // Another version to compare with: a folder as it is, or a git ref checked out into a temporary worktree.
 function versionOf(ref) {
@@ -83,7 +87,7 @@ function versionOf(ref) {
     let r = PNG.compare(before[f.name], after[f.name], TOLERANCE);
     if (same(r)) { counts.same++; continue; }
     // Changed: render it once more, to tell a real change from an unsteady frame.
-    const again = (await C.draw(B, here.base + f.page, 60000, { shot: true, scale: SCALE })).png, steady = again && same(PNG.compare(after[f.name], again, TOLERANCE));
+    const again = (await C.draw(B, here.base + f.page, 60000, { shot: true, film: true, scale: SCALE })).png, steady = again && same(PNG.compare(after[f.name], again, TOLERANCE));
     const kind = steady ? 'changed' : 'unsteady'; counts[kind]++;
     if (!steady) unsteady.push({ ...f, r });
     rows.push({ ...f, kind, share: r.changed / r.total, box: r.box, before: save(f.name + '_before.png', before[f.name]), after: save(f.name + '_after.png', after[f.name]), diff: save(f.name + '_diff.png', r.diff) });

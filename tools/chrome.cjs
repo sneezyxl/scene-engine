@@ -39,7 +39,9 @@ async function browser() {
 }
 
 /* Open one page in a new tab, wait for "ready", keep any errors it throws, and close the tab.
-   With shot: true, also returns a PNG of the page (base64); scale sets its size (0.5 is a quarter of the pixels). */
+   With shot: true, also returns a PNG of the page (base64); scale sets its size (0.5 is a quarter of the pixels).
+   With film: true, the picture is of the film (the page's .stagebox) wherever it sits on the page, rather than of the
+   top of the window: on kit.html the film starts below the list of example questions. */
 async function draw(B, url, limit, opt = {}) {
   const t0 = Date.now(), { targetId } = await B.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await B.send('Target.attachToTarget', { targetId, flatten: true }), errors = [];
@@ -68,7 +70,14 @@ async function draw(B, url, limit, opt = {}) {
         await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       })()` }, sessionId);
-      png = (await B.send('Page.captureScreenshot', { format: 'png' }, sessionId)).data;
+      let clip;
+      if (opt.film) {
+        // The film's box, widened to even CSS pixels so that at half scale it starts and ends on whole pixels.
+        const r = await B.send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const e = document.querySelector('.stagebox'); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left + scrollX, b.top + scrollY, b.right + scrollX, b.bottom + scrollY]; })()` }, sessionId);
+        const b = r.result && r.result.value;
+        if (b) { const x = Math.floor(b[0] / 2) * 2, y = Math.floor(b[1] / 2) * 2; clip = { x, y, width: Math.ceil(b[2] / 2) * 2 - x, height: Math.ceil(b[3] / 2) * 2 - y, scale: 1 }; }
+      }
+      png = (await B.send('Page.captureScreenshot', clip ? { format: 'png', clip, captureBeyondViewport: true } : { format: 'png' }, sessionId)).data;
     }
   } finally { off(); await B.send('Target.closeTarget', { targetId }).catch(() => {}); }
   return { ok, crashed, png, ms: Date.now() - t0, timedOut: !ok && !crashed && Date.now() - t0 >= limit, errors };

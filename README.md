@@ -187,7 +187,7 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 | `kit_repair.js` | Repair rules and the grade gate |
 | `kit_loop.js` | The retry loop: memory, drafts, patches and lessons around any AI (`node tools/loop.cjs "a question"`) |
 | `index.html`, `scene-player.js`, `kit_inline.js` | The demo site, the `<scene-player>` embed, and forms passed in the address |
-| `kit_paper.js`, `kit_people3d.js`, `kit_pack.js`, `rig.js`, `motion_clips.js`, `people_data.js`, `people_mesh.bin` | Drawing, people and motion. The people files are packed; `kit_pack.js` unpacks them and builds hair, hats and skirts from their shapes |
+| `kit_paper.js`, `kit_people3d.js`, `kit_pack.js`, `rig.js`, `motion_clips.js`, `people_data.js`, `people_mesh_m.bin`, `people_mesh_f.bin` | Drawing, people and motion. The people files are packed, with one mesh file per body, so a film downloads only the bodies its cast uses; `kit_pack.js` unpacks them and builds hair, hats and skirts from their shapes |
 | `kit_objects.js`, `kit_wardrobe.js` | Objects and clothes |
 | `kit_camera.js`, `kit_stage.css`, `sound.js` | Camera moves, stage styling, sound effects |
 | `places/` | Places written as data |

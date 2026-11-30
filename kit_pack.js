@@ -1,7 +1,8 @@
 /* The people mesh, packed small, and the parts that need no download at all.
    Hair, hats and the skirt are simple shapes (balls, tubes, a cone), so they are built here from a few numbers each.
-   Bodies, heads and beards come packed in people_mesh.bin: each list of numbers stored as the step from the one before,
-   split into low and high bytes, so the server's gzip finds the patterns. Unpacking gives back the exact bytes the
+   Bodies, heads and beards come packed, one file per body (people_mesh_m.bin, people_mesh_f.bin): each list of
+   numbers stored as the step from the one before, split into low and high bytes, so the server's gzip finds the
+   patterns. Unpacking gives back the exact bytes the
    baker wrote, so nothing a film draws can change. tools/bake_wardrobe.cjs builds the shapes with this same file, and
    tools/pack_people.cjs packs the mesh and checks that it unpacks to the same bytes. */
 (function (root) {
@@ -56,10 +57,12 @@
       pos: new Int16Array(q16), nor: new Int8Array(nor.map(v => Math.round(v * 127))), uv: new Uint16Array(uv.map(v => Math.round(Math.max(0, Math.min(1, v)) * 65535))), jnt: new Uint8Array(jnt), wgt: new Uint8Array(wq), part: new Uint8Array(part), idx: new Uint16Array(idx), reg: reg ? new Uint8Array(reg) : null };
   }
 
-  // Which parts are built here rather than downloaded.
+  // Which parts are built here rather than downloaded. The rest come in one file per body (m, f), so a film whose cast
+  // is all one body never downloads the other.
   const DRAWN = /^(m|f)_(hair|hat)_|^skirt$/;
   const ATTRS = [['pos', Int16Array, 3], ['nor', Int8Array, 3], ['uv', Uint16Array, 2], ['jnt', Uint8Array, 0], ['wgt', Uint8Array, 0], ['part', Uint8Array, 0], ['idx', Uint16Array, -1], ['reg', Uint8Array, 0]];
-  const MAGIC = 0x31504553; // "SEP1"
+  const MAGIC = 0x32504553; // "SEP2": one body's parts
+  const groupOf = key => (/^(m|f)_/.test(key) ? key[0] : '');
   const zz = (v, bits) => { const s = (v << (32 - bits)) >> (32 - bits); return s >= 0 ? s * 2 : -s * 2 - 1; }, unzz = z => (z & 1 ? -((z + 1) >> 1) : z >> 1);
   const planes = z => { const n = z.length, out = new Uint8Array(n * 2); for (let i = 0; i < n; i++) { out[i] = z[i] & 255; out[n + i] = z[i] >> 8; } return out; };
   // Triangles. Most share an edge with one of the last few, so each is a code saying which recent edge it shares (one
@@ -109,33 +112,42 @@
     for (let c = 0; c < comps; c++) { let p = 0; for (let i = 0; i < per; i++, o++) { p = (p + unzz(bits === 16 ? src[at + o] | (src[at + n + o] << 8) : src[at + o])) & mask; out[i * comps + c] = p; } }
     return at + n * bits / 8;
   }
-  // Pack the baker's mesh (an ArrayBuffer laid out as D.parts says) into the small form. Built parts are left out.
-  function pack(D, buf) {
-    const chunks = [new Uint8Array(new Uint32Array([MAGIC, buf.byteLength]).buffer)];
-    for (const [key, p] of Object.entries(D.parts)) { if (DRAWN.test(key)) continue;
+  // How big the whole mesh is, laid out as D.parts says (every part starts on a 4-byte boundary).
+  function sizeOf(D) { let end = 0; for (const p of Object.values(D.parts)) for (const [k, T] of ATTRS) if (p[k]) end = Math.max(end, p[k].off + p[k].n * T.BYTES_PER_ELEMENT); return Math.ceil(end / 4) * 4; }
+  // The mesh as the renderer reads it, with the hair, hats and skirt already built into their places and the
+  // downloaded parts still empty until fill() puts a body's file in.
+  function layout(D) {
+    const buf = new ArrayBuffer(sizeOf(D)), built = Object.assign({}, headShapes('m', D.skeletons.m), headShapes('f', D.skeletons.f), { skirt: skirt() });
+    for (const [key, p] of Object.entries(D.parts)) {
+      if (!DRAWN.test(key)) continue;
+      const b = built[key]; if (!b) throw new Error(`No shape to build ${key}`);
+      const q = quant(b); if (q.verts !== p.verts || q.tris !== p.tris) throw new Error(`${key} built with ${q.verts} vertices, the mesh lists ${p.verts}`);
+      for (const [k, T] of ATTRS) if (p[k]) new T(buf, p[k].off, p[k].n).set(q[k]);
+    }
+    return buf;
+  }
+  // Pack one body's downloaded parts ("m" or "f") from the baker's mesh into the small form.
+  function pack(D, buf, group) {
+    const chunks = [new Uint8Array(new Uint32Array([MAGIC, group.charCodeAt(0)]).buffer)];
+    for (const [key, p] of Object.entries(D.parts)) { if (DRAWN.test(key) || groupOf(key) !== group) continue;
       for (const [k, T, comps] of ATTRS) if (p[k]) chunks.push(encodeOne(new T(buf, p[k].off, p[k].n), comps, T.BYTES_PER_ELEMENT * 8)); }
     const total = chunks.reduce((s, c) => s + c.length, 0), out = new Uint8Array(total); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; } return out;
   }
-  // Unpack people_mesh.bin into the layout the renderer reads, and build the hair, hats and skirt into their places.
-  function unpack(D, packed) {
+  // Unpack one body's file (people_mesh_m.bin or people_mesh_f.bin) into a mesh made by layout().
+  function fill(D, buf, packed, group) {
     const src = new Uint8Array(packed), head = new Uint32Array(packed, 0, 2);
-    if (head[0] !== MAGIC) throw new Error('people_mesh.bin is not packed; run node tools/pack_people.cjs');
-    const buf = new ArrayBuffer(head[1]); let at = 8;
-    const built = Object.assign({}, headShapes('m', D.skeletons.m), headShapes('f', D.skeletons.f), { skirt: skirt() });
-    for (const [key, p] of Object.entries(D.parts)) {
-      if (DRAWN.test(key)) {
-        const b = built[key]; if (!b) throw new Error(`No shape to build ${key}`);
-        const q = quant(b); if (q.verts !== p.verts || q.tris !== p.tris) throw new Error(`${key} built with ${q.verts} vertices, the mesh lists ${p.verts}`);
-        for (const [k, T] of ATTRS) if (p[k]) new T(buf, p[k].off, p[k].n).set(q[k]);
-        continue;
-      }
-      for (const [k, T, comps] of ATTRS) if (p[k]) at = decodeOne(src, at, new T(buf, p[k].off, p[k].n), comps, T.BYTES_PER_ELEMENT * 8);
-    }
-    if (at !== src.length) throw new Error(`people_mesh.bin has ${src.length - at} bytes left over after unpacking`);
+    if (head[0] !== MAGIC) throw new Error(`people_mesh_${group}.bin is not packed; run node tools/pack_people.cjs`);
+    if (head[1] !== group.charCodeAt(0)) throw new Error(`people_mesh_${group}.bin holds the other body`);
+    let at = 8;
+    for (const [key, p] of Object.entries(D.parts)) { if (DRAWN.test(key) || groupOf(key) !== group) continue;
+      for (const [k, T, comps] of ATTRS) if (p[k]) at = decodeOne(src, at, new T(buf, p[k].off, p[k].n), comps, T.BYTES_PER_ELEMENT * 8); }
+    if (at !== src.length) throw new Error(`people_mesh_${group}.bin has ${src.length - at} bytes left over after unpacking`);
     return buf;
   }
+  // The whole mesh from both bodies' files, as the baker wrote it (used by tools/pack_people.cjs to check).
+  function unpack(D, files) { const buf = layout(D); for (const g of ['m', 'f']) fill(D, buf, files[g], g); return buf; }
 
-  const api = { HAIR, HATS, make, headShapes, skirt, quant, pack, unpack, DRAWN };
+  const api = { HAIR, HATS, make, headShapes, skirt, quant, layout, pack, fill, unpack, sizeOf, groupOf, DRAWN, decodeOne, ATTRS };
   root.PeoplePack = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

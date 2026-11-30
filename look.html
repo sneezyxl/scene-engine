@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Looking Test</title>
 <style>body{margin:0;background:#141317;color:#ece8df;font:15px/1.45 -apple-system,sans-serif;padding:16px}#w{position:relative;aspect-ratio:1200/640;max-width:1100px;background:#3b7470}#w canvas{position:absolute;inset:0;width:100%;height:100%}</style></head>
 <body><p>Head turn test: each body faces the same way; the head turn is -60, 0 and +60 degrees. Add ?yaw= to change the body.</p><div id="w"><canvas id="c"></canvas></div>
-<script src="motion_clips.js?v=13"></script><script src="rig.js?v=13"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=9"></script><script src="kit_core.js?v=30"></script><script src="people_data.js?v=11"></script><script src="kit_pack.js?v=1"></script><script src="kit_people3d.js?v=33"></script>
+<script src="motion_clips.js?v=13"></script><script src="rig.js?v=13"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=9"></script><script src="kit_core.js?v=31"></script><script src="people_data.js?v=11"></script><script src="kit_pack.js?v=2"></script><script src="kit_people3d.js?v=35"></script>
 <script>
 const Q=new URLSearchParams(location.search);(async()=>{await People3D.load();const c=document.getElementById('c');c.width=1200;c.height=640;const r=People3D.create(c),yaw=+(Q.get('yaw')||90);
 const ppl=[-60,0,60].map((hy,i)=>({dress:SceneKit.dressFor('a'+i,'3',null,{gender:i===1?'f':'m'}),x:260+i*340,y:600,order:.4,scale:300,pose:{layers:[{name:'Idle_Loop',t:1,w:1}],yaw,hy}}));

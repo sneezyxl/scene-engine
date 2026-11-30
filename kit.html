@@ -72,12 +72,12 @@
 <script src="kit_objects.js?v=9"></script>
 <script src="kit_camera.js?v=10"></script>
 <script src="kit_repair.js?v=8"></script>
-<script src="kit_core.js?v=30"></script>
+<script src="kit_core.js?v=31"></script>
 <script src="kit_story.js?v=29"></script>
 <script src="kit_worlds.js?v=3"></script>
 <script src="kit_paper.js?v=29"></script>
 <script src="people_data.js?v=11"></script>
-<script src="kit_pack.js?v=1"></script><script src="kit_people3d.js?v=33"></script>
+<script src="kit_pack.js?v=2"></script><script src="kit_people3d.js?v=35"></script>
 <script src="sound.js?v=12"></script>
 <script>
 (async function () {
@@ -101,7 +101,7 @@
   if (run.note) { $('made').hidden = false; $('made').textContent = run.note; }
   $('sheet').setAttribute('aria-label', tl.beats.map(b => b.say).join(' '));
   let people = null;
-  if (q.get('people') !== '2d') { try { await People3D.load(); people = People3D.create($('people')); } catch (e) { console.warn('Drawing 2D people:', e.message); } }
+  if (q.get('people') !== '2d') { try { await People3D.load(undefined, SceneKit.bodies()); people = People3D.create($('people')); } catch (e) { console.warn('Drawing 2D people:', e.message); } }
   const svg = $('sheet'), front = $('front'), P = PaperKit.create(svg, tl, people ? { people3d: true, front, people } : null), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
   // Film grain from a fixed seed, so every load draws the same frame and snapshot tests can compare them.
@@ -152,7 +152,7 @@
   $('iss').innerHTML = gradeLine + (iss.length ? iss.map(f => `<li>${f.level}: beat ${f.beat + 1}, ${f.msg.replace(/</g, '&lt;')}</li>`).join('') : '<li>The checker found no problems. That does not mean the scene is good.</li>');
   $('json').textContent = JSON.stringify(run.form || script, null, 1);
   window.__kit = { tl, found, compileMs, rehearseMs };
-  if (still) { document.title = 'ready'; window.__frameDone = true; } else { $('big').hidden = false; requestAnimationFrame(tick); }
+  if (still) { if (people && await People3D.settle()) draw(); document.title = 'ready'; window.__frameDone = true; } else { $('big').hidden = false; requestAnimationFrame(tick); }
 })();
 </script>
 </body>

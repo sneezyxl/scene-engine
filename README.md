@@ -106,6 +106,8 @@ The films play where people already are, in a browser, with nothing to install. 
 
 The improvement loop starts at Phase 1 and runs alongside everything after it.
 
+The design under this roadmap is in [docs/DESIGN.md](docs/DESIGN.md). It covers every section of the engine (understanding, world, motion, look, film language, play, learning, delivery, quality) broken into what to build, what to research and what will get in the way, including films you can play and learn from.
+
 ### Further out
 
 - **Explainers that live inside other things.** Textbooks, repair manuals, medical leaflets and software docs carry a few KB of form data instead of a picture. It draws on any screen and in any language, and can be pitched at a beginner or an expert.

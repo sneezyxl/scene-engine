@@ -49,6 +49,12 @@ node tools/loop_test.cjs
 This tests the retry loop (`kit_loop.js`) against a scripted AI whose mistakes and fixes are known in advance, so it needs no network or keys.
 
 ```bash
+node tools/bench_test.cjs
+```
+
+This tests the test bench the same way, with scripted AIs run as real command lines. The bench itself (`node tools/bench.cjs`) asks real AIs, so it isn't a check: run it before and after a change meant to make films better (a prompt, a repair rule, new pictures) and put both scoreboards (`bench/out/scoreboard.md`) in the pull request. The held-out rows count most, because nothing was tuned on them.
+
+```bash
 node tools/smoke.cjs
 ```
 

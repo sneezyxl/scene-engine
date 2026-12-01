@@ -9,7 +9,7 @@
    node tools/loop.cjs --validate form.json   check a form or saved run against schema/form.schema.json
    node tools/loop.cjs --show-schema          print the schema, for an AI that takes a structured-output format
    No packages, no keys in the repo: the AI is whatever command you already use, with its own sign-in. */
-const fs = require('fs'), { spawn } = require('child_process');
+const fs = require('fs');
 const E = require('./engine.cjs'), { SceneLoop, SceneSchema } = E.load();
 
 const argv = process.argv.slice(2), flag = n => argv.includes('--' + n), opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
@@ -31,14 +31,7 @@ if (flag('show-prompt')) { const p = SceneLoop.prompts.draft(question, ctx); con
 
 // The AI slot: run the given command, send the prompt on stdin, read the reply from stdout.
 const cmd = opt('ai', null);
-const ask = cmd ? ({ system, user }) => new Promise((resolve, reject) => {
-  const c = spawn(cmd, { shell: true, stdio: ['pipe', 'pipe', 'pipe'] }); let out = '', err = '';
-  const kill = setTimeout(() => { c.kill('SIGKILL'); reject(new Error('the AI took longer than 5 minutes')); }, 300000);
-  c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
-  c.on('error', e => { clearTimeout(kill); reject(e); });
-  c.on('close', code => { clearTimeout(kill); code === 0 ? resolve(out) : reject(new Error(`"${cmd}" exited with ${code}: ${err.trim().split('\n').slice(-2).join(' ')}`)); });
-  c.stdin.end(system + '\n\n' + user + '\n');
-}) : null;
+const ask = cmd ? E.commandAI(cmd) : null;
 
 (async () => {
   const r = await SceneLoop.run({ question, ask, memory, ctx, drafts: +opt('drafts', 1), rounds: +opt('rounds', 3), aim: +opt('aim', 90), pass: +opt('pass', 70) });

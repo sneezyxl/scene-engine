@@ -1,0 +1,25 @@
+{
+ "note": "The bench's questions. Every one is something the engine can draw today, so declining one counts as a miss. Tuning questions have recorded runs in runs/; the engine and its prompt have been shaped on them. Held-out questions have none, and tools/bench.cjs refuses a held-out question that is close to any recorded run, so they show how a change does on questions it was never tuned on. Don't add a held-out question to runs/: once it's recorded, move it to tuning and write a new held-out one.",
+ "questions": [
+  { "id": "ice", "set": "tuning", "question": "Why does ice float on water?" },
+  { "id": "thunder", "set": "tuning", "question": "Why do we see lightning before we hear thunder?" },
+  { "id": "plane", "set": "tuning", "question": "Why does a plane stay in the air?" },
+  { "id": "interest", "set": "tuning", "question": "How does compound interest work?" },
+  { "id": "order", "set": "tuning", "question": "How does a restaurant order get from your table to your plate?" },
+  { "id": "rent", "set": "tuning", "question": "Is renting or buying a home usually cheaper in the short term?" },
+  { "id": "brakes", "set": "tuning", "question": "How do brakes stop a car?" },
+  { "id": "heart", "set": "tuning", "question": "How does your heart pump blood around your body?" },
+  { "id": "battery", "set": "tuning", "question": "How does a phone battery store power?" },
+  { "id": "tides", "set": "tuning", "question": "What causes ocean tides?" },
+  { "id": "pump", "set": "held-out", "question": "How does a bicycle pump push air into a tyre?" },
+  { "id": "microwave", "set": "held-out", "question": "How does a microwave heat food?" },
+  { "id": "plants", "set": "held-out", "question": "How do plants make food from sunlight?" },
+  { "id": "soap", "set": "held-out", "question": "How does soap get your hands clean?" },
+  { "id": "firetruck", "set": "held-out", "question": "How does a fire truck get water onto a fire?" },
+  { "id": "volcano", "set": "held-out", "question": "Why do volcanoes erupt?" },
+  { "id": "lock", "set": "held-out", "question": "How does a key open a lock?" },
+  { "id": "honey", "set": "held-out", "question": "How do bees make honey?" },
+  { "id": "ears", "set": "held-out", "question": "Why do your ears pop on a plane?" },
+  { "id": "solar", "set": "held-out", "question": "How does a solar panel make electricity?" }
+ ]
+}

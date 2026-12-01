@@ -132,7 +132,8 @@
     // A decline only refuses when nothing good enough exists: a remembered film that played well still plays.
     const shown = !!(best && best.grade.show && best.grade.score >= pass);
     return {
-      outcome: shown ? 'shown' : 'refused', form: shown ? best.form : null, grade: best ? best.grade : null, from: best ? best.source : null,
+      // tried: the best attempt even when it wasn't good enough to show, for a person (or the bench) to look at. Never shown to a viewer.
+      outcome: shown ? 'shown' : 'refused', form: shown ? best.form : null, tried: best ? best.form : null, grade: best ? best.grade : null, from: best ? best.source : null,
       calls, rounds: history.length, history, learned, ms: +(now() - t0).toFixed(1),
       reason: shown ? null : declined ? 'the AI declined: ' + declined : best ? `best attempt scored ${best.grade.score}: ${best.grade.marks.slice(0, 3).join('; ')}` : 'no usable answer'
     };

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-/* Tests the bench end to end with scripted AIs, so it needs no network, no keys and no browser: node tools/bench_test.cjs
-   The scripted AIs are this file run with --as-ai, a real command line the bench starts for every call, exactly as it
-   would start a real AI. */
+/* Tests the bench end to end with scripted AIs, so it needs no network and no keys: node tools/bench_test.cjs
+   The scripted AIs are this file run with --as-ai (and the scripted judge with --as-judge), a real command line the
+   bench starts for every call, exactly as it would start a real AI. The judge test draws key frames, so it needs Chrome
+   (CHROME if it isn't in the usual place); without one it is skipped and says so. */
 const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 
@@ -12,11 +13,24 @@ if (process.argv.includes('--as-ai')) {
   if (process.cwd().startsWith(ROOT)) { console.log('{"story":"none","reason":"I was run inside the repository"}'); process.exit(0); }
   if (mode === 'declines') { console.log('{"story":"none","reason":"nothing fits"}'); process.exit(0); }
   if (mode === 'broken') { console.error('out of credit'); process.exit(3); }
+  if (mode === 'loud') { console.log(JSON.stringify({ story: 'none', reason: 'nothing fits, ask @octocat at https://example.com/x `now`\n# heading' })); process.exit(0); }
+  if (mode === 'follow') { console.log(JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'runs/k_tea/run.json'), 'utf8')).form)); process.exit(0); }
   // "good": the recorded form for a tuning question, the brakes form retitled for any other.
   const q = [...prompt.matchAll(/^Question: (.+)$/gm)].pop()[1].trim(), runs = JSON.parse(fs.readFileSync(path.join(ROOT, 'runs/manifest.json'), 'utf8'));
   const hit = runs.map(r => { const p = path.join(ROOT, 'runs', r.id, 'run.json'); return fs.existsSync(p) && JSON.parse(fs.readFileSync(p, 'utf8')); }).find(r => r && r.question === q && r.form && r.form.story !== 'follow');
   const form = hit ? hit.form : Object.assign(JSON.parse(fs.readFileSync(path.join(ROOT, 'runs/n_brakes/run.json'), 'utf8')).form, { title: q });
+  // "cards": the same, with a picture the library doesn't have.
+  if (mode === 'cards') form.steps[0].picture = 'firehose';
   console.log('Here is the form:\n' + JSON.stringify(form));
+  process.exit(0);
+}
+// ---- the scripted judge: checks it was given the frames and nothing else, then scores them
+if (process.argv.includes('--as-judge')) {
+  const mode = process.argv[process.argv.indexOf('--as-judge') + 1], prompt = fs.readFileSync(0, 'utf8'), here = fs.readdirSync('.').sort().join(',');
+  if (mode === 'garbled') { console.log('These frames look lovely.'); process.exit(0); }
+  const named = ['frame_1.png', 'frame_2.png', 'frame_3.png'].every(f => prompt.includes(f)), said = /The narrator says: "/.test(prompt);
+  if (here !== 'frame_1.png,frame_2.png,frame_3.png' || !named || !said) { console.log(JSON.stringify({ clear: 1, framing: 1, people: 1, pictures: 1, problems: [`saw ${here}; named ${named}; narration ${said}`] })); process.exit(0); }
+  console.log(JSON.stringify({ clear: 5, framing: 4, people: 3, pictures: 4, problems: ['the man <b>floats</b> above the floor'] }));
   process.exit(0);
 }
 
@@ -97,6 +111,48 @@ test('the questions in bench/questions.json are all fine', () => {
   const r = run('--ai', `good=${ai('good')}`, '--limit', '0');
   expect(/no questions left/.test(r.stderr), 'expected the suite to load and only --limit 0 to stop it, got:\n' + r.stderr);
 });
+
+// ---- the backlog, and filing it (without --file, so nothing reaches GitHub)
+const out2 = path.join(tmp, 'out2'), run2 = (...args) => spawnSync(process.execPath, [path.join(__dirname, 'bench.cjs'), '--out', out2, ...args], { encoding: 'utf8' });
+let second;
+test('the backlog lists missing pictures, declines and what refused films were marked for', () => {
+  second = run2('--no-frames', '--ai', `cards=${ai('cards')}`, '--ai', `loud=${ai('loud')}`, '--ai', `follow=${ai('follow')}`, '--questions', 'pump,soap');
+  expect(second.status === 0, second.stdout + second.stderr);
+  const items = JSON.parse(fs.readFileSync(path.join(out2, 'backlog.json'), 'utf8')).items, titles = items.map(t => t.title);
+  const pic = items.find(t => t.title === 'Add a picture: firehose');
+  expect(pic && pic.questions.join() === 'pump,soap' && pic.models.join() === 'cards', 'expected firehose from cards in both questions: ' + JSON.stringify(titles));
+  expect(titles.filter(t => t.startsWith('An AI declined')).length === 2, 'expected one decline item per question: ' + JSON.stringify(titles));
+  expect(titles.some(t => /^Refused films were marked down for: story "follow" can't be staged/.test(t)), 'expected the follow refusal: ' + JSON.stringify(titles));
+  expect(/Backlog, \d+ item/.test(second.stdout) && fs.existsSync(path.join(out2, 'backlog.md')), 'expected the backlog printed and written');
+});
+
+test('the backlog shown for filing carries an AI\'s words as plain text, and nothing is filed without --file', () => {
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'backlog.cjs'), '--from', out2], { encoding: 'utf8', env: Object.assign({}, process.env, { PATH: '' }) });
+  expect(r.status === 0, r.stdout + r.stderr);
+  expect(/--- Add a picture: firehose/.test(r.stdout) && /would be filed/.test(r.stdout), 'expected a dry run:\n' + r.stdout);
+  expect(!/@octocat|https:\/\/example|`now`|# heading/.test(r.stdout), 'an AI\'s mention, link or markup reached an issue:\n' + r.stdout);
+  expect(/ask at octocat at \(link removed\) now heading/.test(r.stdout), 'expected the reason as plain text:\n' + r.stdout);
+});
+
+// ---- the judge (needs Chrome for the key frames)
+const judged = run2('--ai', `good=${ai('good')}`, '--questions', 'pump', '--judge-ai', `${JSON.stringify(process.execPath)} ${JSON.stringify(__filename)} --as-judge fine`);
+if (judged.status === 2 && /could not start Chrome/.test(judged.stderr)) console.log('skip  the judge tests: no Chrome to draw key frames (set CHROME)');
+else {
+  test('the judge sees only the film\'s three frames and what the narrator says, and its score lands on the board', () => {
+    expect(judged.status === 0, judged.stdout + judged.stderr);
+    const a = JSON.parse(fs.readFileSync(path.join(out2, 'good/pump.json'), 'utf8')).judge;
+    expect(a && a.score === 75 && a.clear === 5 && a.people === 3, 'expected a judge score of 75, got ' + JSON.stringify(a));
+    const b = JSON.parse(fs.readFileSync(path.join(out2, 'scoreboard.json'), 'utf8')).board.find(x => x.model === 'good');
+    expect(b.all.judge === 75 && /\| Judge \|/.test(fs.readFileSync(path.join(out2, 'scoreboard.md'), 'utf8')), 'expected a Judge column of 75');
+    const sheet = fs.readFileSync(path.join(out2, 'good/sheet.html'), 'utf8');
+    expect(sheet.includes('the man &lt;b&gt;floats&lt;/b&gt; above the floor') && !sheet.includes('<b>floats'), 'the judge\'s words should be escaped text on the sheet');
+  });
+  test('a judge that doesn\'t reply with scores is reported, and its verdict is left out', () => {
+    const r = run2('--ai', `good=${ai('good')}`, '--questions', 'pump', '--again', '--judge-ai', `${JSON.stringify(process.execPath)} ${JSON.stringify(__filename)} --as-judge garbled`);
+    expect(r.status === 0 && /gave no usable verdict \(the judge did not reply with one JSON object\)/.test(r.stdout), r.stdout + r.stderr);
+    expect(JSON.parse(fs.readFileSync(path.join(out2, 'scoreboard.json'), 'utf8')).board[0].all.judge === null, 'an unusable verdict has no score');
+  });
+}
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${passed} passed, ${failed} failed.`);

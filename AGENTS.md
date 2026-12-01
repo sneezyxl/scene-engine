@@ -19,7 +19,8 @@ You are working on a scene engine: a language model answers "how does this work?
 | Pack the people data after baking | `node tools/pack_people.cjs` (`--check` changes nothing) |
 | Check a form against the schema | `node tools/loop.cjs --validate form.json` (`--show-schema` prints it, for structured output) |
 | The retry loop works | `node tools/loop_test.cjs` (a scripted AI; no network) |
-| Score AIs on the bench | `node tools/bench.cjs` (asks real AIs from `bench/models.json`; `--ai name="cmd"` for one run; `--help`). Its test: `node tools/bench_test.cjs` |
+| Score AIs on the bench | `node tools/bench.cjs` (asks real AIs from `bench/models.json`; `--ai name="cmd"` for one run; `--judge` adds the vision judge; `--help`). Its test: `node tools/bench_test.cjs` |
+| What the bench says to build next | `bench/out/backlog.md`; `node tools/backlog.cjs` shows it as issues. Don't run `--file` unless the owner asks: it files GitHub issues |
 | Answer a question with the loop | `node tools/loop.cjs "a question"` (memory only), add `--ai "<command>"` for any AI command line that reads stdin |
 | What your change does to the films | `node tools/frames.cjs --against main` (report in `frames/index.html`; say why in the pull request if frames changed) |
 | Every page and example run draws | `node tools/smoke.cjs` (headless Chrome; `CHROME=/path` if needed) |

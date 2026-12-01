@@ -77,14 +77,14 @@ Each section is broken into its subsections. Under each one: what it is now, wha
   - Build, each when a scene needs it: named moments a film can jump to; facts as data; events out (a beat started, a state changed); inputs in; switches that turn items and layers on and off; one detail level; style changes mid-film.
   - [LEARN_AND_PLAY.md](LEARN_AND_PLAY.md#connection-points-what-scenes-leave-open) lists what scenes use each one for and what learning and play will use it for later.
 - **The retry loop and the model bench**
-  - Now: `kit_loop.js` (memory, drafts, patches, lessons), and the bench (`tools/bench.cjs`): tuning and held-out questions through every AI, a scoreboard and contact sheets. Issue #11 is the vision judge.
+  - Now: `kit_loop.js` (memory, drafts, patches, lessons), and the bench (`tools/bench.cjs`): tuning and held-out questions through every AI, a scoreboard and contact sheets. With `--judge`, a vision model scores the key frames, and every run writes a backlog of missing pictures, declines and refusal marks (`tools/backlog.cjs` files it as issues).
   - Build: the bench scores the new blocks too: facts with sources, and labels that match the facts.
 
 ### B. World
 
 - **Places**
   - Now: one place, the kitchen (`places/kitchen.json`), with spots, routes, states and seeded looks.
-  - Build: places in the same format, starting with the ones questions ask for most: a street, an airport and runway, a fire station, a farm, a classroom, a forest, the sky for weather. The refusal log (#11) says which come first.
+  - Build: places in the same format, starting with the ones questions ask for most: a street, an airport and runway, a fire station, a farm, a classroom, a forest, the sky for weather. The bench's backlog (`bench/out/backlog.md`) says which come first.
   - Limit: each place is hand-arranged today. The format has to get quicker to write before there can be hundreds.
 - **Photo places**
   - Build: a photo as a set, such as a real room or a street. The flat or 3D characters stand in it and are lit by its colours.
@@ -218,7 +218,7 @@ Each section is broken into its subsections. Under each one: what it is now, wha
 ### G. Quality and safety
 
 - Now: schema, repair and grade (`kit_schema.js`, `kit_repair.js`); the grade baseline (`tools/grade.cjs`); every page drawing (`tools/smoke.cjs`); frame snapshots against the base branch (`tools/frames.cjs`); packed data that must unpack exactly (`tools/pack_people.cjs`).
-- **Judging taste**: a vision model judges key frames (#11). Each new style gets a set of key frames a person has signed off, so the judge can be checked against them.
+- **Judging taste**: a vision model judges key frames (`tools/bench.cjs --judge`). Build: each new style gets a set of key frames a person has signed off, so the judge can be checked against them.
 - **Films with inputs in tests**: a scripted list of inputs (a slider moved at 4 s) plays, and the frames along the way are snapshotted, just like films today.
 - **Fact checks**: the bench counts facts without sources and facts that disagree with the checked store.
 - **Copyright**: a check that names, characters and logos from shows never appear in forms, presets or places.
@@ -251,7 +251,7 @@ Each section is broken into its subsections. Under each one: what it is now, wha
 Scenes first. The connection points land along the way, each with the scene feature that needs it.
 
 1. **Finish #9:** load only the cast's bodies; trim the published code. The page gets close to the ~250 KB target.
-2. **Phase 1 as planned (#10, #11):** the bench and the vision judge, because everything after this needs measuring. The refusal log says which places and items to build first.
+2. **Phase 1 as planned (#10, #11):** the bench and the vision judge, because everything after this needs measuring. The bench's backlog says which places and items to build first.
 3. **The grade layer (D):** tint, glow, grain, edges, switchable mid-film. Cheap, visible, and the first piece of Phase 2.
 4. **Phase 2 styles:** the slots, then the presets (picture book, mixed media, indie comic, cel anime, paper cut-out). The flat sets learn to read a style.
 5. **More places, quicker to write (B):** a second and third place in the same format, and a faster way to write them.
@@ -264,4 +264,4 @@ Each step lands as its own pull request, behind the same checks. Frame snapshots
 
 - **Decided:** learning and play get their own roadmap ([LEARN_AND_PLAY.md](LEARN_AND_PLAY.md)), after scenes work.
 - **Photo places:** allow a family's own photos (kept on the device), or only photos from a licensed library?
-- **The second place:** let the refusal log pick it, or choose one now (a street, an airport)?
+- **The second place:** let the bench's backlog pick it, or choose one now (a street, an airport)?

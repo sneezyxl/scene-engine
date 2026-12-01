@@ -23,6 +23,7 @@ const ids = xs => xs.map(x => '`' + String(x).replace(/[^A-Za-z0-9._-]/g, '') + 
 const NEXT = {
   picture: 'Draw it in `kit_objects.js` and give it a size in `kit_core.js` (`ICONS`), or, if a picture the library already has would do, add the word to `SAME` in `kit_repair.js` so the repair stands it in.',
   decline: 'Every bench question is one the engine can draw, so a decline means the prompt or the story shapes don\'t make that clear. Read the reasons, then the prompt the AI got: `node tools/loop.cjs "<the question>" --show-prompt`.',
+  judge: 'The grade let these films through, but the vision judge scored them under 60 for how they look. Open the contact sheets (`bench/out/<model>/sheet.html`) and see what the key frames show: a picture the library lacks or draws badly, framing or placement the engine gets wrong, a set that doesn\'t fit, or a choice the prompt could steer. Fix the engine\'s part first; if every model makes the same poor choice, the prompt or the story shapes are the place.',
   refusal: 'A repair rule in `kit_repair.js`, a lesson in `runs/lessons.json`, or a clearer prompt could stop this. Check the refused answers in the contact sheets (`bench/out/<model>/sheet.html`).'
 };
 function issue(t) {

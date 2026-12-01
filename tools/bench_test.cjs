@@ -26,10 +26,13 @@ if (process.argv.includes('--as-ai')) {
 }
 // ---- the scripted judge: checks it was given the frames and nothing else, then scores them
 if (process.argv.includes('--as-judge')) {
-  const mode = process.argv[process.argv.indexOf('--as-judge') + 1], prompt = fs.readFileSync(0, 'utf8'), here = fs.readdirSync('.').sort().join(',');
+  const mode = process.argv[process.argv.indexOf('--as-judge') + 1], prompt = fs.readFileSync(0, 'utf8'), files = fs.readdirSync('.').sort();
+  if (process.env.BENCH_JUDGE_LOG) fs.appendFileSync(process.env.BENCH_JUDGE_LOG, JSON.stringify({ files, prompt }) + '\n');
   if (mode === 'garbled') { console.log('These frames look lovely.'); process.exit(0); }
-  const named = ['frame_1.png', 'frame_2.png', 'frame_3.png'].every(f => prompt.includes(f)), said = /The narrator says: "/.test(prompt);
-  if (here !== 'frame_1.png,frame_2.png,frame_3.png' || !named || !said) { console.log(JSON.stringify({ clear: 1, framing: 1, people: 1, pictures: 1, problems: [`saw ${here}; named ${named}; narration ${said}`] })); process.exit(0); }
+  // Only frame_1.png to frame_N.png, every one named in the prompt with what the narrator says.
+  const want = files.map((_, i) => `frame_${i + 1}.png`), ok = files.length > 0 && files.join() === want.slice().sort().join() && want.every(f => new RegExp(`${f.replace('.', '\\.')}, at [\\d.]+ s\\. The narrator says: "`).test(prompt));
+  if (!ok) { console.log(JSON.stringify({ clear: 1, framing: 1, people: 1, pictures: 1, problems: [`saw ${files.join()}, and the prompt didn't name each with its line`] })); process.exit(0); }
+  if (mode === 'low') { console.log(JSON.stringify({ clear: 2, framing: 2, people: 2, pictures: 2, problems: ['a sun stands in for `lightning`, ask @octocat at https://example.com/x', '# the plane floats'] })); process.exit(0); }
   console.log(JSON.stringify({ clear: 5, framing: 4, people: 3, pictures: 4, problems: ['the man <b>floats</b> above the floor'] }));
   process.exit(0);
 }
@@ -75,10 +78,17 @@ test('each answer is saved like a recorded run, and every AI ran outside the rep
 });
 
 test('a command that keeps failing is reported, not scored, and its questions are asked again next time', () => {
-  expect(/broken: the command failed 2 times in a row/.test(first.stdout), 'expected the bench to give up on "broken":\n' + first.stdout);
+  expect(/broken: the command failed 2 times in a row\. Check/.test(first.stdout), 'expected the bench to give up on "broken", skipping nothing (all three were already asked):\n' + first.stdout);
+  expect(/^failed +0 +broken /m.test(first.stdout) && !/^refused .*broken/m.test(first.stdout), 'a failed command should print as failed, not refused:\n' + first.stdout);
+  expect(/class="k failed">failed/.test(fs.readFileSync(path.join(out, 'broken/sheet.html'), 'utf8')), 'the sheet should mark a failed command as failed');
   expect(of('broken').all.failed === 3, 'expected 3 failed: ' + JSON.stringify(of('broken').all));
   expect(of('broken').all.questions === 0 && of('broken').all.grade === null, 'a failed command has no scores'); expect(/broken: the command failed on 3 of 3 questions, which are left out of its scores \(the AI command failed: .*out of credit/.test(fs.readFileSync(path.join(out, 'scoreboard.md'), 'utf8')), 'expected the error under the table');
   expect(!fs.existsSync(path.join(out, 'broken/ice.json')), 'a failed command is not an answer to keep');
+});
+
+test('a give-up asked one at a time says how many questions it really skips', () => {
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'bench.cjs'), '--no-frames', '--out', path.join(tmp, 'out3'), '--ai', `broken=${ai('broken')}`, '--questions', 'ice,brakes,pump', '--jobs', '1'], { encoding: 'utf8' });
+  expect(r.status === 0 && /broken: the command failed 2 times in a row, so its 1 question\(s\) not yet asked are skipped/.test(r.stdout), r.stdout + r.stderr);
 });
 
 test('a sheet shows what an AI wrote as text, never as markup', () => {
@@ -135,10 +145,13 @@ test('the backlog shown for filing carries an AI\'s words as plain text, and not
 });
 
 // ---- the judge (needs Chrome for the key frames)
-const judged = run2('--ai', `good=${ai('good')}`, '--questions', 'pump', '--judge-ai', `${JSON.stringify(process.execPath)} ${JSON.stringify(__filename)} --as-judge fine`);
+const judgeLog = path.join(tmp, 'judge.log'), judgeAI = mode => `${JSON.stringify(process.execPath)} ${JSON.stringify(__filename)} --as-judge ${mode}`;
+const judgeRun = (...args) => spawnSync(process.execPath, [path.join(__dirname, 'bench.cjs'), '--out', out2, ...args], { encoding: 'utf8', env: Object.assign({}, process.env, { BENCH_JUDGE_LOG: judgeLog }) });
+const prompts = () => (fs.existsSync(judgeLog) ? fs.readFileSync(judgeLog, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l)) : []);
+const judged = judgeRun('--ai', `good=${ai('good')}`, '--questions', 'pump', '--judge-ai', judgeAI('fine'));
 if (judged.status === 2 && /could not start Chrome/.test(judged.stderr)) console.log('skip  the judge tests: no Chrome to draw key frames (set CHROME)');
 else {
-  test('the judge sees only the film\'s three frames and what the narrator says, and its score lands on the board', () => {
+  test('the judge sees only the film\'s frames and what the narrator says, and its score lands on the board', () => {
     expect(judged.status === 0, judged.stdout + judged.stderr);
     const a = JSON.parse(fs.readFileSync(path.join(out2, 'good/pump.json'), 'utf8')).judge;
     expect(a && a.score === 75 && a.clear === 5 && a.people === 3, 'expected a judge score of 75, got ' + JSON.stringify(a));
@@ -146,6 +159,27 @@ else {
     expect(b.all.judge === 75 && /\| Judge \|/.test(fs.readFileSync(path.join(out2, 'scoreboard.md'), 'utf8')), 'expected a Judge column of 75');
     const sheet = fs.readFileSync(path.join(out2, 'good/sheet.html'), 'utf8');
     expect(sheet.includes('the man &lt;b&gt;floats&lt;/b&gt; above the floor') && !sheet.includes('<b>floats'), 'the judge\'s words should be escaped text on the sheet');
+  });
+  test('there is a key frame for each spoken beat, taken once the beat has settled and while its line plays', () => {
+    const { SceneStory, SceneRepair } = require('./engine.cjs').load(), form = JSON.parse(fs.readFileSync(path.join(out2, 'good/pump.json'), 'utf8')).form;
+    const tl = SceneRepair.run(SceneStory.vary(SceneStory.toScript(form), null)).tl, spoken = tl.beats.filter(b => b.say);
+    const p = prompts()[0], at = [...p.prompt.matchAll(/frame_\d+\.png, at ([\d.]+) s\. The narrator says: (".*")$/gm)].map(m => ({ t: +m[1], say: JSON.parse(m[2]) }));
+    expect(at.length === Math.min(6, spoken.length) && p.files.length === at.length, `expected ${Math.min(6, spoken.length)} frames, got ${at.length} (${p.files.join()})`);
+    at.forEach((f, i) => {
+      const b = spoken[i], k = tl.beats.indexOf(b);
+      expect(f.t > b.t0 && f.t < b.t1 && f.t <= b.voiceAt + b.vd, `frame ${i + 1} at ${f.t} s is outside its beat's line (${b.t0.toFixed(2)} to ${(b.voiceAt + b.vd).toFixed(2)})`);
+      expect(f.say === b.say, `frame ${i + 1} should carry its beat's line`);
+      for (const id of tl.order) for (const l of tl.ents[id].labels) if (l.beat === k) expect(f.t >= Math.min(b.voiceAt + b.vd - .2, l.t0 + l.text.length / 34), `frame ${i + 1} at ${f.t} s catches "${l.text}" half typed`);
+    });
+  });
+  test('a film the judge scores low goes on the backlog, and its words reach an issue as plain text', () => {
+    const r = judgeRun('--ai', `good=${ai('good')}`, '--questions', 'pump', '--judge-ai', judgeAI('low'));
+    expect(r.status === 0, r.stdout + r.stderr);
+    const it = JSON.parse(fs.readFileSync(path.join(out2, 'backlog.json'), 'utf8')).items.find(t => t.kind === 'judge');
+    expect(it && it.title === 'The judge scored the film low: How does a bicycle pump push air into a tyre?' && it.models.join() === 'good' && /^good, judge 25: a sun stands in/.test(it.examples[0]), 'expected a judge item: ' + JSON.stringify(it));
+    const shown = spawnSync(process.execPath, [path.join(__dirname, 'backlog.cjs'), '--from', out2], { encoding: 'utf8', env: Object.assign({}, process.env, { PATH: '' }) }).stdout;
+    expect(/--- The judge scored the film low/.test(shown) && /vision judge scored them under 60/.test(shown), 'expected the judge item with its fix:\n' + shown);
+    expect(!/@octocat|https:\/\/example|`lightning`|# the plane/.test(shown), 'the judge\'s mention, link or markup reached an issue:\n' + shown);
   });
   test('a judge that doesn\'t reply with scores is reported, and its verdict is left out', () => {
     const r = run2('--ai', `good=${ai('good')}`, '--questions', 'pump', '--again', '--judge-ai', `${JSON.stringify(process.execPath)} ${JSON.stringify(__filename)} --as-judge garbled`);

@@ -7,7 +7,8 @@
    Options: --set tuning|held-out  --questions id,id  --limit N (first N questions)  --suite file (default bench/questions.json)
             --rounds N (AI calls per question, default 3)  --drafts N (first drafts at once, default 1)  --jobs N (AI calls at once, default 4)
             --memory (let recorded films answer; off by default, because the bench measures the AIs)
-            --no-frames  --times 0.2,0.5,0.8 (key frames, as shares of each film)  --out bench/out  --again (ask again)
+            --no-frames  --times 0.2,0.5,0.8 (key frames at these shares of each film, instead of one per beat)
+            --out bench/out  --again (ask again)
             --judge (a vision model looks at each film's key frames: the "judge" command in bench/models.json)
             --judge-ai "command" (the same, with this command; {images} in it becomes the frames' file names)
    Writes into the out folder:
@@ -16,13 +17,16 @@
      <model>/<id>.json   each answer, shaped like a run in runs/ ({question, form}), so a good one can be kept
      scoreboard.json and scoreboard.md, the scores as data and as a table for a pull request
      backlog.json and backlog.md, the engine's to-do list from this run: pictures the AIs asked for that the library
-                         doesn't have, questions an AI declined, and what refused films were marked down for
-                         (node tools/backlog.cjs files them as GitHub issues)
+                         doesn't have, questions an AI declined, what refused films were marked down for, and
+                         films the judge scored low (node tools/backlog.cjs files them as GitHub issues)
    Answers are saved as they arrive, and running again reuses an answer the same command gave before, so a crash or a
    change to the report costs no AI calls. --again asks every question again.
    Each AI runs in an empty folder, so an AI that can read files can't find the recorded answers in runs/.
    Held-out questions are ones no recorded run is close to, and the bench refuses to start if one is. Every question is
    one the engine can draw, so a decline counts as a miss here, even though an honest decline is right for a viewer.
+   Key frames: one for each spoken beat (at most 6, spread over the film), taken once the beat has settled: its labels
+   typed out and the camera framed, while its line is still being spoken. So nothing a viewer sees is missed, and no
+   frame catches a label half typed or the camera halfway through a move.
    The judge sees each film's key frames, with what the narrator says at each, and scores four things a grade can't see
    from 1 to 5: clear, framing, people, pictures. It runs in a folder holding only those frames, and its reply is read
    as data. Its score (0 to 100) sits beside the grade; it never decides what's shown. */
@@ -37,7 +41,7 @@ if (flag('help')) { console.log(fs.readFileSync(__filename, 'utf8').match(/\/\*(
 
 const OUT = path.resolve(opt('out', path.join(ROOT, 'bench/out'))), SUITE = path.resolve(opt('suite', path.join(ROOT, 'bench/questions.json')));
 const ROUNDS = +opt('rounds', 3), DRAFTS = +opt('drafts', 1), JOBS = Math.max(1, +opt('jobs', 4)), AGAIN = flag('again'), MEMORY = flag('memory');
-const TIMES = String(opt('times', '0.2,0.5,0.8')).split(',').map(Number).filter(x => x >= 0 && x <= 1), FRAMES = !flag('no-frames');
+const TIMES = opt('times', null) && String(opt('times')).split(',').map(Number).filter(x => x >= 0 && x <= 1), FRAMES = !flag('no-frames');
 const HELD = 0.34; // a held-out question this alike to a recorded one (0 to 1) isn't held out
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,40}$/;
 
@@ -78,20 +82,24 @@ if (JUDGE && !installed(JUDGE)) fail(`the judge's command "${JUDGE.split(/\s+/)[
 // ---- one answer: the retry loop with this model, saved as soon as it's back
 const EMPTY = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-bench-'));
 const ctx = { lessons: E.lessons(), examples: E.examples() }, memory = MEMORY ? E.memory() : [];
+// The film the engine stages from a form, the same way kit.html does (no theme, no recorded voice).
+const stage = form => SceneRepair.run(SceneStory.vary(SceneStory.toScript(form), null));
 // What the engine makes of a form: how long the film is, and the pictures it asked for that the library doesn't have.
 function look(form) {
   try {
-    const fixed = SceneRepair.run(SceneStory.vary(SceneStory.toScript(form), null));
+    const fixed = stage(form);
     return { length: +fixed.tl.end.toFixed(2), cards: [...new Set(fixed.tl.misses || [])], standIns: [...new Set(fixed.repairs.filter(r => r.rule === 'picture').map(r => r.what.replace(/^no picture called /, '')))] };
   } catch (e) { return { length: 0, cards: [], standIns: [], error: e.message }; }
 }
 let asked = 0, reused = 0;
+const started = {}; // how many of each model's questions have been started, to tell what a give-up really skips
 // A model whose command fails twice with nothing usable (not signed in, no such model) isn't asked the rest of the
 // questions; those aren't saved, so the next run asks them.
 const failing = {}, GIVE_UP = 2;
 const commandError = r => !r.tried && r.history.length && r.history.every(h => h.source === 'ai error' || h.marks[0] === 'the reply was not one JSON object') && (r.history.find(h => h.source === 'ai error') || {}).marks;
 async function answer(m, q) {
   const out = path.join(OUT, m.name, q.id + '.json');
+  started[m.name] = (started[m.name] || 0) + 1;
   if ((failing[m.name] || 0) >= GIVE_UP) return { id: q.id, question: q.question, set: q.set, model: m.name, skipped: true, outcome: 'refused', declined: false, score: 0, first: null, calls: 0, seconds: 0, reason: 'not asked: the command kept failing', marks: [], cards: [], standIns: [], length: 0 };
   if (!AGAIN && fs.existsSync(out)) {
     const was = JSON.parse(fs.readFileSync(out, 'utf8'));
@@ -100,7 +108,7 @@ async function answer(m, q) {
   const r = await SceneLoop.run({ question: q.question, ask: E.commandAI(m.ai, { cwd: EMPTY }), memory, ctx, rounds: ROUNDS, drafts: DRAFTS });
   asked++;
   const tried = r.form || r.tried, first = r.history.find(h => h.round === 1), broke = commandError(r);
-  if (broke) { failing[m.name] = (failing[m.name] || 0) + 1; r.reason = 'the AI command failed: ' + broke[0]; if (failing[m.name] === GIVE_UP) console.log(`${m.name}: the command failed ${GIVE_UP} times in a row, so the rest of its questions are skipped. Check that "${m.ai}" works on its own.`); } else failing[m.name] = 0;
+  if (broke) { failing[m.name] = (failing[m.name] || 0) + 1; r.reason = 'the AI command failed: ' + broke[0]; if (failing[m.name] === GIVE_UP) { const left = questions.length - started[m.name]; console.log(`${m.name}: the command failed ${GIVE_UP} times in a row${left ? `, so its ${left} question(s) not yet asked are skipped` : ''}. Check that "${m.ai}" works on its own.`); } } else failing[m.name] = 0;
   const saved = {
     question: q.question, form: r.form, id: q.id, set: q.set, model: m.name, ai: m.ai, rounds: ROUNDS, drafts: DRAFTS, memory: MEMORY,
     outcome: r.outcome, declined: /^the AI declined/.test(r.reason || ''), score: r.grade ? r.grade.score : 0, first: first ? first.score : null,
@@ -109,7 +117,7 @@ async function answer(m, q) {
   };
   // A failed command isn't an answer, so it isn't kept: the next run asks again.
   fs.mkdirSync(path.dirname(out), { recursive: true }); if (broke) fs.rmSync(out, { force: true }); else fs.writeFileSync(out, JSON.stringify(saved, null, 1) + '\n');
-  console.log(`${saved.outcome === 'shown' ? 'shown  ' : saved.declined ? 'decline' : 'refused'} ${String(saved.score).padStart(3)}  ${m.name.padEnd(14)} ${q.id.padEnd(12)} ${saved.calls} call(s), ${saved.seconds} s${saved.outcome === 'shown' ? '' : '  ' + saved.reason}`);
+  console.log(`${broke ? 'failed ' : saved.outcome === 'shown' ? 'shown  ' : saved.declined ? 'decline' : 'refused'} ${String(saved.score).padStart(3)}  ${m.name.padEnd(14)} ${q.id.padEnd(12)} ${saved.calls} call(s), ${saved.seconds} s${saved.outcome === 'shown' ? '' : '  ' + saved.reason}`);
   return saved;
 }
 
@@ -141,10 +149,27 @@ const JUDGE_BRIEF = [
   'List each problem a viewer would notice as one short sentence. Judge only what you see; don\'t suggest new content.',
   'Reply with JSON only: {"clear":n,"framing":n,"people":n,"pictures":n,"problems":["..."]}'
 ].join('\n');
-// What the narrator says at each frame, so the judge can tell whether the picture matches.
-function sayAt(form, times) {
-  try { const tl = SceneRepair.run(SceneStory.vary(SceneStory.toScript(form), null)).tl; return times.map(t => { const b = tl.beats.find(b => t >= b.t0 && t < b.t1) || tl.beats[tl.beats.length - 1]; return b ? String(b.say || '') : ''; }); }
-  catch (e) { return times.map(() => ''); }
+// ---- the key frames: when to photograph each film, and what the narrator is saying then
+const MAX_FRAMES = 6, TYPED = 34; // labels type on at 34 letters a second (labelsAt in kit_paper.js)
+/* One frame for each spoken beat, at most MAX_FRAMES spread over the film. Each is taken once the beat has settled:
+   every label it puts up has typed out, and the camera has framed it. A cut starts framed; anything else is a smooth
+   move that settles about 1.5 s in (the operator in kit_camera.js lags by about half a second). The frame stays inside
+   the beat and before its line ends, so it shows what the narrator is saying. */
+function beatFrames(form) {
+  let tl; try { tl = stage(form).tl; } catch (e) { return []; }
+  const typed = new Map(); // beat index: when the last label it puts up has typed out
+  for (const id of tl.order) for (const l of tl.ents[id].labels || []) typed.set(l.beat, Math.max(typed.get(l.beat) || 0, l.t0 + String(l.text).length / TYPED + .3));
+  let picks = tl.beats.map((b, i) => ({ b, i })).filter(x => x.b.say);
+  if (picks.length > MAX_FRAMES) picks = Array.from({ length: MAX_FRAMES }, (_, k) => picks[Math.round(k * (picks.length - 1) / (MAX_FRAMES - 1))]);
+  return picks.map(({ b, i }) => {
+    const want = Math.max(b.t0 + (b.cut ? .6 : 1.6), typed.get(i) || 0), last = Math.min(b.t1 - .15, b.voiceAt + (+b.vd || 0) - .2);
+    return { t: +Math.max(b.t0 + .1, Math.min(want, last)).toFixed(2), say: String(b.say) };
+  });
+}
+// With --times: frames at fixed shares of the film, and the line being spoken at each.
+function shareFrames(form, length) {
+  let tl = null; try { tl = stage(form).tl; } catch (e) {}
+  return TIMES.map(f => { const t = +(f * length).toFixed(2), b = tl && (tl.beats.find(b => t >= b.t0 && t < b.t1) || tl.beats[tl.beats.length - 1]); return { t, say: b ? String(b.say || '') : '' }; });
 }
 // The judge's reply, read as data: four whole numbers from 1 to 5 and a few short sentences, or the reason it's unusable.
 function verdict(text) {
@@ -159,24 +184,26 @@ function verdict(text) {
 let judged = 0, judgeFails = 0;
 async function judge(r) {
   if (!r.frames || !r.frames.length || r.skipped || judgeFails >= 3) return;
-  if (!AGAIN && r.judge && r.judge.by === JUDGE && r.judge.frames === r.frames.length && !r.judge.error) return;
+  const at = r.frames.map(f => f.t).join();
+  if (!AGAIN && r.judge && r.judge.by === JUDGE && r.judge.at === at && !r.judge.error) return;
   // A folder holding only this film's frames: the judge can open them by name, and nothing else.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-judge-')), names = r.frames.map((f, i) => `frame_${i + 1}.png`);
   r.frames.forEach((f, i) => fs.copyFileSync(path.join(OUT, f.file), path.join(dir, names[i])));
-  const says = sayAt(r.form || r.tried, r.frames.map(f => f.t)), form = r.form || r.tried;
+  const form = r.form || r.tried;
   const user = [`Question: ${r.question}`, `Film: ${form.title || ''} (${r.length} s)`, '', `The frames are the picture files ${names.join(', ')} in the current folder. Look at each one.`,
-    ...r.frames.map((f, i) => `${names[i]}, at ${f.t} s. The narrator says: ${JSON.stringify(says[i])}`), '', 'Reply with the JSON only.'].join('\n');
+    ...r.frames.map((f, i) => `${names[i]}, at ${f.t} s. The narrator says: ${JSON.stringify(f.say || '')}`), '', 'Reply with the JSON only.'].join('\n');
   const cmd = JUDGE.includes('{images}') ? JUDGE.split('{images}').join(names.join(' ')) : JUDGE;
   try { r.judge = verdict(await E.commandAI(cmd, { cwd: dir })({ system: JUDGE_BRIEF, user })); judgeFails = 0; }
   catch (e) { r.judge = { error: 'the judge command failed: ' + String(e.message || e) }; if (++judgeFails === 3) console.log(`The judge's command failed 3 times in a row, so the rest go unjudged. Check that "${JUDGE}" works on its own.`); }
   fs.rmSync(dir, { recursive: true, force: true });
-  Object.assign(r.judge, { by: JUDGE, frames: names.length }); judged++;
+  Object.assign(r.judge, { by: JUDGE, frames: names.length, at }); judged++;
   const file = path.join(OUT, r.model, r.id + '.json');
   if (fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(Object.assign(JSON.parse(fs.readFileSync(file, 'utf8')), { judge: r.judge }), null, 1) + '\n');
   console.log(`judged ${r.judge.error ? '  –' : String(r.judge.score).padStart(3)}  ${r.model.padEnd(14)} ${r.id.padEnd(12)} ${r.judge.error || r.judge.problems.slice(0, 2).join(' ')}`);
 }
 
 // ---- the backlog: what this run says the engine should get next
+const JUDGE_LOW = 60; // a judge score below this (an average under 3.4 of 5) goes on the backlog
 const tidy = s => String(s).toLowerCase().replace(/[^a-z0-9 _-]+/g, '').trim().slice(0, 40) || 'unnamed';
 function backlog(all) {
   const items = new Map();
@@ -191,6 +218,8 @@ function backlog(all) {
     for (const p of new Set([...r.cards, ...r.standIns].map(tidy))) add('picture:' + p, 'picture', `Add a picture: ${p}`, r, `${r.id} (${r.model})`);
     if (r.declined) add('decline:' + r.id, 'decline', `An AI declined a question the engine can draw: ${r.question}`, r, `${r.model}: ${String(r.reason).replace(/^the AI declined: /, '').slice(0, 240)}`);
     else if (r.outcome !== 'shown') for (const m of new Set(r.marks.map(SceneLoop.pattern))) add('mark:' + m, 'refusal', `Refused films were marked down for: ${m}`, r, `${r.id} (${r.model}) scored ${r.score}`);
+    // A film the grade let through but the judge scored low: what the grade can't see, one item per question.
+    if (r.judge && !r.judge.error && r.judge.score < JUDGE_LOW) add('judge:' + r.id, 'judge', `The judge scored the film low: ${r.question}`, r, `${r.model}, judge ${r.judge.score}: ${r.judge.problems.slice(0, 2).join(' ').slice(0, 240) || 'no problems listed'}`);
   }
   return [...items.values()].sort((a, b) => b.questions.length - a.questions.length || b.times - a.times || a.title.localeCompare(b.title));
 }
@@ -213,7 +242,9 @@ function backlog(all) {
       r.frames = [];
       const form = r.form || r.tried; if (!form || !r.length) continue;
       const hash = Buffer.from(JSON.stringify({ question: r.question, form })).toString('base64url');
-      TIMES.forEach((f, i) => { const file = `${name}/${r.id}_${i + 1}.png`; r.frames.push({ t: +(f * r.length).toFixed(2), file }); shots.push({ file, page: `kit.html?t=${(f * r.length).toFixed(2)}&embed=1#form=${hash}` }); });
+      // Last run's frames go, since this run may take a different number of them.
+      for (const old of fs.existsSync(path.join(OUT, name)) ? fs.readdirSync(path.join(OUT, name)) : []) if (new RegExp(`^${r.id.replace(/[.]/g, '\\.')}_\\d+\\.png$`).test(old)) fs.rmSync(path.join(OUT, name, old));
+      (TIMES ? shareFrames(form, r.length) : beatFrames(form)).forEach((f, i) => { const file = `${name}/${r.id}_${i + 1}.png`; r.frames.push({ t: f.t, say: f.say, file }); shots.push({ file, page: `kit.html?t=${f.t}&embed=1#form=${hash}` }); });
     }
     let Bs;
     try { Bs = await Promise.all(Array.from({ length: Math.max(1, Math.min(6, Math.floor(os.cpus().length / 2))) }, () => C.browser())); }
@@ -248,7 +279,7 @@ function backlog(all) {
   fs.writeFileSync(path.join(OUT, 'scoreboard.md'), md.join('\n') + '\n');
   const todo = backlog(Object.values(results).flat());
   fs.writeFileSync(path.join(OUT, 'backlog.json'), JSON.stringify({ at: when, questions: questions.length, models: models.map(m => m.name), items: todo }, null, 1) + '\n');
-  const bl = ['### Backlog from the bench', '', todo.length ? `${todo.length} thing(s) this run says the engine should get, most questions first. \`node tools/backlog.cjs\` shows how each would be filed as an issue.` : 'Nothing: no missing pictures, no declines, no refused films.', ''];
+  const bl = ['### Backlog from the bench', '', todo.length ? `${todo.length} thing(s) this run says the engine should get, most questions first. \`node tools/backlog.cjs\` shows how each would be filed as an issue.` : `Nothing: no missing pictures, no declines, no refused films${JUDGE ? ', no film the judge scored low' : ''}.`, ''];
   if (todo.length) bl.push('| What | Questions | Models | Times |', '|---|---|---|---|', ...todo.map(t => `| ${t.title.replace(/\|/g, '/')} | ${t.questions.join(', ')} | ${t.models.join(', ')} | ${t.times} |`));
   fs.writeFileSync(path.join(OUT, 'backlog.md'), bl.join('\n') + '\n');
 
@@ -256,9 +287,10 @@ function backlog(all) {
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const STYLE = `<style>body{margin:0;padding:24px;background:#10151f;color:#f3e7cc;font:15px/1.5 "Avenir Next",Helvetica,Arial,sans-serif}h1{margin:0 0 4px}p,.dim{color:#a29c91}a{color:#e7ad34}
 table{border-collapse:collapse;margin:12px 0 24px}th,td{padding:6px 12px;border-bottom:1px solid #293350;text-align:left;font-variant-numeric:tabular-nums}th{font-size:13px;color:#a29c91;font-weight:600}
-.k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:2px 9px;margin-right:6px;color:#141a2e}.shown{background:#73a79e}.refused{background:#e7ad34}.declined{background:#a29c91}.held-out{background:#c9b6e4}.tuning{background:#3a4566;color:#f3e7cc}
+.k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:2px 9px;margin-right:6px;color:#141a2e}.shown{background:#73a79e}.refused{background:#e7ad34}.failed{background:#e4603a}.declined{background:#a29c91}.held-out{background:#c9b6e4}.tuning{background:#3a4566;color:#f3e7cc}
 section{border-top:1px solid #293350;padding:14px 0}h2{font-size:16px;margin:0 0 6px}.row{display:grid;gap:10px}img{width:100%;border-radius:6px;background:#000;display:block}figure{margin:0}figcaption{font-size:13px;color:#a29c91}ul{margin:4px 0;padding-left:20px;color:#a29c91;font-size:14px}.none{aspect-ratio:16/9;border-radius:6px;background:#1a2132;display:grid;place-items:center;color:#a29c91;font-size:13px}</style>`;
-  const badge = r => `<span class="k ${r.outcome === 'shown' ? 'shown' : r.declined ? 'declined' : 'refused'}">${r.outcome === 'shown' ? 'shown' : r.declined ? 'declined' : 'refused'} ${r.declined ? '' : r.score}</span>`;
+  const kindOf = r => (failedOn(r) ? 'failed' : r.outcome === 'shown' ? 'shown' : r.declined ? 'declined' : 'refused');
+  const badge = r => `<span class="k ${kindOf(r)}">${kindOf(r)} ${r.declined || failedOn(r) ? '' : r.score}</span>`;
   const frame = (f, rel) => (f ? `<figure><img src="${esc(rel + f.file)}" loading="lazy" alt="key frame at ${f.t} s"><figcaption>${f.t} s</figcaption></figure>` : '<div class="none">no frame</div>');
   const head = (title, sub) => `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title>${STYLE}<h1>${esc(title)}</h1><p>${sub}</p>`;
   const table = `<table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${board.map(b => `<tr>${cells(b).map((c, i) => `<td>${i ? esc(c) : `<a href="${esc(b.model)}/sheet.html">${esc(c)}</a>`}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -274,7 +306,7 @@ section{border-top:1px solid #293350;padding:14px 0}h2{font-size:16px;margin:0 0
 <div class="dim">${esc((r.form || r.tried || {}).title || '')}${(r.form || r.tried) ? ` · ${esc((r.form || r.tried).story)} · ${r.length} s` : ''} · ${r.calls} AI call(s), ${r.seconds} s${r.first !== null ? ` · first draft ${r.first}` : ''} · <a href="${esc(r.id)}.json">answer</a></div>
 ${r.outcome === 'shown' ? '' : `<ul><li>${esc(r.reason)}</li></ul>`}${r.marks.length ? `<ul>${r.marks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${r.cards.length ? `<ul><li>No picture for: ${esc(r.cards.join(', '))}</li></ul>` : ''}${r.standIns.length ? `<ul><li>Stood in for, with a close picture: ${esc(r.standIns.join(', '))}</li></ul>` : ''}
 ${r.judge ? (r.judge.error ? `<ul><li>Judge: ${esc(r.judge.error)}</li></ul>` : `<div class="dim">Judge ${r.judge.score}: ${Object.keys(CRITERIA).map(k => `${k} ${r.judge[k]}`).join(', ')}</div>${r.judge.problems.length ? `<ul>${r.judge.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}`) : ''}
-<div class="row" style="grid-template-columns:repeat(${TIMES.length},minmax(0,420px))">${TIMES.map((_, i) => frame(r.frames && r.frames[i], '../')).join('')}</div></section>`).join('\n'));
+<div class="row" style="grid-template-columns:repeat(${Math.max(1, (r.frames || []).length)},minmax(0,300px))">${(r.frames && r.frames.length ? r.frames : [null]).map(f => frame(f, '../')).join('')}</div></section>`).join('\n'));
   }
 
   console.log('\n' + md.slice(4).join('\n'));

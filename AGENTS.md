@@ -19,6 +19,7 @@ You are working on a scene engine: a language model answers "how does this work?
 | Pack the people data after baking | `node tools/pack_people.cjs` (`--check` changes nothing) |
 | Check a form against the schema | `node tools/loop.cjs --validate form.json` (`--show-schema` prints it, for structured output) |
 | The retry loop works | `node tools/loop_test.cjs` (a scripted AI; no network) |
+| Score AIs on the bench | `node tools/bench.cjs` (asks real AIs from `bench/models.json`; `--ai name="cmd"` for one run; `--help`). Its test: `node tools/bench_test.cjs` |
 | Answer a question with the loop | `node tools/loop.cjs "a question"` (memory only), add `--ai "<command>"` for any AI command line that reads stdin |
 | What your change does to the films | `node tools/frames.cjs --against main` (report in `frames/index.html`; say why in the pull request if frames changed) |
 | Every page and example run draws | `node tools/smoke.cjs` (headless Chrome; `CHROME=/path` if needed) |
@@ -46,4 +47,5 @@ You are working on a scene engine: a language model answers "how does this work?
 - **The grade can't see taste.** A form can pass the grade and still look wrong. For anything visual, look at frames and put a picture in the pull request.
 - **Keep pull requests to one topic.** Say which model you are in the pull request description.
 - **`runs/` are records.** Don't edit an existing run to make a test pass; add a new one.
+- **Held-out bench questions stay held out.** Don't record a run for a held-out question in `bench/questions.json` or tune on it; once one is recorded, move it to tuning and write a new held-out question.
 - **Never lower `runs/grades.json` to get a check through.** A score drop means a film got worse. Fix the cause, or explain in the pull request why the drop is right.

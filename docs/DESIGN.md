@@ -77,7 +77,7 @@ Each section is broken into its subsections. Under each one: what it is now, wha
   - Build, each when a scene needs it: named moments a film can jump to; facts as data; events out (a beat started, a state changed); inputs in; switches that turn items and layers on and off; one detail level; style changes mid-film.
   - [LEARN_AND_PLAY.md](LEARN_AND_PLAY.md#connection-points-what-scenes-leave-open) lists what scenes use each one for and what learning and play will use it for later.
 - **The retry loop and the model bench**
-  - Now: `kit_loop.js` (memory, drafts, patches, lessons). Issues #10 and #11 are the bench and the vision judge.
+  - Now: `kit_loop.js` (memory, drafts, patches, lessons), and the bench (`tools/bench.cjs`): tuning and held-out questions through every AI, a scoreboard and contact sheets. Issue #11 is the vision judge.
   - Build: the bench scores the new blocks too: facts with sources, and labels that match the facts.
 
 ### B. World

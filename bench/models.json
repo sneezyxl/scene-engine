@@ -1,0 +1,10 @@
+{
+ "note": "The AIs the bench asks, each as a command line that reads the prompt on standard input and prints its reply. Each uses its own sign-in; no keys belong here. A model whose command isn't installed is skipped. Add your own, or pass one for a single run with --ai name=\"command\".",
+ "models": [
+  { "name": "claude-sonnet", "ai": "claude -p --model sonnet" },
+  { "name": "claude-haiku", "ai": "claude -p --model haiku" },
+  { "name": "codex", "ai": "codex exec --skip-git-repo-check --sandbox read-only -" },
+  { "name": "gemini", "ai": "gemini" },
+  { "name": "llama-local", "ai": "ollama run llama3.2" }
+ ]
+}

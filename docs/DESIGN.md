@@ -168,13 +168,11 @@ Each section is broken into its subsections. Under each one: what it is now, wha
 - **Switching mid-film**
   - Because style is applied while the film draws, switching is a change of settings with a wipe or cross-fade, not a new film. A viewer can flip from storybook to comic and keep watching.
   - Limit: the flat sets (`kit_paper.js`) draw fixed colours today. Teaching them to read a style is the main work of Phase 2.
-- **The grade**
-  - Build: one pass over the whole frame:
-    - colour tint or duotone;
-    - glow on bright things;
-    - grain (already in `kit.html`) and a dark edge round the frame;
-    - crushed or lifted shadows.
-  - It's the cheapest way to make mixed sources feel like one film, and the cheapest style change there is, so it's a good first build for Phase 2.
+- **The grade** (called the tone in forms and code, so it isn't confused with the grade score)
+  - Now: `kit_tone.js` puts one colour pass over the whole frame: exposure, saturation, contrast, a white balance, lifted or crushed shadows, a duotone, glow on bright things, a dark edge round the frame and grain. Eleven generic tones (plain, warm, cool, dusk, night, faded, vivid, dream, print, blueprint, noir). A form picks one with `tone` and changes it from a spoken line on with `tone_changes`; every tone is the same filter with different numbers, so a change cross-fades. `?tone=` tries one on any film.
+  - It's the cheapest way to make mixed sources feel like one film, and the cheapest style change there is, so it's the first build for Phase 2.
+  - Next: a viewer's tone switch on the film's controls; tones as one slot of the presets, once presets exist.
+  - Limit: it's an SVG filter over the HTML layers, which costs time on the GPU on every frame while glow is on. Once Phase 2 draws everything through one GPU path, it moves into that path as a shader.
 - **Film and camera effects**
   - **Grain and fading:** film grain, light leaks, halation (the glow round bright edges on film).
   - **Film gate weave** (the slight wobble of a frame in a projector).
@@ -252,7 +250,7 @@ Scenes first. The connection points land along the way, each with the scene feat
 
 1. **Finish #9:** load only the cast's bodies; trim the published code. The page gets close to the ~250 KB target.
 2. **Phase 1 as planned (#10, #11):** the bench and the vision judge, because everything after this needs measuring. The bench's backlog says which places and items to build first.
-3. **The grade layer (D):** tint, glow, grain, edges, switchable mid-film. Cheap, visible, and the first piece of Phase 2.
+3. **The grade layer (D):** tint, glow, grain, edges, switchable mid-film. Cheap, visible, and the first piece of Phase 2. Built: the tone (`kit_tone.js`).
 4. **Phase 2 styles:** the slots, then the presets (picture book, mixed media, indie comic, cel anime, paper cut-out). The flat sets learn to read a style.
 5. **More places, quicker to write (B):** a second and third place in the same format, and a faster way to write them.
 6. **Phase 3 items, with the vehicle kit (B), then Phases 4 to 6:** explainers and facts with sources, motion, the website.

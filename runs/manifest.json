@@ -496,5 +496,17 @@
   "label": "Why do toaster wires glow red but a kettle element does not?",
   "kind": "follow",
   "ok": true
+ },
+ {
+  "id": "tone_storm",
+  "label": "Lightning and thunder, dusk turning to night (tone test, hand-written)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "tone_tea",
+  "label": "Tea, warm turning faded (tone test, hand-written)",
+  "kind": "follow",
+  "ok": true
  }
 ]

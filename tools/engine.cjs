@@ -2,15 +2,15 @@
    Used by grade.cjs, loop.cjs, loop_test.cjs and bench.cjs. Returns the engine's globals. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const FILES = ['motion_clips.js', 'rig.js', 'kit_wardrobe.js', 'kit_objects.js', 'kit_camera.js', 'kit_repair.js', 'kit_core.js', 'kit_story.js', 'kit_worlds.js', 'kit_schema.js', 'kit_loop.js'];
+const FILES = ['motion_clips.js', 'rig.js', 'kit_wardrobe.js', 'kit_objects.js', 'kit_camera.js', 'kit_repair.js', 'kit_core.js', 'kit_story.js', 'kit_worlds.js', 'kit_schema.js', 'kit_tone.js', 'kit_loop.js'];
 let loaded = null;
 function load() {
   if (loaded) return loaded;
   globalThis.window = globalThis;
   for (const f of FILES) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
   globalThis.SceneSchema.schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'schema/form.schema.json'), 'utf8'));
-  const { SceneStory, SceneRepair, SceneKit, SceneWorlds, SceneLoop, SceneSchema } = globalThis;
-  return (loaded = { SceneStory, SceneRepair, SceneKit, SceneWorlds, SceneLoop, SceneSchema, ROOT });
+  const { SceneStory, SceneRepair, SceneKit, SceneWorlds, SceneLoop, SceneSchema, SceneTone } = globalThis;
+  return (loaded = { SceneStory, SceneRepair, SceneKit, SceneWorlds, SceneLoop, SceneSchema, SceneTone, ROOT });
 }
 const readJSON = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 

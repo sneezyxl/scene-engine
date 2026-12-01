@@ -45,6 +45,10 @@ Because every item is stored once as shapes rather than as a finished picture, e
 
 That is about 7.5 million looks before the rules. Named presets play the part of the 22 uniforms: cel anime, soft pastel, mixed-media cartoon, blueprint, chalkboard, print zine, pixel, paper cut-out, storybook, noir ink. A `?seed=` picks a random sensible look, the way it varies rooms today. Line, shading, palette, texture and timing are mostly a few numbers in a shader, so each new option costs a line and no download. Faces, body shapes and backgrounds need real art work and come later.
 
+The first piece is built: the **tone**, one colour pass over the whole finished frame, like a film's colour grade. A form can set `"tone": "dusk"` and change it part-way with `"tone_changes": [{ "from": 3, "tone": "night" }]`, which cross-fades as the third spoken line starts. There are eleven: plain, warm, cool, dusk, night, faded, vivid, dream, print, blueprint and noir (`kit_tone.js`). Add `?tone=noir` to any film's address to try one.
+
+![The ice film's kitchen frame in six tones: usual, warm, night, faded, blueprint and noir](docs/tones.jpg)
+
 Styles can also be **mixed**. Each item, layer or shot can carry its own style, as in mixed-media cartoons where hand-drawn, 3-D and photographic characters share one scene. A cel-shaded mug can sit under flat labels, sketchy steam and an ASCII readout. A film can cut to a different style for a single beat, then come back. One shared palette across all the styles is what makes a mix look designed rather than broken.
 
 ### How scenes move: a film-language kit
@@ -200,7 +204,7 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 | `index.html`, `scene-player.js`, `kit_inline.js` | The demo site, the `<scene-player>` embed, and forms passed in the address |
 | `kit_paper.js`, `kit_people3d.js`, `kit_pack.js`, `rig.js`, `motion_clips.js`, `people_data.js`, `people_mesh_m.bin`, `people_mesh_f.bin` | Drawing, people and motion. The people files are packed, with one mesh file per body, so a film downloads only the bodies its cast uses; `kit_pack.js` unpacks them and builds hair, hats and skirts from their shapes |
 | `kit_objects.js`, `kit_wardrobe.js` | Objects and clothes |
-| `kit_camera.js`, `kit_stage.css`, `sound.js` | Camera moves, stage styling, sound effects |
+| `kit_camera.js`, `kit_tone.js`, `kit_stage.css`, `sound.js` | Camera moves, the tone (one colour pass over the whole frame), stage styling, sound effects |
 | `places/` | Places written as data |
 | `runs/` | Example forms written by a model on fresh questions (forms only; narration audio isn't included) |
 | `tools/` | `bake_wardrobe.cjs` and `glb.cjs`, which turn the CC0 character packs into `people_data.js`; `pack_people.cjs`, which packs the people files for the pages and checks they unpack exactly; `draw_docs.cjs`, which draws the diagrams in `docs/` |

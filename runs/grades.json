@@ -261,6 +261,11 @@
   "show": true,
   "marks": []
  },
+ "tone_storm": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
  "vax_explain": {
   "score": 100,
   "show": true,

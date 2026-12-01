@@ -36,9 +36,15 @@
         "ground": { "enum": ["teal", "ochre", "navy", "coral", "slate", "plum", "green"], "description": "The base colour; everything is a tint of it." },
         "clothes": { "type": "string", "maxLength": 40 },
         "decor": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "maxItems": 12 },
-        "cast": { "type": "array", "items": { "$ref": "#/$defs/person" }, "minItems": 1, "maxItems": 4, "description": "Up to four people; more are not shown." }
+        "cast": { "type": "array", "items": { "$ref": "#/$defs/person" }, "minItems": 1, "maxItems": 4, "description": "Up to four people; more are not shown." },
+        "tone": { "$ref": "#/$defs/tone" },
+        "tone_changes": {
+          "type": "array", "maxItems": 6, "description": "Change the tone part-way, such as night falling: each change cross-fades in as that spoken line starts.",
+          "items": { "type": "object", "required": ["from", "tone"], "properties": { "from": { "type": "integer", "minimum": 1, "maximum": 12, "description": "The spoken line it starts on, counting from 1." }, "tone": { "$ref": "#/$defs/tone" } } }
+        }
       }
     },
+    "tone": { "enum": ["plain", "warm", "cool", "dusk", "night", "faded", "vivid", "dream", "print", "blueprint", "noir"], "description": "The colour grade over the whole picture. Leave it out for the usual look; plain changes nothing." },
     "person": {
       "type": "object",
       "required": ["id"],

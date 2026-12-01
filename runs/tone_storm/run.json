@@ -1,0 +1,50 @@
+{
+ "question": "Why do we see lightning before we hear thunder?",
+ "note": "Hand-written from the thunder run to test tones: dusk, then night from the third line.",
+ "form": {
+  "story": "compare",
+  "title": "Lightning wins the race",
+  "answer": "We see lightning before we hear thunder because light travels much faster than sound through air.",
+  "set": "outside",
+  "ground": "slate",
+  "clothes": "coat",
+  "decor": [
+   "plant"
+  ],
+  "a": {
+   "picture": "bolt",
+   "name": "Lightning",
+   "note": "Light reaches us first"
+  },
+  "b": {
+   "picture": "wave",
+   "name": "Thunder",
+   "note": "Sound takes longer"
+  },
+  "test": "bars",
+  "a_value": 100,
+  "b_value": 1,
+  "say": [
+   "One lightning flash gives us both a bright light and a rather emphatic noise.",
+   "The light travels so quickly that we see the flash almost immediately.",
+   "Lightning rapidly heats the air, making it expand and produce thunder. That sound travels much more slowly.",
+   "These bars illustrate the speed difference, but hugely understate it: light travels roughly a million times faster than sound in air.",
+   "Both come from the same event. The sound simply needs more travel time."
+  ],
+  "conclusion": "Light arrives before sound",
+  "tone": "dusk",
+  "tone_changes": [
+   {
+    "from": 3,
+    "tone": "night"
+   }
+  ]
+ },
+ "voice": [
+  4.3,
+  3.8,
+  6.5,
+  7.7,
+  4.3
+ ]
+}

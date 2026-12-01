@@ -34,7 +34,7 @@ You are working on a scene engine: a language model answers "how does this work?
 - The shape every form must have: `schema/form.schema.json`, checked by `kit_schema.js`. Add a story shape, plan kind or follow thing to the engine and you must add it here too; `tools/check.cjs` fails until you do
 - Repair rules and the grade gate (refuses below 70): `kit_repair.js`
 - The retry loop (memory, drafts, patches, lessons): `kit_loop.js`; lessons it applies: `runs/lessons.json`
-- Runtime, beats and motion: `kit_core.js`; camera: `kit_camera.js`
+- Runtime, beats and motion: `kit_core.js`; camera: `kit_camera.js`; the tone over the whole frame (the colour grade, not the grade score): `kit_tone.js`
 - Drawing: `kit_paper.js` (SVG sets and objects), `kit_people3d.js` (WebGL2 people), `kit_pack.js` (unpacks the people mesh and builds hair, hats and skirts), `rig.js`
 - Items and clothes: `kit_objects.js`, `kit_wardrobe.js`
 - Places as data: `places/`; example forms from models: `runs/` (listed in `runs/manifest.json`)

@@ -66,6 +66,7 @@
       'Use a different picture for most steps; repeat one only when the same thing really comes back.',
       pictures.length ? `Pictures you can use: ${pictures.join(', ')}.` : '',
       worlds ? `Worlds you can go inside: ${worlds}.` : '',
+      root.SceneTone ? `Tones ("tone", optional): ${root.SceneTone.NAMES.join(', ')}. Leave it out for the usual look. "tone_changes": [{"from": 3, "tone": "night"}] changes it from that spoken line on.` : '',
       'If no shape fits the question, answer {"story":"none","reason":"..."}: an honest refusal is better than a confusing film.'
     ];
     if (ctx.lessons && ctx.lessons.length) lines.push('', 'Films have failed for these reasons before. Avoid them:', ...ctx.lessons.map(l => `- ${l.note}`));

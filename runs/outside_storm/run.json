@@ -1,0 +1,46 @@
+{
+ "question": "Why do we see lightning before we hear thunder?",
+ "form": {
+  "story": "chain",
+  "title": "Light Beats Sound",
+  "answer": "We see lightning before we hear thunder because light travels almost instantly to us, while sound travels much more slowly through air.",
+  "set": "outside",
+  "ground": "teal",
+  "clothes": "sweater",
+  "decor": [
+   "tree",
+   "house"
+  ],
+  "steps": [
+   {
+    "picture": "bolt",
+    "name": "Lightning strikes"
+   },
+   {
+    "picture": "sun",
+    "name": "Light races ahead"
+   },
+   {
+    "picture": "wave",
+    "name": "Sound lags behind"
+   },
+   {
+    "picture": "clock",
+    "name": "A gap in time"
+   },
+   {
+    "picture": "ear",
+    "name": "Thunder arrives"
+   }
+  ],
+  "say": [
+   "A lightning bolt heats the air and makes a flash and a thunderclap at the same moment.",
+   "The flash travels as light, about 300,000 kilometers per second, so you see it almost instantly.",
+   "The thunder travels as sound waves, only about 340 meters per second. That is roughly a million times slower.",
+   "So the flash arrives first, and the sound needs several seconds to cover the same distance.",
+   "Your ears finally catch the rumble. Every three seconds of delay means about one kilometer of distance."
+  ],
+  "conclusion": "Light is far faster than sound"
+ },
+ "note": "Recorded from a bench run (claude -p --model sonnet, 2026-12-01). The form asks for an outdoor set and shows a wall clock and a sound wave but no furniture, so it should be drawn outdoors."
+}

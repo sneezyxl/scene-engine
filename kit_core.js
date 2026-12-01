@@ -109,12 +109,14 @@
     let place = O.PLACES[out.set] ? out.set : null;
     out.set = setOf(out.set);
     (out.beats || []).forEach(b => { if (b.set) b.set = setOf(b.set); });
-    const hasOut = pictures.some(p => whereOf(p) === 'out' && p !== 'tree'), hasIn = pictures.some(p => whereOf(p) === 'in' && p !== 'plant');
+    // Furniture needs a room; a wall clock or a speaker can be shown anywhere. A door can be a front door.
+    const hasOut = pictures.some(p => whereOf(p) === 'out' && p !== 'tree'), hasFurniture = pictures.some(p => whereOf(p) === 'in' && placeOf(p) === 'floor' && p !== 'plant' && p !== 'door');
     const firstOut = (out.beats || []).findIndex(b => (b.do || []).some(a => Array.isArray(a) && a[0] === 'show' && whereOf(a[2]) === 'out' && a[2] !== 'tree'));
     // A story can start inside and finish outside: the set changes at the beat where the outdoor thing appears.
     if (INDOOR_SETS[out.set] && hasOut && firstOut > 0) { (out.beats || []).forEach((b, i) => { if (i >= firstOut) b.set = 'street'; }); out.leavesFor = 'street'; }
     else if (INDOOR_SETS[out.set] && hasOut) { out.set = 'street'; if (place && O.PLACES[place].base !== 'street') place = null; }
-    if ((out.set === 'outside' || out.set === 'street') && hasIn && !hasOut) { out.set = 'room'; if (place && O.PLACES[place].base !== 'room') place = null; }
+    // An outdoor set stays outdoors unless the film shows furniture and nothing that belongs outside.
+    if ((out.set === 'outside' || out.set === 'street') && hasFurniture && !hasOut) { out.set = 'room'; if (place && O.PLACES[place].base !== 'room') place = null; }
     if (!out.furnished) {
       let x = hashOf(String(out.seed || out.title || 'scene')) || 1;
       const pick = a => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return a[x % a.length]; };

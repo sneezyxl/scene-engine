@@ -6,5 +6,7 @@
   { "name": "codex", "ai": "codex exec --skip-git-repo-check --sandbox read-only -" },
   { "name": "gemini", "ai": "gemini" },
   { "name": "llama-local", "ai": "ollama run llama3.2" }
- ]
+ ],
+ "judge_note": "The vision model for --judge. It runs in a folder holding only one film's key frames and is told their file names. {images} in the command becomes those names, for an AI that takes pictures as arguments (for Codex: codex exec --skip-git-repo-check --sandbox read-only -i {images}).",
+ "judge": "claude -p --model sonnet --allowedTools Read"
 }

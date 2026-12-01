@@ -150,6 +150,8 @@ node tools/bench.cjs
 
 This sends the questions in `bench/questions.json` to every AI in `bench/models.json` whose command is installed, through the retry loop, then grades each answer, draws three key frames of each film and writes `bench/out/index.html`: a scoreboard, and each question's film from every model side by side. Each model also gets a contact sheet. An AI is any command line that reads a prompt on standard input and prints its reply, using its own sign-in, so no keys go in the repo; pass one for a single run with `--ai name="command"`. Half the questions are held out: no recorded run is close to them, so they show how a change does on questions nothing was tuned on. Answers are saved as they arrive, so running again only asks what's missing. `--help` lists the options.
 
+Add `--judge` and a vision model looks at each film's key frames, with what the narrator says at each, and scores what the grade can't see: is it clear, is it framed well, do the people stand and hold things properly, do the pictures look like what they are. Its score sits beside the grade on the scoreboard, and its notes go on the contact sheet. It never decides what a viewer sees. Every run also writes `bench/out/backlog.md`, the engine's to-do list: pictures the AIs asked for that the library doesn't have, questions an AI declined, and what refused films were marked down for, most questions first. `node tools/backlog.cjs` shows each as the GitHub issue it would file, and `--file` files them.
+
 ### Watch it online
 
 **[sneezyxl.github.io/scene-engine](https://sneezyxl.github.io/scene-engine/)** plays the films in your browser, lets you edit a real form and play it, and keeps every tagged release playable under `v/<tag>/`, so you can watch the same film in v0.1 and in today's engine. It republishes on every change to `main` (`.github/workflows/pages.yml`, built by `node tools/site.cjs _site`).
@@ -194,7 +196,7 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 | `schema/form.schema.json`, `kit_schema.js` | The shape every form must have, as JSON Schema, and a small validator for it. Give the schema to an AI as its structured-output format (`node tools/loop.cjs --show-schema`) |
 | `kit_repair.js` | Repair rules and the grade gate |
 | `kit_loop.js` | The retry loop: memory, drafts, patches and lessons around any AI (`node tools/loop.cjs "a question"`) |
-| `bench/` | The test bench's questions (tuning and held out) and the AIs it asks; `node tools/bench.cjs` writes its scoreboard to `bench/out/` |
+| `bench/` | The test bench's questions (tuning and held out), the AIs it asks and its vision judge; `node tools/bench.cjs` writes its scoreboard, contact sheets and backlog to `bench/out/`, and `node tools/backlog.cjs` files the backlog as issues |
 | `index.html`, `scene-player.js`, `kit_inline.js` | The demo site, the `<scene-player>` embed, and forms passed in the address |
 | `kit_paper.js`, `kit_people3d.js`, `kit_pack.js`, `rig.js`, `motion_clips.js`, `people_data.js`, `people_mesh_m.bin`, `people_mesh_f.bin` | Drawing, people and motion. The people files are packed, with one mesh file per body, so a film downloads only the bodies its cast uses; `kit_pack.js` unpacks them and builds hair, hats and skirts from their shapes |
 | `kit_objects.js`, `kit_wardrobe.js` | Objects and clothes |
@@ -209,7 +211,7 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 A working prototype. Known limits:
 - **The picture set is the main limit.** When a model refuses a question, the refusal usually names a missing picture or place, and that's the to-do list.
 - **No narration is bundled.** The pages play `runs/<id>/v<n>.m4a` if it exists. Wire in your own text-to-speech.
-- **The scoreboard grades by rules only.** `tools/bench.cjs` scores each AI with `kit_repair.js`'s grade; a vision model judging the key frames comes next (#11).
+- **The vision judge isn't checked yet.** `tools/bench.cjs --judge` scores key frames with a vision model, but there's no set of frames a person has signed off to check the judge against, so treat its score as a second opinion.
 - **Technical subjects need working models** driven by real specs (an engine you can adjust and watch run), not films. That isn't built yet.
 
 ## Credits

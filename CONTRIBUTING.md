@@ -52,7 +52,7 @@ This tests the retry loop (`kit_loop.js`) against a scripted AI whose mistakes a
 node tools/bench_test.cjs
 ```
 
-This tests the test bench the same way, with scripted AIs run as real command lines. The bench itself (`node tools/bench.cjs`) asks real AIs, so it isn't a check: run it before and after a change meant to make films better (a prompt, a repair rule, new pictures) and put both scoreboards (`bench/out/scoreboard.md`) in the pull request. The held-out rows count most, because nothing was tuned on them.
+This tests the test bench the same way, with scripted AIs run as real command lines. The bench itself (`node tools/bench.cjs`) asks real AIs, so it isn't a check: run it before and after a change meant to make films better (a prompt, a repair rule, new pictures) and put both scoreboards (`bench/out/scoreboard.md`) in the pull request. The held-out rows count most, because nothing was tuned on them. For a visual change, add `--judge` so a vision model scores the key frames too. To pick what to work on, read `bench/out/backlog.md`; `node tools/backlog.cjs --file` files its items as issues labelled `backlog` (the owner decides whether to run it).
 
 ```bash
 node tools/smoke.cjs

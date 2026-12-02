@@ -42,7 +42,8 @@ You are working on a scene engine: a language model answers "how does this work?
 
 ## Easy to get wrong
 
-- **Bump `?v=` tags.** After changing a script, bump its `?v=` on every page that loads it, or browsers keep the old copy. `tools/check.cjs` warns when pages disagree.
+- **Bump `?v=` tags.** After changing a script, bump its `?v=` on every page that loads it, or browsers keep the old copy. `tools/check.cjs` warns when pages disagree. Keep each `<script src>` tag on its own line, so two pull requests that bump different scripts don't conflict.
+- **Branch from `main`, not from another open pull request.** Merges are squashed, so a stacked branch conflicts as soon as the one under it merges. If you must stack, see step 2 of [CONTRIBUTING.md](CONTRIBUTING.md#how-work-flows) for the rebase that fixes it.
 - **Match the file you're in.** Code style differs between files; follow what's around your change rather than reformatting a whole file in an unrelated pull request.
 - **Keep frames steady.** A film must draw the same frame every time at the same `?t=`. Don't use `Math.random()` or the clock in drawing code; use a fixed seed. `node tools/frames.cjs` fails on any frame that comes out different twice.
 - **The grade can't see taste.** A form can pass the grade and still look wrong. For anything visual, look at frames and put a picture in the pull request.

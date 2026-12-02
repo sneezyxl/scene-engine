@@ -7,7 +7,19 @@
 <div class="stagebox" id="box"><div class="band"><div class="crumbs"><span class="crumb">Explainer</span><span class="crumb" id="chap"></span></div><span class="gap"></span><span class="count" id="count"></span></div><div id="stage"><div id="pic" style="position:absolute;inset:0"><svg id="back" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An animated explanation that follows one thing"></svg><canvas id="people"></canvas><svg id="front" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><button id="big" hidden>Play with sound</button></div><div class="progress"><i id="prog"></i></div><div class="words" id="cap"></div></div>
 <div class="ctl"><button id="play">Pause</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="time"></span><span id="notes" style="color:#a29c91;font-size:13px"></span></div>
 </main>
-<script src="motion_clips.js?v=13"></script><script src="rig.js?v=13"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=10"></script><script src="kit_camera.js?v=10"></script><script src="kit_core.js?v=33"></script><script src="kit_paper.js?v=30"></script><script src="people_data.js?v=11"></script><script src="kit_pack.js?v=2"></script><script src="kit_people3d.js?v=35"></script><script src="sound.js?v=12"></script><script src="kit_tone.js?v=1"></script><script src="kit_follow.js?v=28"></script>
+<script src="motion_clips.js?v=13"></script>
+<script src="rig.js?v=13"></script>
+<script src="kit_wardrobe.js?v=6"></script>
+<script src="kit_objects.js?v=10"></script>
+<script src="kit_camera.js?v=10"></script>
+<script src="kit_core.js?v=33"></script>
+<script src="kit_paper.js?v=30"></script>
+<script src="people_data.js?v=11"></script>
+<script src="kit_pack.js?v=2"></script>
+<script src="kit_people3d.js?v=35"></script>
+<script src="sound.js?v=12"></script>
+<script src="kit_tone.js?v=1"></script>
+<script src="kit_follow.js?v=28"></script>
 <script>
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),RUN=Q.get('run')||'follow_rain';
 (async()=>{const r=SceneInline.read()||await (await fetch('runs/'+RUN+'/run.json',{cache:'no-store'})).json(),f=r.form||{};

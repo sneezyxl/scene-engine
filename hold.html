@@ -3,7 +3,15 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#141317;color:#ece8df;font:15px/1.45 -apple-system,sans-serif;padding:16px;max-width:1200px;margin:auto}h1{font-size:20px;font-weight:600;margin:0 0 4px}p{color:#a29c91;margin:0 0 12px}#w{position:relative;aspect-ratio:1200/640;border-radius:8px;overflow:hidden;background:#3b7470}#w canvas,#w svg{position:absolute;inset:0;width:100%;height:100%}.ctl{margin:10px 0}button{background:transparent;color:#ece8df;border:1px solid #3a3740;border-radius:99px;padding:6px 14px;min-height:36px;font:inherit;cursor:pointer;margin-right:6px}</style></head>
 <body><h1>Holding things</h1><p>Fingers close, the arm takes the right pose for the object, and the object follows the real hand.</p><div class="ctl"><button id="walk">Walk</button><button id="next">More objects</button></div>
 <div id="w"><canvas id="c"></canvas><svg id="f" viewBox="0 0 1200 640"></svg></div>
-<script src="motion_clips.js?v=13"></script><script src="rig.js?v=13"></script><script src="kit_wardrobe.js?v=6"></script><script src="kit_objects.js?v=10"></script><script src="kit_core.js?v=33"></script><script src="kit_paper.js?v=30"></script><script src="people_data.js?v=11"></script><script src="kit_pack.js?v=2"></script><script src="kit_people3d.js?v=35"></script>
+<script src="motion_clips.js?v=13"></script>
+<script src="rig.js?v=13"></script>
+<script src="kit_wardrobe.js?v=6"></script>
+<script src="kit_objects.js?v=10"></script>
+<script src="kit_core.js?v=33"></script>
+<script src="kit_paper.js?v=30"></script>
+<script src="people_data.js?v=11"></script>
+<script src="kit_pack.js?v=2"></script>
+<script src="kit_people3d.js?v=35"></script>
 <script>
 const Q=new URLSearchParams(location.search),NS='http://www.w3.org/2000/svg',SETS=[['can','phone','suitcase','mop','box','tumbler','umbrella'],['cup','book','toolbox','broom','laptop','wineglass','hammer'],['bottle','document','backpack','plate','bucket','flask','wrench']];let page=+(Q.get('page')||0),walk=false;
 (async()=>{await People3D.load();const r=People3D.create(document.getElementById('c')),f=document.getElementById('f'),T=PaperKit.palette('teal'),fill={P:T.pp,M:T.pm,D:T.pd,A:T.acc},Z=+(Q.get('z')||1);

@@ -109,7 +109,7 @@
     (out.beats || []).forEach(b => { if (b.set) b.set = setOf(b.set); });
     // Furniture needs a room; a wall clock or a speaker can be shown anywhere. A door can be a front door.
     const hasOut = pictures.some(p => whereOf(p) === 'out' && p !== 'tree'), hasFurniture = pictures.some(p => whereOf(p) === 'in' && placeOf(p) === 'floor' && p !== 'plant' && p !== 'door');
-    const firstOut = (out.beats || []).findIndex(b => (b.do || []).some(a => Array.isArray(a) && a[0] === 'show' && whereOf(a[2]) === 'out' && a[2] !== 'tree'));
+    const firstOut = (out.beats || []).findIndex(b => (b.do || []).some(a => Array.isArray(a) && a[0] === 'show' && a[7] !== 'idea' && whereOf(a[2]) === 'out' && a[2] !== 'tree'));
     // A story can start inside and finish outside: the set changes at the beat where the outdoor thing appears.
     if (INDOOR_SETS[out.set] && hasOut && firstOut > 0) { (out.beats || []).forEach((b, i) => { if (i >= firstOut) b.set = 'street'; }); out.leavesFor = 'street'; }
     else if (INDOOR_SETS[out.set] && hasOut) { out.set = 'street'; if (place && O.PLACES[place].base !== 'street') place = null; }
@@ -117,7 +117,9 @@
     if ((out.set === 'outside' || out.set === 'street') && hasFurniture && !hasOut) { out.set = 'room'; if (place && O.PLACES[place].base !== 'room') place = null; }
     return place;
   }
-  const picturesOf = script => { const pictures = []; (script.beats || []).forEach(b => (b.do || []).forEach(a => { if (Array.isArray(a) && (a[0] === 'show' || a[0] === 'morph')) pictures.push(a[2]); })); return pictures; };
+  // The pictures that are things in the place. An idea is on a card, not in the place, so it never decides where the film is:
+  // a moon standing for sleep doesn't take a bedroom outdoors.
+  const picturesOf = script => { const pictures = [], ideas = new Set(); (script.beats || []).forEach(b => (b.do || []).forEach(a => { if (!Array.isArray(a)) return; if (a[0] === 'show') { if (a[7] === 'idea') ideas.add(a[1]); else ideas.delete(a[1]); } if ((a[0] === 'show' || a[0] === 'morph') && !ideas.has(a[1])) pictures.push(a[2]); })); return pictures; };
   // The set of each beat, decided the way the film will decide it, so a story shape can stage outdoor beats differently.
   function setsFor(script) {
     const out = JSON.parse(JSON.stringify(script)); chooseSet(out, picturesOf(out));
@@ -167,7 +169,7 @@
     const issues = [], tl = { beats: [], ents: {}, events: [], order: [], end: 0, title: script.title || '', decor: Array.isArray(script.decor) ? script.decor : null, decorOut: script.decorOut || null, place: script.place };
     const note = (level, beat, msg) => issues.push({ level, beat, msg });
     const ent = (id, type) => { let e = tl.ents[id]; if (!e) { e = tl.ents[id] = { id, type, segs: [], free: 0, last: null, firstBeat: null, labels: [] }; tl.order.push(id); } return e; };
-    const fit = st => { if (!st || st.icon === undefined || st.held || st.sky) return st; const base = ICONS[st.icon] ? ICONS[st.icon][0] : .6, size = Math.min(st.size, 3 / base), sz = base * size; return size !== st.size || st.y + sz > STAGE_H ? Object.assign({}, st, { size, y: Math.max(0, STAGE_H - sz < st.y ? STAGE_H - sz : st.y) }) : st; };
+    const fit = st => { if (!st || st.icon === undefined || st.held || st.sky) return st; const base = O.baseOf(st, .6), size = Math.min(st.size, 3 / base), sz = base * size; return size !== st.size || st.y + sz > STAGE_H ? Object.assign({}, st, { size, y: Math.max(0, STAGE_H - sz < st.y ? STAGE_H - sz : st.y) }) : st; };
     // The world keeps things in the picture, so a script can't push one out of the frame. The sky sits above the stage, so
     // things put in the sky are left where they are; the camera tilts up to them.
     // Nobody snaps. When a person's next move starts somewhere else or facing another way, the body eases there,
@@ -233,7 +235,7 @@
           const icon = String(args[1]), e = ent(id, 'prop'), x = +args[2], y = +args[3] || 0, size = sizeOf(args[4], note, bi);
           if (!ICONS[icon]) { note('miss', bi, 'No picture for “' + icon + '”, showed a labelled card'); (tl.misses = tl.misses || []).push(icon); }
           if (!(x >= 0 && x <= 100) || y < 0 || y > 100) note('fail', bi, id + ' is placed off stage');
-          const s0 = start(e), base = { icon, x: X(x), y: Y(y), size, op: 0, angle: 0, d: depthOf(args[5], .35), sign: args[6] === 'sign', sky: args[6] === 'sky' };
+          const s0 = start(e), base = { icon, x: X(x), y: Y(y), size, op: 0, angle: 0, d: depthOf(args[5], .35), sign: args[6] === 'sign', sky: args[6] === 'sky', idea: args[6] === 'idea' };
           addSeg(e, s0, s0 + .4, tt => { const u = ease(c01((tt - s0) / .4)); return Object.assign({}, base, { op: u, pop: 1 + (1 - u) * .25 }); });
           if (e.firstBeat === null) e.firstBeat = bi;
           { const snd = O.SOUND[icon]; if (snd) tl.events.push({ t: s0 + .05, k: snd, pan: (x / 100 * 2 - 1) * .75, a: (args[5] === 'back' ? .55 : 1) }); }
@@ -276,7 +278,7 @@
           const e = needProp(); if (!e) return;
           if (e.type === 'person') return note('warn', bi, 'Use exit for a person');
           const s0 = start(e), from = stateOf(e, s0) || e.last, s1 = s0 + .3;
-          addSeg(e, s0, s1, tt => Object.assign({}, from, { held: null, op: (from.op === undefined ? 1 : from.op) * (1 - c01((tt - s0) / .3)) }));
+          addSeg(e, s0, s1, tt => Object.assign({}, from, { held: null, going: true, op: (from.op === undefined ? 1 : from.op) * (1 - c01((tt - s0) / .3)) }));
           end(s1);
         } else if (mv === 'move' || mv === 'rise') {
           const e = needProp(); if (!e) return;
@@ -493,10 +495,11 @@
         if (!s) continue;
         if (e.type === 'person') { const x = s.pose.root[0]; live.push({ id, x, y: .9, r: .28, person: true }); continue; }
         if (s.op === 0 || s.op === undefined && e.type !== 'bar') continue;
-        if (s.held || e.seat) continue;
+        // Something fading out can share its place with what replaces it.
+        if (s.held || e.seat || s.going) continue;
         if (e.type === 'text' || e.type === 'arrow') continue;
         if (e.type === 'prop' || e.type === 'bar') {
-          const sz = (ICONS[s.icon] ? ICONS[s.icon][0] : .6) * s.size;
+          const sz = O.baseOf(s, .6) * s.size;
           live.push({ id, x: s.x, y: s.y + sz * .5, r: sz * .42 });
           if (s.y + sz > STAGE_H * 1.05) add('fail', bi, id + ' goes out of the top of the picture');
           if (sz > 3.1) add('fail', bi, id + ' is too big for the stage');

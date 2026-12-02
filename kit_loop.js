@@ -64,6 +64,7 @@
       `Story shapes ("story"): ${S.SHAPES.join(', ')}.`,
       'Keep the film under a minute: one short spoken sentence or two per beat in "say".',
       'Use a different picture for most steps; repeat one only when the same thing really comes back.',
+      'When a step or side\'s picture stands for an idea rather than being the real thing there (a clock for "a gap in time", a sun for "light", a bolt for "electricity"), add "idea": true to it. Ideas are drawn on a card; real things are placed in the scene, and outdoors the sun, moon and lightning go up in the sky.',
       pictures.length ? `Pictures you can use: ${pictures.join(', ')}.` : '',
       worlds ? `Worlds you can go inside: ${worlds}.` : '',
       root.SceneTone ? `Tones ("tone", optional): ${root.SceneTone.NAMES.join(', ')}. Leave it out for the usual look. "tone_changes": [{"from": 3, "tone": "night"}] changes it from that spoken line on.` : '',

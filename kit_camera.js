@@ -17,7 +17,7 @@
   };
   const boxOf = (e, s, proj, scaleAt, ICONS) => {
     if (e.type === 'person') { const d = s.pose.root[2], q = proj(s.pose.root[0], 0, d), k = scaleAt(d) * 100; return [q[0] - k * .34, q[1] - k * 1.72, q[0] + k * .34, q[1] + k * .06]; }
-    if (e.type === 'prop') { if (s.held) return null; const d = s.d === undefined ? .35 : s.d, q = proj(s.x, s.y, d), k = (ICONS[s.icon] ? ICONS[s.icon][0] : .7) * s.size * scaleAt(d) * 100; return [q[0] - k * .55, q[1] - k, q[0] + k * .55, q[1]]; }
+    if (e.type === 'prop') { if (s.held) return null; const d = s.d === undefined ? .35 : s.d, q = proj(s.x, s.y, d), k = (s.idea && root.SceneObjects ? root.SceneObjects.IDEA.card : ICONS[s.icon] ? ICONS[s.icon][0] : .7) * s.size * scaleAt(d) * 100; return [q[0] - k * .55, q[1] - k, q[0] + k * .55, q[1]]; }
     if (s.x !== undefined) { const q = proj(s.x, s.y || 0, .35); return [q[0] - 60, q[1] - 90, q[0] + 60, q[1]]; }
     return null;
   };

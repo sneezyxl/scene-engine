@@ -164,11 +164,24 @@
       else { el('path', { d: 'M-46 -56H46V0H-46Z', fill: T.c }, g); const tx = el('text', { x: 0, y: -22, 'text-anchor': 'middle', 'font-size': 16, fill: T.i, 'font-weight': 600 }, g); tx.textContent = String(name).slice(0, 12); }
       return g;
     };
+    // An idea is drawn on a card, so it reads as a picture of the idea, not a thing standing in the place: a sun on a card
+    // in a kitchen is light, a clock on a card is a gap in time. The card is fitted round the picture's own outline.
+    const ideaCard = (name, parent) => {
+      const g = el('g', {}, parent), back = el('g', {}, g), pic = icon(name, g);
+      let b = null; try { b = pic.getBBox(); } catch (err) { b = null; }
+      if (!b || !(b.width > 0)) b = { x: -50, y: -100, width: 100, height: 100 };
+      const side = Math.max(b.width, b.height) + 34, cx = b.x + b.width / 2, cy = b.y + b.height / 2, r = side * .14;
+      el('rect', { x: (cx - side / 2 + 7).toFixed(1), y: (cy - side / 2 + 8).toFixed(1), width: side.toFixed(1), height: side.toFixed(1), rx: r.toFixed(1), style: 'fill:var(--lineD);opacity:.35' }, back);
+      el('rect', { x: (cx - side / 2).toFixed(1), y: (cy - side / 2).toFixed(1), width: side.toFixed(1), height: side.toFixed(1), rx: r.toFixed(1), style: 'fill:' + T.i + ';stroke:var(--sheet,' + T.c + ');stroke-width:5' }, back);
+      return g;
+    };
     tl.order.forEach(id => {
       const e = tl.ents[id];
       if (e.type === 'prop') {
         const g = el('g', { opacity: 0 }, world), under = el('ellipse', { style: 'fill:var(--lineX);opacity:.45' }, g), holder = el('g', {}, g), icons = {};
-        e.segs.forEach(sg => { const st = sg.f(sg.t0); if (st && st.icon && !icons[st.icon]) { const ic = icon(st.icon, holder); ic.setAttribute('opacity', 0); icons[st.icon] = ic; } if (st && st.fromIcon && !icons[st.fromIcon]) { const ic = icon(st.fromIcon, holder); ic.setAttribute('opacity', 0); icons[st.fromIcon] = ic; } });
+        const idea = e.segs.some(sg => { const st = sg.f(sg.t0); return st && st.idea; });
+        const add = name => { const ic = idea ? ideaCard(name, holder) : icon(name, holder); ic.setAttribute('opacity', 0); icons[name] = ic; };
+        e.segs.forEach(sg => { const st = sg.f(sg.t0); if (st && st.icon && !icons[st.icon]) add(st.icon); if (st && st.fromIcon && !icons[st.fromIcon]) add(st.fromIcon); });
         items[id] = { g, under, holder, icons };
       } else if (e.type === 'person' && people3d) {
         items[id] = { real3d: true, shadow: el('ellipse', { style: 'fill:var(--lineX);opacity:.5' }, shadowsG) };
@@ -281,7 +294,7 @@
         if (b.ground !== lastGround) {
           lastGround = b.ground;
           const tones = peopleTones(p[0]);
-          for (const target of frontSvg ? [svg, frontSvg] : [svg]) { target.style.setProperty('--wall', p[0]); target.style.setProperty('--line', p[1]); target.style.setProperty('--lineD', p[2]); target.style.setProperty('--lineX', hexMix(p[2], tones[0], .4)); target.style.setProperty('--lineP', hexMix(p[0], p[1], .62)); target.style.setProperty('--acc', ACCENT[b.ground] || ACCENT.teal); target.style.setProperty('--pd', tones[0]); target.style.setProperty('--pm', tones[1]); target.style.setProperty('--pp', tones[2]); }
+          for (const target of frontSvg ? [svg, frontSvg] : [svg]) { target.style.setProperty('--wall', p[0]); target.style.setProperty('--line', p[1]); target.style.setProperty('--lineD', p[2]); target.style.setProperty('--lineX', hexMix(p[2], tones[0], .4)); target.style.setProperty('--lineP', hexMix(p[0], p[1], .62)); target.style.setProperty('--acc', ACCENT[b.ground] || ACCENT.teal); target.style.setProperty('--sheet', hexMix(p[0], '#f3e7cc', .78)); target.style.setProperty('--pd', tones[0]); target.style.setProperty('--pm', tones[1]); target.style.setProperty('--pp', tones[2]); }
         }
         Object.keys(setG).forEach(k => setG[k].setAttribute('opacity', k === b.set ? 1 : 0));
         room.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);
@@ -312,7 +325,7 @@
             if (s.held && tl.ents[s.held]) { const h = tl.handOf(tl.ents[s.held], t); const hs = tl.stateOf(tl.ents[s.held], t); if (h) { x = h.x; dd = hs.pose.root[2]; y = h.y - ((K.ICONS[s.icon] ? K.ICONS[s.icon][0] : .5) * s.size * .55); } }
             q = proj(x, y, dd);
             // A step in a diagram is a sign, not a thing in the room, so every step is drawn the same size.
-            const sz = (s.sign ? .62 : K.ICONS[s.icon] ? K.ICONS[s.icon][0] : .7) * s.size * (s.pop || 1) * scaleAt(dd);
+            const sz = (s.sign ? .62 : s.idea ? window.SceneObjects.IDEA.pic : K.ICONS[s.icon] ? K.ICONS[s.icon][0] : .7) * s.size * (s.pop || 1) * scaleAt(dd);
             let rt = s.angle || 0, kk = sz * (s.morph !== undefined && s.morph < 1 ? 1 + .24 * Math.sin(Math.PI * s.morph) : 1), ox2 = 0, oy2 = 0;
             // With real bodies, a held thing goes in the real hand.
             if (s.held && opts && opts.people && tl.ents[s.held]) {
@@ -322,7 +335,7 @@
             it.g.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
             it.g.setAttribute('opacity', s.op === undefined ? 1 : s.op);
             it.holder.setAttribute('transform', `rotate(${rt.toFixed(1)}) scale(${(kk * (s.flip || 1)).toFixed(3)} ${kk.toFixed(3)}) translate(0 ${oy2})`);
-            if (it.under) { const onFloor = !s.held && !(y > .02); it.under.setAttribute('display', onFloor ? '' : 'none'); if (onFloor) { it.under.setAttribute('rx', (sz * 46).toFixed(1)); it.under.setAttribute('ry', (sz * 6).toFixed(1)); } }
+            if (it.under) { const onFloor = !s.held && !(y > .02) && !s.idea; it.under.setAttribute('display', onFloor ? '' : 'none'); if (onFloor) { it.under.setAttribute('rx', (sz * 46).toFixed(1)); it.under.setAttribute('ry', (sz * 6).toFixed(1)); } }
             SHOW_ICON(it, s); depths.push([id, dd]); spots[id] = { x: q[0], d: dd, held: !!s.held };
           } else if (e.type === 'bar') {
             const h = s.value * 2.3, q = proj(s.x, 0, .3);
@@ -360,7 +373,7 @@
             let q;
             if (e.type === 'person') { const sol = Rig.solve(s.pose); q = proj(sol.J[3][0], sol.J[3][1] + .28, s.pose.root[2]); }
             else if (s.held && tl.ents[s.held]) { const h = tl.handOf(tl.ents[s.held], t), hs = tl.stateOf(tl.ents[s.held], t); q = proj(h.x, h.y, hs.pose.root[2]); }
-            else { const d = s.d === undefined ? .35 : s.d; q = proj(s.x, s.y + (s.sign ? .62 : K.ICONS[s.icon] ? K.ICONS[s.icon][0] : .6) * s.size * 1.1, d); }
+            else { const d = s.d === undefined ? .35 : s.d; q = proj(s.x, s.y + (s.sign ? .62 : s.idea ? window.SceneObjects.IDEA.card : K.ICONS[s.icon] ? K.ICONS[s.icon][0] : .6) * s.size * 1.1, d); }
             if (s.op !== undefined && s.op < .1) return;
             out.push({ x: q[0], y: q[1], text: l.text.slice(0, Math.floor((t - l.t0) * 34)), k: id + l.t0 });
           });

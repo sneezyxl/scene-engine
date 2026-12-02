@@ -193,7 +193,9 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 
    Because a grade takes milliseconds, `kit_loop.js` can retry before anyone sees a film. A question close to one answered well before starts from that answer, often with no AI call. Otherwise the AI drafts a form, and if it falls short only the grade's problems go back to it for a patch, up to three rounds. Problems that past films failed on, kept in `runs/lessons.json`, go into the first prompt so the same mistake isn't made twice.
 
-3. **Stage and play.** Places are data. `places/kitchen.json` holds the spots, routes between them, states (heat, water, power), react rules, effects and seeded looks: `?seed=` varies the room and `?look=time:night` pins a look. The camera frames each beat (`kit_camera.js`). People are real 3-D skeletons drawn in flat tints (`kit_people3d.js`, `rig.js`), dressed by `kit_wardrobe.js` (22 uniforms, and tens of thousands of everyday outfits before colour). They hold and use 175 objects (`kit_objects.js`), and the objects know where they belong.
+3. **Stage and play.** Places are data. `places/kitchen.json` holds the spots, routes between them, states (heat, water, power), react rules, effects and seeded looks: `?seed=` varies the room and `?look=time:night` pins a look. The camera frames each beat (`kit_camera.js`). People are real 3-D skeletons drawn in flat tints (`kit_people3d.js`, `rig.js`), dressed by `kit_wardrobe.js` (22 uniforms, and tens of thousands of everyday outfits before colour). They hold and use 175 objects (`kit_objects.js`), and the objects know where they belong. A film the form puts outdoors stays outdoors unless it shows furniture: a wall clock or a speaker can be drawn anywhere, but a sofa needs a room.
+
+   ![Three storms that asked to be outdoors, before and after: a wall clock or a speaker used to move each into a room, and now they stay outside](docs/outdoors.jpg)
 
 ## Folder layout
 

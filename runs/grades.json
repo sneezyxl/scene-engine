@@ -80,6 +80,13 @@
    "2 worlds"
   ]
  },
+ "outside_storm": {
+  "score": 97,
+  "show": true,
+  "marks": [
+   "1 small warnings"
+  ]
+ },
  "p_allergy": {
   "score": 100,
   "show": true,

@@ -508,5 +508,11 @@
   "label": "Tea, warm turning faded (tone test, hand-written)",
   "kind": "follow",
   "ok": true
+ },
+ {
+  "id": "outside_storm",
+  "label": "Why do we see lightning before we hear thunder? (outdoors)",
+  "kind": "scene",
+  "ok": true
  }
 ]

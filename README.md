@@ -197,6 +197,10 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 
    ![Three storms that asked to be outdoors, before and after: a wall clock or a speaker used to move each into a room, and now they stay outside](docs/outdoors.jpg)
 
+   Outdoors there is a sky. A story step that lives up there (lightning, the sun, the moon, a plane) happens in the sky, far off behind everything, and the next step on the ground comes in from under it, so a storm strikes above the hills and its sound arrives across the field. A plane being explained flies above the hills with its forces around it. Indoors there is no sky, so the same steps are drawn as before.
+
+   ![A storm and a plane, before and after: the lightning and the sun used to stand on the grass at chest height and the plane sat on the field; now they are up in the sky](docs/sky.jpg)
+
 ## Folder layout
 
 | Path | Contents |

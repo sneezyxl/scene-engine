@@ -215,5 +215,8 @@
   // Some things are recognised by their colour: a fire engine is red. These keep it on any background.
   const TRUE_COLOR = { firetruck: { A: '#c8342b' }, hydrant: { A: '#c8342b' }, stopsign: { A: '#c8342b' }, ambulance: { A: '#c8342b', P: '#f2efe8' }, policecar: { D: '#1d2330', P: '#f2efe8', A: '#2f6fd6' }, taxi: { A: '#f2c230' }, apple: { A: '#c8342b' }, tractor: { A: '#3f8a3c' }, mailbox: { A: '#c8342b' }, cone: { A: '#ef7a2a' } };
   const WALL_Y = { ceilinglamp: -310, aircon: -270, wallcabinet: -205, mirror: -90, curtains: -95, whiteboard: -95, barchart: -130, calendar: -170 };
-  root.SceneObjects = { ART, INFO, PLACES, WALL_Y, TRUE_COLOR, HOLDS, holdOf, placeHeld, FOREGROUND, SOUND, placeFor, layout };
+  // Things that live in the sky. Outdoors a story shape puts them up there, far off behind everything, instead of beside
+  // the person. Indoors there is no sky, so they are shown like any other picture (a bolt can be electricity).
+  const SKY = { sun: 1, moon: 1, star: 1, raincloud: 1, bolt: 1, plane: 1, helicopter: 1 };
+  root.SceneObjects = { ART, INFO, PLACES, WALL_Y, SKY, TRUE_COLOR, HOLDS, holdOf, placeHeld, FOREGROUND, SOUND, placeFor, layout };
 })(typeof window !== 'undefined' ? window : globalThis);

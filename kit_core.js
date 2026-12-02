@@ -101,10 +101,8 @@
   const INDOOR_SETS = { room: 1, lab: 1, cabin: 1, theater: 1 };
   const whereOf = p => (O.INFO[p] || [])[2] || 'any', placeOf = p => (O.INFO[p] || [])[3] || 'floor', setOf = n => O.PLACES[n] ? O.PLACES[n].base : n;
   const pct = m => m / STAGE_H * 100;
-  function settle(script) {
-    const out = JSON.parse(JSON.stringify(script));
-    const pictures = [];
-    (out.beats || []).forEach(b => (b.do || []).forEach(a => { if (Array.isArray(a) && a[0] === 'show') pictures.push(a[2]); if (Array.isArray(a) && a[0] === 'morph') pictures.push(a[2]); }));
+  // Which set the film is in: the one its form names, unless what it shows says otherwise. Changes out; returns the place.
+  function chooseSet(out, pictures) {
     // Words like kitchen or office name a place. A place is a base set plus a way of furnishing it.
     let place = O.PLACES[out.set] ? out.set : null;
     out.set = setOf(out.set);
@@ -117,6 +115,17 @@
     else if (INDOOR_SETS[out.set] && hasOut) { out.set = 'street'; if (place && O.PLACES[place].base !== 'street') place = null; }
     // An outdoor set stays outdoors unless the film shows furniture and nothing that belongs outside.
     if ((out.set === 'outside' || out.set === 'street') && hasFurniture && !hasOut) { out.set = 'room'; if (place && O.PLACES[place].base !== 'room') place = null; }
+    return place;
+  }
+  const picturesOf = script => { const pictures = []; (script.beats || []).forEach(b => (b.do || []).forEach(a => { if (Array.isArray(a) && (a[0] === 'show' || a[0] === 'morph')) pictures.push(a[2]); })); return pictures; };
+  // The set of each beat, decided the way the film will decide it, so a story shape can stage outdoor beats differently.
+  function setsFor(script) {
+    const out = JSON.parse(JSON.stringify(script)); chooseSet(out, picturesOf(out));
+    let set = out.set; return (out.beats || []).map(b => (set = b.set || set));
+  }
+  function settle(script) {
+    const out = JSON.parse(JSON.stringify(script)), pictures = picturesOf(out);
+    let place = chooseSet(out, pictures);
     if (!out.furnished) {
       let x = hashOf(String(out.seed || out.title || 'scene')) || 1;
       const pick = a => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return a[x % a.length]; };
@@ -158,8 +167,9 @@
     const issues = [], tl = { beats: [], ents: {}, events: [], order: [], end: 0, title: script.title || '', decor: Array.isArray(script.decor) ? script.decor : null, decorOut: script.decorOut || null, place: script.place };
     const note = (level, beat, msg) => issues.push({ level, beat, msg });
     const ent = (id, type) => { let e = tl.ents[id]; if (!e) { e = tl.ents[id] = { id, type, segs: [], free: 0, last: null, firstBeat: null, labels: [] }; tl.order.push(id); } return e; };
-    const fit = st => { if (!st || st.icon === undefined || st.held) return st; const base = ICONS[st.icon] ? ICONS[st.icon][0] : .6, size = Math.min(st.size, 3 / base), sz = base * size; return size !== st.size || st.y + sz > STAGE_H ? Object.assign({}, st, { size, y: Math.max(0, STAGE_H - sz < st.y ? STAGE_H - sz : st.y) }) : st; };
-    // The world keeps things in the picture, so a script can't push one out of the frame.
+    const fit = st => { if (!st || st.icon === undefined || st.held || st.sky) return st; const base = ICONS[st.icon] ? ICONS[st.icon][0] : .6, size = Math.min(st.size, 3 / base), sz = base * size; return size !== st.size || st.y + sz > STAGE_H ? Object.assign({}, st, { size, y: Math.max(0, STAGE_H - sz < st.y ? STAGE_H - sz : st.y) }) : st; };
+    // The world keeps things in the picture, so a script can't push one out of the frame. The sky sits above the stage, so
+    // things put in the sky are left where they are; the camera tilts up to them.
     // Nobody snaps. When a person's next move starts somewhere else or facing another way, the body eases there,
     // and a big turn is taken in small steps, the way people turn on the spot.
     const addSeg = (e, t0, t1, f0, loop) => {
@@ -223,7 +233,7 @@
           const icon = String(args[1]), e = ent(id, 'prop'), x = +args[2], y = +args[3] || 0, size = sizeOf(args[4], note, bi);
           if (!ICONS[icon]) { note('miss', bi, 'No picture for “' + icon + '”, showed a labelled card'); (tl.misses = tl.misses || []).push(icon); }
           if (!(x >= 0 && x <= 100) || y < 0 || y > 100) note('fail', bi, id + ' is placed off stage');
-          const s0 = start(e), base = { icon, x: X(x), y: Y(y), size, op: 0, angle: 0, d: depthOf(args[5], .35), sign: args[6] === 'sign' };
+          const s0 = start(e), base = { icon, x: X(x), y: Y(y), size, op: 0, angle: 0, d: depthOf(args[5], .35), sign: args[6] === 'sign', sky: args[6] === 'sky' };
           addSeg(e, s0, s0 + .4, tt => { const u = ease(c01((tt - s0) / .4)); return Object.assign({}, base, { op: u, pop: 1 + (1 - u) * .25 }); });
           if (e.firstBeat === null) e.firstBeat = bi;
           { const snd = O.SOUND[icon]; if (snd) tl.events.push({ t: s0 + .05, k: snd, pan: (x / 100 * 2 - 1) * .75, a: (args[5] === 'back' ? .55 : 1) }); }
@@ -500,5 +510,5 @@
     }
     return found;
   }
-  root.SceneKit = { dressAt: (e, t) => { if (!e.dresses) return e.dress; let d = e.dress; for (const x of e.dresses) if (t >= x.t) d = x.dress; return d; }, settle, dressFor, bodies: () => [...bodies], HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
+  root.SceneKit = { setsFor, dressAt: (e, t) => { if (!e.dresses) return e.dress; let d = e.dress; for (const x of e.dresses) if (t >= x.t) d = x.dress; return d; }, settle, dressFor, bodies: () => [...bodies], HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,31 +18,54 @@
   }
   function forces(f) {
     const list = (f.forces || []).slice(0, 4), beats = [];
-    beats.push({ say: say(f, 0), do: [['enter', HOST, 10, 'front', f.clothes], ['show', 'subject', f.subject, 54, 34, 'large', 'middle'], ['point', HOST, 'subject']], camera: 'subject' });
-    const SPOT = { up: [54, 78], down: [54, 26], right: [78, 46], left: [30, 46] };
+    // Outdoors, a subject that flies is up in the sky, above the hills and the person's head, a little smaller for being far
+    // off, with shorter arrows set around its outline. The conclusion goes below it, on the ground, out of the forces' way.
+    const flying = skyThing(f.subject) && outdoorBeats(f, [{ do: [['show', 'subject', f.subject]] }])[0];
+    beats.push({ say: say(f, 0), do: [['enter', HOST, 10, 'front', f.clothes], flying ? ['show', 'subject', f.subject, 54, 47, .7, 'middle', 'sky'] : ['show', 'subject', f.subject, 54, 34, 'large', 'middle'], ['point', HOST, 'subject']], camera: 'subject' });
+    const SPOT = flying ? { up: [54, 81], down: [54, 34], right: [69, 56], left: [39, 56] } : { up: [54, 78], down: [54, 26], right: [78, 46], left: [30, 46] };
     list.forEach((force, i) => {
       const dir = SPOT[force.dir] ? force.dir : 'up', s = SPOT[dir];
-      beats.push({ say: say(f, i + 1), do: [['arrow', 'f' + i, s[0], s[1], dir, short(force.name, 16)]], camera: i % 2 ? 'subject' : 'subject,f' + i, cut: i === 0 });
+      beats.push({ say: say(f, i + 1), do: [['arrow', 'f' + i, s[0], s[1], dir, short(force.name, 16)].concat(flying ? [.7] : [])], camera: i % 2 ? 'subject' : 'subject,f' + i, cut: i === 0 });
     });
-    beats.push({ say: say(f, list.length + 1), do: [['act', HOST, 'talk'], ['text', 'end', 54, 90, short(f.conclusion, 34)]] });
+    beats.push({ say: say(f, list.length + 1), do: [['act', HOST, 'talk'], flying ? ['text', 'end', 60, 10, short(f.conclusion, 34)] : ['text', 'end', 54, 90, short(f.conclusion, 34)]] });
     return beats;
   }
   // One thing turns into the next, close up, with cuts between shots. The last shot steps back and shows the whole chain in a row.
+  // Outdoors, a step that lives in the sky (lightning, the sun, a plane) happens up in the sky, far off, and the first step on
+  // the ground comes in from under it towards the person. Indoors there is no sky, so every step turns into the next in one place.
   const GESTURE = [['point'], ['act', 'talk'], ['think'], ['act', 'reach'], ['shrug']];
   function chain(f) {
-    const steps = (f.steps || []).slice(0, 5), n = Math.max(1, steps.length), beats = [];
-    steps.forEach((step, i) => {
-      const acts = [];
-      if (i === 0) acts.push(['enter', HOST, 16, 'front', f.clothes], ['show', 's', step.picture, 58, 24, 'large', 'middle']);
-      else acts.push(['morph', 's', step.picture]);
-      acts.push(['label', 's', short(step.name, 24)]);
-      const g = GESTURE[i % GESTURE.length]; acts.push(g[0] === 'act' ? ['act', HOST, g[1]] : g[0] === 'point' ? ['point', HOST, 's'] : [g[0], HOST]);
-      beats.push({ say: say(f, i), do: acts, camera: i % 2 === 0 ? 's' : 's,' + HOST, cut: i > 0 && i % 2 === 0 });
-    });
-    const row = steps.map((st, i) => { const x = n === 1 ? 50 : 14 + i * (72 / (n - 1)); return [['show', 'r' + i, st.picture, Math.round(x), 30, 'small', 'back'], i ? ['arrow', 'ra' + i, Math.round(x - 36 / Math.max(1, n - 1)) - 1, 37, 'right', '', .5] : null].filter(Boolean); }).flat();
-    beats.push({ say: say(f, steps.length), do: [['hide', 's'], ...row, ['walk', HOST, 86, 'front'], ['text', 'end', 50, 80, short(f.conclusion, 34)]], camera: 'wide', cut: true });
-    return beats;
+    const steps = (f.steps || []).slice(0, 5), n = Math.max(1, steps.length);
+    const build = outdoors => {
+      const beats = [], shown = {};
+      let last = null;
+      steps.forEach((step, i) => {
+        const acts = [], id = outdoors[i] && skyThing(step.picture) ? 'k' : 's', lastWas = last;
+        if (i === 0) acts.push(['enter', HOST, 16, 'front', f.clothes]);
+        // The sky steps back (smaller, its name gone) for the first step that comes down from it, then the story is on the ground.
+        if (id === 's' && last === 's' && shown.k) { acts.push(['hide', 'k']); delete shown.k; }
+        if (shown[id]) acts.push(['morph', id, step.picture]);
+        else if (id === 'k') acts.push(['show', 'k', step.picture, 78, 69, 'medium', 'back', 'sky']);
+        else if (last === 'k') acts.push(['shrink', 'k'], ['move', 'k', 90, 76], ['show', 's', step.picture, 78, 24, 'large', 'middle'], ['move', 's', 56, 24]);
+        else acts.push(['show', 's', step.picture, 58, 24, 'large', 'middle']);
+        shown[id] = true; last = id;
+        acts.push(['label', id, short(step.name, 24)]);
+        const g = GESTURE[i % GESTURE.length]; acts.push(g[0] === 'act' ? ['act', HOST, g[1]] : g[0] === 'point' ? ['point', HOST, id] : [g[0], HOST]);
+        // The step that comes down from the sky is framed with the sky above it, so the two read as one event.
+        const from = id === 's' && shown.k && lastWas === 'k' ? 'k,' : '';
+        beats.push({ say: say(f, i), do: acts, camera: from + (i % 2 === 0 ? id : id + ',' + HOST), cut: i > 0 && i % 2 === 0 });
+      });
+      const row = steps.map((st, i) => { const x = n === 1 ? 50 : 14 + i * (72 / (n - 1)); return [['show', 'r' + i, st.picture, Math.round(x), 30, 'small', 'back'], i ? ['arrow', 'ra' + i, Math.round(x - 36 / Math.max(1, n - 1)) - 1, 37, 'right', '', .5] : null].filter(Boolean); }).flat();
+      beats.push({ say: say(f, steps.length), do: [...Object.keys(shown).map(id => ['hide', id]), ...row, ['walk', HOST, 86, 'front'], ['text', 'end', 50, 80, short(f.conclusion, 34)]], camera: 'wide', cut: true });
+      return beats;
+    };
+    const indoors = build([]);
+    if (!steps.some(st => skyThing(st.picture))) return indoors;
+    return build(outdoorBeats(f, indoors));
   }
+  // Which beats the film will stage outdoors, asked of the engine so the shape and the set never disagree.
+  const skyThing = p => !!(root.SceneObjects && root.SceneObjects.SKY[p]);
+  const outdoorBeats = (f, beats) => { const K = root.SceneKit; if (!K || !K.setsFor) return []; return K.setsFor({ set: f.set || f.place || 'room', beats }).map(s => s === 'outside' || s === 'street'); };
   // People doing things in a place. The model says who does what, in order. Where they stand, what they bring and how the camera follows are decided here.
   const SLOTS_X = { 1: [34], 2: [24, 70], 3: [18, 50, 82], 4: [14, 38, 62, 86] }, SLOT_D = ['middle', 'front', 'back', 'middle'], TO = { left: 22, center: 50, right: 78 };
   const CAN_ACT = { type: 1, give: 0, show: 0, sit: 1, chat: 1, standup: 1, talk: 1, reach: 1, pickup: 1, dance: 1, crouch: 1, fix: 1, push: 1 };

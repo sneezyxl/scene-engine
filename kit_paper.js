@@ -69,7 +69,7 @@
   const SET_ART = {
     room: [],
     lab: [['l', 'M40 -112h700v9h-700zM55 -103h9v103h-9zM715 -103h9v103h-9z'], ['d', 'M90 -360h150v8h-150zM90 -270h150v8h-150zM92 -352h6v82h-6zM232 -352h6v82h-6z'], ['d', 'M110 -320h20v50h-20zM145 -335h15v65h-15zM175 -310h24v40h-24z'], ['d', 'M540 -350h170v120h-170zM548 -342v104h154v-104z'], ['l', 'M600 -112v-32h10v32z']],
-    outside: [['d', 'M-200 -60C0 -140 120 -40 300 -80C500 -130 600 -50 900 -90V0H-200Z'], ['l', 'M60 -130h10v130h-10zM35 -200h60l-30 -70zM30 -130h70l-35 -90z'], ['d', 'M640 -300a42 42 0 1 0 .01 0Z']],
+    outside: [['d', 'M-700 -70C-500 -110 -350 -40 -200 -60C0 -140 120 -40 300 -80C500 -130 600 -50 900 -90C1100 -120 1250 -60 1400 -80V0H-700Z'], ['l', 'M60 -130h10v130h-10zM35 -200h60l-30 -70zM30 -130h70l-35 -90z'], ['d', 'M640 -300a42 42 0 1 0 .01 0Z', 'disc']],
     cabin: [['d', 'M-100 -340C200 -420 600 -420 900 -340V-326C600 -404 200 -404 -100 -326Z'], ['l', 'M60 -140h24v-90h14v90h60v14h-74v126h-14v-126h-10zM280 -140h24v-90h14v90h60v14h-74v126h-14v-126h-10zM500 -140h24v-90h14v90h60v14h-74v126h-14v-126h-10z'], ['d', 'M100 -290h46v62h-46zM320 -290h46v62h-46zM540 -290h46v62h-46z']],
     theater: [['d', 'M60 -360h680v170h-680zM72 -348v146h656v-146z'], ['l', 'M-100 -100h1000v40h-1000zM-100 -60h1000v8h-1000z'], ['d', 'M90 -130h60v30h-60zM210 -130h60v30h-60zM330 -130h60v30h-60zM450 -130h60v30h-60zM570 -130h60v30h-60zM690 -130h60v30h-60z']],
     street: [],
@@ -130,10 +130,11 @@
     el('rect', { x: -2000, y: -1500, width: 4800, height: 2500, style: 'fill:var(--wall)' });
     const outsideFloor = el('rect', { x: -2000, y: BACK_Y, width: 4800, height: 900, style: 'fill:var(--lineD);opacity:.5' });
     // Everything on the back wall lives on one layer, which travels slower than the people when the camera moves.
-    const backWrap = el('g', {}), setG = {};
+    const backWrap = el('g', {}), setG = {}, skyUsed = tl.order.some(id => tl.ents[id].segs.some(g => { const st = g.f(g.t0); return st && st.sky; }));
     Object.keys(SET_ART).forEach(name => {
       const g = setG[name] = el('g', { opacity: 0, class: 'set', transform: `translate(${MID_X * .28} ${BACK_Y}) scale(.72)` }, backWrap);
-      SET_ART[name].forEach(([t, d]) => el('path', { d, style: t === 'l' ? 'fill:var(--line)' : 'fill:var(--lineD)' }, g));
+      // The far-off sun or moon in the backdrop goes when the film puts its own things in the sky, so there is one sky.
+      SET_ART[name].forEach(([t, d, role]) => { if (role === 'disc' && skyUsed) return; el('path', { d, style: t === 'l' ? 'fill:var(--line)' : 'fill:var(--lineD)' }, g); });
     });
     const decorG = el('g', { class: 'set', transform: `translate(${MID_X * .28} ${BACK_Y}) scale(.72)` }, backWrap);
     const OBJ = window.SceneObjects, decorTone = { P: 'var(--lineP)', M: 'var(--lineD)', D: 'var(--lineX)', A: 'var(--line)', i: 'var(--lineX)', c: 'var(--lineP)', s: 'var(--lineD)' };

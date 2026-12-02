@@ -21,6 +21,7 @@ If you are an AI agent, read [AGENTS.md](AGENTS.md) too.
    | `docs/` | README, guides, diagrams | `docs/style-slots` |
    | `chore/` | Tools, checks, cleanup | `chore/compress-mesh` |
 
+   Branch from `main` even when your work follows another open pull request, unless it can't work without it. Because merges are squashed, a branch built on another pull request's branch conflicts as soon as that one merges. If you do build on one, then once it merges, replay only your own commits onto `main` and push again: `git rebase --onto origin/main <that pull request's last commit> <your branch>`, then `git push --force-with-lease`.
 3. **Keep it to one topic.** A small pull request gets reviewed today; a big one waits. Split anything that touches several areas.
 4. **Run the checks** (below) and fix what they find.
 5. **Open a pull request** into `main`. The template asks what changed, why, how you tested it, and for a picture of anything visual.

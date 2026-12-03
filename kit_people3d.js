@@ -9,7 +9,7 @@ if(aPart==5u){float t=src.y;int i=t<.21?0:t<.61?1:2;float a=i==0?0.:i==1?.21:.61
 else{float limb=max(aReg.x,aReg.y),dw=(src.y-uWaistY)/.15;float open=(uOpen.x>0.&&uOpen.x<.9?aReg.x*.024*smoothstep(uOpen.x-.14,uOpen.x,T):0.)+(uOpen.y>0.&&uOpen.y<.9?aReg.y*.03*smoothstep(uOpen.y-.18,uOpen.y,T):0.);src+=base*(uInf+limb*uFlare*T+(1.-limb)*uFit*exp(-dw*dw)+open);mat4 S=aW.x*uB[aJ.x]+aW.y*uB[aJ.y]+aW.z*uB[aJ.z]+aW.w*uB[aJ.w];p=S*vec4(src,1.);n=mat3(S)*aN;}
 p.xz*=uWide;float c=cos(uYaw),s=sin(uYaw);vec3 q=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c)*uS;vN=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);if(uRoll!=0.){float rc=cos(uRoll),rs=sin(uRoll);vec2 rr=q.xy-uPivot;q.xy=uPivot+vec2(rr.x*rc-rr.y*rs,rr.x*rs+rr.y*rc);vN.xy=vec2(vN.x*rc-vN.y*rs,vN.x*rs+vN.y*rc);}vec3 wq=q+uAt;vQ=wq.xy;gl_Position=uVP*vec4(wq,1.);}`;
   const FS = `#version 300 es
-precision highp float;in vec2 vQ;uniform float uNight;uniform vec3 uGlow;flat in uint vPart;in vec3 vN;in vec3 vBN;in vec3 vRest;in float vT;in vec4 vReg;uniform vec3 uC1,uC2,uC3,uHC,uHR;uniform float uShade;uniform int uMode,uDecal;uniform vec4 uG1,uG2,uG3,uH1,uH2,uLand;uniform vec2 uFZ;uniform vec2 uNeck;uniform float uHide;uniform vec4 uBend;uniform float uLeftX;uniform vec2 uEnds;out vec4 o;
+precision highp float;in vec2 vQ;uniform float uNight;uniform float uInk,uDot;uniform vec3 uInkC;uniform int uShadeKind;uniform vec3 uGlow;flat in uint vPart;in vec3 vN;in vec3 vBN;in vec3 vRest;in float vT;in vec4 vReg;uniform vec3 uC1,uC2,uC3,uHC,uHR;uniform float uShade;uniform int uMode,uDecal;uniform vec4 uG1,uG2,uG3,uH1,uH2,uLand;uniform vec2 uFZ;uniform vec2 uNeck;uniform float uHide;uniform vec4 uBend;uniform float uLeftX;uniform vec2 uEnds;out vec4 o;
 float capLimit(vec3 h){return mix(uH1.x,uH1.y,smoothstep(uH1.z-.2,uH1.z+.1,h.z))+uH1.w*h.x+uH2.y*sin(h.x*9.+h.z*4.)-uH2.w*smoothstep(.1,-.6,h.z);}
 void main(){vec3 c=uC1;float shadeAt=.02;bool shadeInside=false;
 if(uMode==1){if(uHide>0.&&vReg.y>.5&&vT<uHide)discard;
@@ -84,7 +84,7 @@ if(uMode==2&&vPart!=5u&&uDecal==0){
   // Trousers bunch a little where they meet the shoe.
   if(L>.5&&F<.5&&uG1.y>.9&&T>.935&&T<.965&&vBN.z>.1&&uG1.w<uLand.z)c*=.88;
 }
-float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*=.76;if(shadeInside)c*=.7;if(uNight>0.){vec3 dark=c*(1.-uNight);if(uGlow.z>0.){vec2 dp=uGlow.xy-vQ;float d=length(dp),f=dot(normalize(vN),normalize(vec3(dp,uGlow.z*.5)));vec3 lit=mix(c,vec3(.86,.93,1.),.22);if(d<uGlow.z&&f>.1)dark=mix(dark,lit,.62);if(d<uGlow.z*.62&&f>.32)dark=lit;}c=dark;}o=vec4(c,1.);}`;
+float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKind==2){if(shadeAt>-1.)c*=mix(.8,1.,smoothstep(-.6,.45,l));}else if(l<shadeAt){if(uShadeKind==1){vec2 q=mod(gl_FragCoord.xy,uDot)-uDot*.5;c*=length(q)<uDot*.36?.6:.95;}else c*=uShadeKind==3?.68:.76;}}if(shadeInside)c*=.7;if(uInk>0.&&abs(normalize(vN).z)<uInk)c=uInkC;if(uNight>0.){vec3 dark=c*(1.-uNight);if(uGlow.z>0.){vec2 dp=uGlow.xy-vQ;float d=length(dp),f=dot(normalize(vN),normalize(vec3(dp,uGlow.z*.5)));vec3 lit=mix(c,vec3(.86,.93,1.),.22);if(d<uGlow.z&&f>.1)dark=mix(dark,lit,.62);if(d<uGlow.z*.62&&f>.32)dark=lit;}c=dark;}o=vec4(c,1.);}`;
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const CREAM = [.953, .906, .8], INK = [.024, .05, .07];
   function tonesFor(groundHex) {
@@ -182,7 +182,7 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
     if (!gl) throw new Error('This browser has no WebGL2');
     const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
     const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); gl.useProgram(p); gl.enable(gl.DEPTH_TEST);
-    const u = {}; ['uB', 'uVP', 'uYaw', 'uAt', 'uS', 'uShade', 'uBmin', 'uBspan', 'uWide', 'uInf', 'uFlare', 'uMode', 'uDecal', 'uG1', 'uG2', 'uG3', 'uH1', 'uH2', 'uHC', 'uHR', 'uLand', 'uFZ', 'uNeck', 'uC1', 'uC2', 'uC3', 'uFit', 'uWaistY', 'uSkC', 'uSkR', 'uSkX', 'uSkZ', 'uHide', 'uRoll', 'uPivot', 'uNight', 'uGlow', 'uOpen', 'uBend', 'uLeftX', 'uEnds'].forEach(n => { u[n] = gl.getUniformLocation(p, n); });
+    const u = {}; ['uB', 'uVP', 'uYaw', 'uAt', 'uS', 'uShade', 'uBmin', 'uBspan', 'uWide', 'uInf', 'uFlare', 'uMode', 'uDecal', 'uG1', 'uG2', 'uG3', 'uH1', 'uH2', 'uHC', 'uHR', 'uLand', 'uFZ', 'uNeck', 'uC1', 'uC2', 'uC3', 'uFit', 'uWaistY', 'uSkC', 'uSkR', 'uSkX', 'uSkZ', 'uHide', 'uRoll', 'uPivot', 'uNight', 'uGlow', 'uOpen', 'uBend', 'uLeftX', 'uEnds', 'uInk', 'uInkC', 'uShadeKind', 'uDot'].forEach(n => { u[n] = gl.getUniformLocation(p, n); });
     const meshes = {};
     const vbo = gl.createBuffer(), ibo = gl.createBuffer(); let sent = -1;
     // The mesh goes to the GPU again whenever another body has arrived since it was last sent.
@@ -230,7 +230,10 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
       const run = norm(C[2].map((v, k) => v - C[1][k]));
       return .15 + .85 * Math.abs(run[1]);
     }
+    // The film's style (kit_style.js): ink lines where the body turns away from the camera, and how the shadow side is shaded.
+    let look = null;
     const api = {
+      style(s) { look = s && window.SceneStyle && !window.SceneStyle.plain(s) ? s : null; },
       // Where a joint is in the scene for a posed person, so a held object can follow the hand.
       jointAt(person, name) {
         const dress = person.dress || {}, g = dress.gender === 'f' ? 'f' : 'm', ch = D.skeletons[g], S = person.scale * (1.75 / 1.82) * (dress.height || 1), G = bones(ch, person.pose, bonesBuf), P = placeOf(person, G, ch, S, dress);
@@ -251,6 +254,8 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5&&l<shadeAt)c*
         gl.uniformMatrix4fv(u.uVP, false, new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, -.0004, 0, -cx * sx, -cy * sy, 0, 1]));
         const T = tonesFor(ground);
         gl.uniform1f(u.uShade, 1);
+        gl.uniform1i(u.uShadeKind, look ? { halftone: 1, soft: 2, cel: 3 }[look.shading] || 0 : 0);
+        gl.uniform1f(u.uInk, look ? { ink: .3, fine: .17 }[look.line] || 0 : 0); gl.uniform3fv(u.uInkC, mix(hex(ground), INK, .8)); gl.uniform1f(u.uDot, 5 * Math.min(window.devicePixelRatio || 1, 2));
         send();
         for (const person of people) {
           if (!have[(person.dress || {}).gender === 'f' ? 'f' : 'm']) { need([(person.dress || {}).gender]); continue; }

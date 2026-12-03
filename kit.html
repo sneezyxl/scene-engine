@@ -73,10 +73,11 @@
 <script src="kit_core.js?v=34"></script>
 <script src="kit_story.js?v=31"></script>
 <script src="kit_worlds.js?v=3"></script>
-<script src="kit_paper.js?v=31"></script>
+<script src="kit_style.js?v=1"></script>
+<script src="kit_paper.js?v=32"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
-<script src="kit_people3d.js?v=35"></script>
+<script src="kit_people3d.js?v=36"></script>
 <script src="sound.js?v=12"></script>
 <script src="kit_tone.js?v=1"></script>
 <script>
@@ -102,10 +103,14 @@
   $('sheet').setAttribute('aria-label', tl.beats.map(b => b.say).join(' '));
   let people = null;
   if (q.get('people') !== '2d') { try { await People3D.load(undefined, SceneKit.bodies()); people = People3D.create($('people')); } catch (e) { console.warn('Drawing 2D people:', e.message); } }
-  const svg = $('sheet'), front = $('front'), P = PaperKit.create(svg, tl, people ? { people3d: true, front, people } : null), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
+  // The style: how the picture is drawn (palette, line, shading, texture, timing), from the form's style or ?style= to try one.
+  const style = SceneStyle.pick(run.form || run.script, q.get('style'));
+  if (people) people.style(style);
+  const svg = $('sheet'), front = $('front'), P = PaperKit.create(svg, tl, Object.assign(people ? { people3d: true, front, people } : {}, { style })), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
   // The tone: one colour pass over the whole picture, from the form's tone and tone changes (or ?tone= to try one). This page's own film grain is its starting point.
   const lines = tl.beats.filter(b => b.say), toneAt = SceneTone.plan(run.form || run.script, n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }), tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
+  SceneStyle.layer({ over: $('film'), before: $('big'), canvas: $('people') }, style);
   tl.beats.forEach((b, i) => { const n = document.createElement('button'); n.setAttribute('aria-label', 'Part ' + (i + 1)); n.onclick = () => seek(b.t0 + .02); $('tabs').appendChild(n); });
   const PAL_BAR = { teal: '#5b918a', ochre: '#d99450', navy: '#293350', coral: '#c2654f', slate: '#4a6d90', plum: '#785580', green: '#638c66' };
   const notes = $('notes'), noteEls = new Map(), box = $('film');
@@ -114,7 +119,8 @@
   const fmt = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
   const sentence = (say, f) => { const ps = say.match(/.+?(?:[.?!]+(?=\s|$)|$)\s*/g) || [say], at = f * say.length; let n = 0; for (const p of ps) { n += p.length; if (at <= n + 1) return p.trim(); } return ps[ps.length - 1].trim(); };
   function draw() {
-    const cam = OP.at(t), r = P.draw(t, cam); tone.set(toneAt(t));
+    // A held-drawing style draws the picture at its own steps of time; the words and the progress bar keep real time.
+    const ts = SceneStyle.time(t, style), cam = OP.at(ts), r = P.draw(ts, cam); tone.set(toneAt(t));
     const tiltY = Math.sin(t * .23) * 1.6 + nudge[0] * 3, tiltX = 1 + Math.sin(t * .17) * .6 - nudge[1] * 2;
     const camW = cam.w, camH = camW * 9 / 16, vx = cam.x - camW / 2 + nudge[0] * 12, vy = cam.y - camH / 2 + nudge[1] * 7;
     svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`); front.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`);
@@ -126,7 +132,7 @@
     if ($('sub').__t !== sub) { $('sub').innerHTML = sub ? '<span></span>' : ''; if (sub) $('sub').firstChild.textContent = sub; $('sub').__t = sub; }
     $('prog').style.transform = `scaleX(${(t / tl.end).toFixed(4)})`;
     const sc = box.clientWidth * 1.06 / camW, active = new Set();
-    P.labelsAt(t).forEach(l => { active.add(l.k); let n = noteEls.get(l.k); if (!n) { n = document.createElement('div'); n.className = 'note'; notes.appendChild(n); noteEls.set(l.k, n); } n.textContent = l.text; const nx = Math.max(6, Math.min(box.clientWidth - n.offsetWidth - 6, (l.x - vx) * sc + 6)); n.style.transform = `translate(${nx.toFixed(1)}px,${((l.y - vy) * sc - 20).toFixed(1)}px)`; });
+    P.labelsAt(ts).forEach(l => { active.add(l.k); let n = noteEls.get(l.k); if (!n) { n = document.createElement('div'); n.className = 'note'; notes.appendChild(n); noteEls.set(l.k, n); } n.textContent = l.text; const nx = Math.max(6, Math.min(box.clientWidth - n.offsetWidth - 6, (l.x - vx) * sc + 6)); n.style.transform = `translate(${nx.toFixed(1)}px,${((l.y - vy) * sc - 20).toFixed(1)}px)`; });
     noteEls.forEach((n, k) => { n.style.display = active.has(k) ? '' : 'none'; });
     $('scrub').value = Math.round(t / tl.end * 1000); $('time').textContent = fmt(t) + ' / ' + fmt(tl.end);
   }

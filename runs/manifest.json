@@ -520,5 +520,29 @@
   "label": "Why do we see lightning before we hear thunder? (ideas on cards)",
   "kind": "scene",
   "ok": true
+ },
+ {
+  "id": "style_comic",
+  "label": "Why does coffee keep you awake? (comic style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_cutout",
+  "label": "How does a refrigerator keep food cold? (paper cut-out style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_picture_book",
+  "label": "How does a bicycle stay upright when it moves? (picture book style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_cel",
+  "label": "How does a restaurant order get from your table to your plate? (cel style)",
+  "kind": "scene",
+  "ok": true
  }
 ]

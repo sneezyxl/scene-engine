@@ -59,6 +59,8 @@ for (const f of files.filter(f => f.endsWith('.md'))) {
   has(schema.$defs.plan.properties.kind.enum, E.SceneStory.PATTERNS, 'plan kind');
   has(schema.$defs.tone.enum, E.SceneTone.NAMES, 'tone');
   for (const n of schema.$defs.tone.enum) if (!E.SceneTone.NAMES.includes(n)) errors.push(`schema/form.schema.json: tone "${n}" isn't one of the engine's tones (kit_tone.js)`);
+  has(schema.$defs.style.enum, E.SceneStyle.NAMES, 'style');
+  for (const n of schema.$defs.style.enum) if (!E.SceneStyle.NAMES.includes(n)) errors.push(`schema/form.schema.json: style "${n}" isn't one of the engine's styles (kit_style.js)`);
   try {
     require('vm').runInThisContext(fs.readFileSync(path.join(ROOT, 'kit_follow.js'), 'utf8'), { filename: 'kit_follow.js' });
     has(schema.$defs.follow.properties.thing.enum, Object.keys(globalThis.SceneFollow.STATES), 'follow thing');

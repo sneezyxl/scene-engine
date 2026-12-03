@@ -1,0 +1,45 @@
+{
+ "question": "Why does coffee keep you awake?",
+ "form": {
+  "story": "chain",
+  "title": "Coffee borrows your alertness",
+  "answer": "Coffee's caffeine blocks adenosine receptors in your brain, temporarily reducing the feeling of sleepiness.",
+  "set": "lab",
+  "ground": "teal",
+  "conclusion": "Less sleepy, temporarily",
+  "steps": [
+   {
+    "picture": "cup",
+    "name": "Caffeine enters"
+   },
+   {
+    "picture": "lock",
+    "name": "Receptors blocked"
+   },
+   {
+    "picture": "moon",
+    "name": "Sleepiness muted"
+   },
+   {
+    "picture": "clock",
+    "name": "Effect fades"
+   }
+  ],
+  "say": [
+   "Coffee supplies caffeine, which reaches your brain through your bloodstream.",
+   "Caffeine blocks receptors for adenosine, a chemical that helps signal sleepiness.",
+   "With some of that signal blocked, you feel more awake; your need for sleep remains.",
+   "As your body breaks down caffeine, its blocking effect fades.",
+   "Coffee can postpone feeling sleepy. It cannot replace sleep."
+  ],
+  "style": "comic"
+ },
+ "voice": [
+  4.3,
+  5,
+  5,
+  4,
+  3.8
+ ],
+ "note": "Hand-written from runs/t_coffee: the same form drawn in the comic style (\"style\": \"comic\"), with its narration timing, so the frame checks cover that look."
+}

@@ -221,6 +221,26 @@
   "show": true,
   "marks": []
  },
+ "style_cel": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_comic": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_cutout": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_picture_book": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
  "t_bread": {
   "score": 100,
   "show": true,

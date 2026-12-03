@@ -99,6 +99,11 @@
   const DECOR_X = { 'far-left': 90, left: 245, center: 400, right: 555, 'far-right': 710 };
   Object.assign(ART, window.SceneObjects.ART);
   const Paper = window.PaperKit = {};
+  // The film's style (kit_style.js): its palette changes every colour here at the source, so people, sets and objects stay one family.
+  const SS = window.SceneStyle;
+  let STYLE = null;
+  const col = h => (SS && STYLE ? SS.colour(h, STYLE) : h);
+  const palOf = name => (PAL[name] || PAL.teal).map(col), accOf = name => col(ACCENT[name] || ACCENT.teal);
   const hexMix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   // People are cut from tints of the ground itself, so the picture stays one family of colour and only props stand out.
   function peopleTones(ground) {
@@ -124,13 +129,43 @@
   const tone = t => 'fill:var(--p' + t + ')';
   Paper.proj = proj; Paper.ART = ART; Paper.DECOR_ART = DECOR_ART; Paper.TONE = TONE; Paper.ACCENT = ACCENT;
   // The whole colour family of one ground, for anything else that draws in this style.
-  Paper.palette = name => { const p = PAL[name] || PAL.teal, t = peopleTones(p[0]); return { wall: p[0], line: p[1], lineD: p[2], lineX: hexMix(p[2], t[0], .4), lineP: hexMix(p[0], p[1], .62), pd: t[0], pm: t[1], pp: t[2], sheet: hexMix(p[0], '#f3e7cc', .78), mazeLine: hexMix(p[0], '#f3e7cc', .5), acc: ACCENT[name] || ACCENT.teal }; };
+  Paper.palette = name => { const p = palOf(name), t = peopleTones(p[0]); return { wall: p[0], line: p[1], lineD: p[2], lineX: hexMix(p[2], t[0], .4), lineP: hexMix(p[0], p[1], .62), pd: t[0], pm: t[1], pp: t[2], sheet: hexMix(p[0], '#f3e7cc', .78), mazeLine: hexMix(p[0], '#f3e7cc', .5), acc: accOf(name) }; };
+  let made = 0;
   Paper.create = function (svg, tl, opts) {
+    STYLE = opts && opts.style && SS && !SS.plain(opts.style) ? opts.style : null;
     const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); (parent || svg).appendChild(n); return n; };
+    const S = STYLE, sid = 'sk' + (++made), inked = S && (S.line === 'ink' || S.line === 'fine'), shaded = S && S.shading !== 'flat', piece = S && (S.line === 'cut' || S.texture === 'rough');
+    if (S) {
+      // What the style needs, defined once: the shadow band's mask, the halftone dots, the cut edge, and the ink lines' rule.
+      const defs = el('defs', {});
+      if (shaded) {
+        const hard = S.shading !== 'soft', g = el('linearGradient', { id: sid + '-g', gradientUnits: 'userSpaceOnUse', x1: -30, y1: -95, x2: 45, y2: -5 }, defs);
+        (hard ? [[0, '#000'], [.52, '#000'], [.52, '#fff'], [1, '#fff']] : [[0, '#000'], [.3, '#000'], [1, '#fff']]).forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, g));
+        const m = el('mask', { id: sid + '-m', maskUnits: 'userSpaceOnUse', maskContentUnits: 'userSpaceOnUse', x: -600, y: -700, width: 1200, height: 1000 }, defs);
+        el('rect', { x: -600, y: -700, width: 1200, height: 1000, fill: `url(#${sid}-g)` }, m);
+        if (S.shading === 'halftone') { const pt = el('pattern', { id: sid + '-dots', patternUnits: 'userSpaceOnUse', width: 4.5, height: 4.5, patternTransform: 'rotate(45)' }, defs); el('circle', { cx: 2.25, cy: 2.25, r: 1.25, style: 'fill:var(--skInk)' }, pt); }
+      }
+      if (piece) {
+        const f = el('filter', { id: sid + '-p', x: '-25%', y: '-25%', width: '150%', height: '150%' }, defs);
+        let src = 'SourceGraphic';
+        if (S.texture === 'rough') { el('feTurbulence', { type: 'fractalNoise', baseFrequency: .05, numOctaves: 2, seed: 7, result: 'n' }, f); el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 3, xChannelSelector: 'R', yChannelSelector: 'G', result: 'r' }, f); src = 'r'; }
+        if (S.line === 'cut') {
+          el('feMorphology', { in: src, operator: 'dilate', radius: 1.7, result: 'e' }, f);
+          el('feFlood', { style: 'flood-color:var(--skSheet)', result: 's' }, f); el('feComposite', { in: 's', in2: 'e', operator: 'in', result: 'b' }, f);
+          el('feOffset', { in: 'e', dx: 2.2, dy: 2.8, result: 'o' }, f); el('feFlood', { 'flood-color': '#0a0e18', 'flood-opacity': .3, result: 'k' }, f); el('feComposite', { in: 'k', in2: 'o', operator: 'in', result: 'd' }, f);
+          const mg = el('feMerge', {}, f); ['d', 'b', src].forEach(n => el('feMergeNode', { in: n }, mg));
+        }
+      }
+      if (inked) {
+        const css = el('style', {}, defs);
+        css.textContent = `.${sid} .sk-ob path,.${sid} .sk-bk path{stroke:var(--skInk);stroke-width:var(--skW);stroke-linejoin:round;stroke-linecap:round;paint-order:stroke;vector-effect:non-scaling-stroke}.${sid} .sk-bk path{stroke-width:calc(var(--skW) * .7)}.${sid} .sk-sh path{stroke:none}`;
+        svg.classList.add(sid); if (opts.front) opts.front.classList.add(sid);
+      }
+    }
     el('rect', { x: -2000, y: -1500, width: 4800, height: 2500, style: 'fill:var(--wall)' });
     const outsideFloor = el('rect', { x: -2000, y: BACK_Y, width: 4800, height: 900, style: 'fill:var(--lineD);opacity:.5' });
     // Everything on the back wall lives on one layer, which travels slower than the people when the camera moves.
-    const backWrap = el('g', {}), setG = {}, skyUsed = tl.order.some(id => tl.ents[id].segs.some(g => { const st = g.f(g.t0); return st && st.sky; }));
+    const backWrap = el('g', S ? Object.assign({ class: 'sk-bk' }, piece ? { filter: `url(#${sid}-p)` } : {}) : {}), setG = {}, skyUsed = tl.order.some(id => tl.ents[id].segs.some(g => { const st = g.f(g.t0); return st && st.sky; }));
     Object.keys(SET_ART).forEach(name => {
       const g = setG[name] = el('g', { opacity: 0, class: 'set', transform: `translate(${MID_X * .28} ${BACK_Y}) scale(.72)` }, backWrap);
       // The far-off sun or moon in the backdrop goes when the film puts its own things in the sky, so there is one sky.
@@ -154,14 +189,16 @@
     const sideR = el('polygon', { style: 'fill:var(--line)' }, room);
     const setSides = (ox, oy, s, cx, cy) => { const P = (x, y) => [cx + ox + (x - cx) * s, cy + oy + (y - cy) * s], a = P(bl, BACK_Y + 2), c = P(br, BACK_Y + 2); sideL.setAttribute('points', `${a[0]},${a[1]} ${a[0] + 7 * s},${a[1]} ${bl - 190},300 ${bl - 200},300`); sideR.setAttribute('points', `${c[0]},${c[1]} ${c[0] - 7 * s},${c[1]} ${br + 190},300 ${br + 200},300`); };
     setSides(0, 0, 1, MID_X, -81);
-    const shadowsG = el('g', {}), world = el('g', {}), backline = svg.querySelector('.backline');
-    const people3d = opts && opts.people3d, frontSvg = opts && opts.front, worldF = frontSvg ? el('g', {}, frontSvg) : world;
+    const shadowsG = el('g', {}), world = el('g', S ? { class: 'sk-ob' } : {}), backline = svg.querySelector('.backline');
+    const people3d = opts && opts.people3d, frontSvg = opts && opts.front, worldF = frontSvg ? el('g', S ? { class: 'sk-ob' } : {}, frontSvg) : world;
     const items = {};
     const icon = (name, parent) => {
       const g = el('g', {}, parent), a = ART[name];
       const real = window.SceneObjects.TRUE_COLOR[name] || {};
-      if (a) a.forEach(([t0, d]) => { const t = TONE[t0] || t0; el('path', { d, style: real[t] ? 'fill:' + real[t] : t === 'A' ? 'fill:var(--acc)' : 'fill:var(--p' + t.toLowerCase() + ')' }, g); });
-      else { el('path', { d: 'M-46 -56H46V0H-46Z', fill: T.c }, g); const tx = el('text', { x: 0, y: -22, 'text-anchor': 'middle', 'font-size': 16, fill: T.i, 'font-weight': 600 }, g); tx.textContent = String(name).slice(0, 12); }
+      if (a) a.forEach(([t0, d]) => { const t = TONE[t0] || t0; el('path', { d, style: real[t] ? 'fill:' + col(real[t]) : t === 'A' ? 'fill:var(--acc)' : 'fill:var(--p' + t.toLowerCase() + ')' }, g); });
+      // The shadow side: the same shapes again, dark or dotted, showing only away from the light (top left).
+      if (a && shaded) { const sh = el('g', { class: 'sk-sh', mask: `url(#${sid}-m)`, style: S.shading === 'halftone' ? 'opacity:.55' : S.shading === 'soft' ? 'opacity:.2' : 'opacity:.3' }, g); a.forEach(([, d]) => el('path', { d, style: S.shading === 'halftone' ? `fill:url(#${sid}-dots)` : 'fill:var(--skInk)' }, sh)); }
+      if (!a) { el('path', { d: 'M-46 -56H46V0H-46Z', fill: T.c }, g); const tx = el('text', { x: 0, y: -22, 'text-anchor': 'middle', 'font-size': 16, fill: T.i, 'font-weight': 600 }, g); tx.textContent = String(name).slice(0, 12); }
       return g;
     };
     // An idea is drawn on a card, so it reads as a picture of the idea, not a thing standing in the place: a sun on a card
@@ -178,7 +215,7 @@
     tl.order.forEach(id => {
       const e = tl.ents[id];
       if (e.type === 'prop') {
-        const g = el('g', { opacity: 0 }, world), under = el('ellipse', { style: 'fill:var(--lineX);opacity:.45' }, g), holder = el('g', {}, g), icons = {};
+        const g = el('g', piece ? { opacity: 0, filter: `url(#${sid}-p)` } : { opacity: 0 }, world), under = el('ellipse', { style: 'fill:var(--lineX);opacity:.45' }, g), holder = el('g', {}, g), icons = {};
         const idea = e.segs.some(sg => { const st = sg.f(sg.t0); return st && st.idea; });
         const add = name => { const ic = idea ? ideaCard(name, holder) : icon(name, holder); ic.setAttribute('opacity', 0); icons[name] = ic; };
         e.segs.forEach(sg => { const st = sg.f(sg.t0); if (st && st.icon && !icons[st.icon]) add(st.icon); if (st && st.fromIcon && !icons[st.fromIcon]) add(st.fromIcon); });
@@ -290,12 +327,15 @@
         worlds.forEach((w, k) => { if (w && k !== bi) w.hide(); });
         if (worlds[bi]) { setWorld(true); const bb = tl.beats[bi]; worlds[bi].update(t - bb.t0, (bb.t1 || tl.end) - bb.t0); return { bi, people: [], ground: Paper.palette(bb.ground).wall }; }
         setWorld(false);
-        const b = tl.beats[bi] || { ground: 'teal', set: 'room' }, p = PAL[b.ground] || PAL.teal;
+        const b = tl.beats[bi] || { ground: 'teal', set: 'room' }, p = palOf(b.ground);
         if (b.ground !== lastGround) {
           lastGround = b.ground;
           const tones = peopleTones(p[0]);
-          for (const target of frontSvg ? [svg, frontSvg] : [svg]) { target.style.setProperty('--wall', p[0]); target.style.setProperty('--line', p[1]); target.style.setProperty('--lineD', p[2]); target.style.setProperty('--lineX', hexMix(p[2], tones[0], .4)); target.style.setProperty('--lineP', hexMix(p[0], p[1], .62)); target.style.setProperty('--acc', ACCENT[b.ground] || ACCENT.teal); target.style.setProperty('--sheet', hexMix(p[0], '#f3e7cc', .78)); target.style.setProperty('--pd', tones[0]); target.style.setProperty('--pm', tones[1]); target.style.setProperty('--pp', tones[2]); }
+          for (const target of frontSvg ? [svg, frontSvg] : [svg]) { target.style.setProperty('--wall', p[0]); target.style.setProperty('--line', p[1]); target.style.setProperty('--lineD', p[2]); target.style.setProperty('--lineX', hexMix(p[2], tones[0], .4)); target.style.setProperty('--lineP', hexMix(p[0], p[1], .62)); target.style.setProperty('--acc', accOf(b.ground)); target.style.setProperty('--sheet', hexMix(p[0], '#f3e7cc', .78)); target.style.setProperty('--pd', tones[0]); target.style.setProperty('--pm', tones[1]); target.style.setProperty('--pp', tones[2]); }
+          // The style's ink and cut edge, also on the box round the people, whose edge uses them.
+          if (S) for (const target of [svg, frontSvg, svg.parentNode].filter(Boolean)) { target.style.setProperty('--skInk', hexMix(p[0], '#05080e', .8)); target.style.setProperty('--skSheet', hexMix(p[0], '#f3e7cc', .82)); }
         }
+        if (inked) { const w = svg.clientWidth || 1000, k = (w / (S.line === 'fine' ? 420 : 270)).toFixed(2) + 'px'; if (svg.style.getPropertyValue('--skW') !== k) for (const target of [svg, frontSvg].filter(Boolean)) target.style.setProperty('--skW', k); }
         Object.keys(setG).forEach(k => setG[k].setAttribute('opacity', k === b.set ? 1 : 0));
         room.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);
         const outsideNow = b.set === 'street' && tl.decorOut; decorG.setAttribute('opacity', (INDOOR[b.set] || b.set === 'street') && !outsideNow ? 1 : 0); decorOutG.setAttribute('opacity', outsideNow ? 1 : 0); backline.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);
@@ -335,7 +375,7 @@
             it.g.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
             it.g.setAttribute('opacity', s.op === undefined ? 1 : s.op);
             it.holder.setAttribute('transform', `rotate(${rt.toFixed(1)}) scale(${(kk * (s.flip || 1)).toFixed(3)} ${kk.toFixed(3)}) translate(0 ${oy2})`);
-            if (it.under) { const onFloor = !s.held && !(y > .02) && !s.idea; it.under.setAttribute('display', onFloor ? '' : 'none'); if (onFloor) { it.under.setAttribute('rx', (sz * 46).toFixed(1)); it.under.setAttribute('ry', (sz * 6).toFixed(1)); } }
+            if (it.under) { const onFloor = !s.held && !(y > .02) && !s.idea && !(S && S.line === 'cut'); it.under.setAttribute('display', onFloor ? '' : 'none'); if (onFloor) { it.under.setAttribute('rx', (sz * 46).toFixed(1)); it.under.setAttribute('ry', (sz * 6).toFixed(1)); } }
             SHOW_ICON(it, s); depths.push([id, dd]); spots[id] = { x: q[0], d: dd, held: !!s.held };
           } else if (e.type === 'bar') {
             const h = s.value * 2.3, q = proj(s.x, 0, .3);

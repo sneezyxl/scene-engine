@@ -7,7 +7,7 @@
 <script src="kit_wardrobe.js?v=6"></script>
 <script src="kit_objects.js?v=11"></script>
 <script src="kit_core.js?v=34"></script>
-<script src="kit_paper.js?v=31"></script>
+<script src="kit_paper.js?v=32"></script>
 <script>
 const K=SceneKit;const q=new URLSearchParams(location.search);const ground=q.get('ground')||'teal';
 function cell(host,script,t,cx){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');const tl=K.compile(script);const P=PaperKit.create(s,tl);P.draw(t);const px=tl.stateOf(tl.ents.p,t).pose.root;const W=160,H=240,floor=72-118*px[2];s.setAttribute('viewBox',`${(cx!==undefined?cx:(400+(px[0]*100-400)*(1-.28*px[2])))-W/2} ${floor-H+14} ${W} ${H}`);host.appendChild(s);return tl}

@@ -38,6 +38,7 @@
         "clothes": { "type": "string", "maxLength": 40 },
         "decor": { "type": "array", "items": { "type": "string", "maxLength": 40 }, "maxItems": 12 },
         "cast": { "type": "array", "items": { "$ref": "#/$defs/person" }, "minItems": 1, "maxItems": 4, "description": "Up to four people; more are not shown." },
+        "style": { "$ref": "#/$defs/style" },
         "tone": { "$ref": "#/$defs/tone" },
         "tone_changes": {
           "type": "array", "maxItems": 6, "description": "Change the tone part-way, such as night falling: each change cross-fades in as that spoken line starts.",
@@ -45,6 +46,7 @@
         }
       }
     },
+    "style": { "enum": ["plain", "picture_book", "comic", "cutout", "cel"], "description": "How the whole film is drawn: its palette, lines, shading, texture and timing. Leave it out for the usual look; plain changes nothing." },
     "tone": { "enum": ["plain", "warm", "cool", "dusk", "night", "faded", "vivid", "dream", "print", "blueprint", "noir"], "description": "The colour grade over the whole picture. Leave it out for the usual look; plain changes nothing." },
     "person": {
       "type": "object",

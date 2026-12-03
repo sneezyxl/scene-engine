@@ -1,0 +1,33 @@
+{
+ "question": "How does a text message reach someone on the other side of the world?",
+ "form": {
+  "story": "journey",
+  "title": "A text around the world",
+  "answer": "Your phone sends the message through connected networks that carry it to the recipient’s phone, even across the world.",
+  "set": "city",
+  "ground": "navy",
+  "conclusion": "Far away, still connected",
+  "word": "NETWORK",
+  "address": "Sam",
+  "say": [
+   "You press send, and your phone transmits the message.",
+   "It enters your provider’s network through a nearby connection.",
+   "Connected networks offer many routes, including cables crossing oceans.",
+   "Together, these connections form a NETWORK.",
+   "Equipment along the way forwards it toward Sam’s phone.",
+   "Each stop usually takes a fraction of a second.",
+   "Sam’s phone receives it, though delivery sometimes takes longer."
+  ],
+  "style": "cutout"
+ },
+ "voice": [
+  3.1,
+  3.1,
+  4.5,
+  2.66,
+  2.94,
+  2.83,
+  3.8
+ ],
+ "note": "Hand-written from runs/t_text: the same form drawn in the paper cut-out style (\"style\": \"cutout\"), with its narration timing, so the frame checks cover that look."
+}

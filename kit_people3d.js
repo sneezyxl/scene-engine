@@ -255,7 +255,7 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
         const T = tonesFor(ground);
         gl.uniform1f(u.uShade, 1);
         gl.uniform1i(u.uShadeKind, look ? { halftone: 1, soft: 2, cel: 3 }[look.shading] || 0 : 0);
-        gl.uniform1f(u.uInk, look ? { ink: .3, fine: .17 }[look.line] || 0 : 0); gl.uniform3fv(u.uInkC, mix(hex(ground), INK, .8)); gl.uniform1f(u.uDot, 5 * Math.min(window.devicePixelRatio || 1, 2));
+        gl.uniform1f(u.uInk, look ? { ink: .3, fine: .17, pale: .17 }[look.line] || 0 : 0); gl.uniform3fv(u.uInkC, look && look.line === 'pale' && window.SceneStyle ? hex(window.SceneStyle.ink(ground, look)) : mix(hex(ground), INK, .8)); gl.uniform1f(u.uDot, 5 * Math.min(window.devicePixelRatio || 1, 2));
         send();
         for (const person of people) {
           if (!have[(person.dress || {}).gender === 'f' ? 'f' : 'm']) { need([(person.dress || {}).gender]); continue; }

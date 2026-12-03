@@ -64,10 +64,13 @@
     const fill = { P: tones.pp, M: tones.pm, D: tones.pd, A: tones.acc }, soft = { P: tones.lineP, M: tones.lineD, D: tones.lineX, A: tones.line };
     const NIGHT = '#05070f', dk = c => hx(c, NIGHT, .5), nightT = { wall: dk(tones.wall), line: dk(tones.line), lineD: dk(tones.lineD), lineX: dk(tones.lineX), lineP: dk(tones.lineP) };
     const softN = { P: nightT.lineP, M: nightT.lineD, D: nightT.lineX, A: nightT.line }, fillN = { P: hx(tones.pp, NIGHT, .66), M: hx(tones.pm, NIGHT, .45), D: hx(tones.pd, NIGHT, .35), A: hx(tones.acc, NIGHT, .35) };
-    const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
     back.innerHTML = ''; front.innerHTML = '';
+    // The style (kit_style.js), when the film has one: colours go through its palette, items take its shading and edge.
+    const ST = layers.style && root.SceneStyle && !root.SceneStyle.plain(layers.style) ? root.SceneStyle.dress(back, layers.style, { also: [front] }) : null, PAINTED = { fill: 1, stroke: 1 };
+    if (ST) ST.ground(tones.wall);
+    const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, ST && PAINTED[k] ? ST.paint(attrs[k]) : attrs[k]); if (parent) parent.appendChild(n); return n; };
     const net = tones.pd, g1 = el('g', {}, back), g2 = el('g', {}, back), g3 = el('g', {}, back), g4 = el('g', {}, back), f1 = el('g', {}, front), f2 = el('g', {}, front), f3 = el('g', {}, front), f4 = el('g', {}, front);
-    const art = (parent, name, x, y, k, map, flip) => { const g = el('g', { transform: `translate(${x} ${y}) scale(${k * (flip || 1)} ${k})` }, parent); (ART[name] || []).forEach(([t, d]) => el('path', { d, fill: (map || fill)[TONE[t] || t] || tones.pm }, g)); return g; };
+    const art = (parent, name, x, y, k, map, flip) => { const g = el('g', Object.assign({ transform: `translate(${x} ${y}) scale(${k * (flip || 1)} ${k})` }, ST && ST.piece ? { filter: ST.piece } : {}), parent); (ART[name] || []).forEach(([t, d]) => el('path', { d, fill: (map || fill)[TONE[t] || t] || tones.pm }, g)); if (ST && ST.shade && ART[name]) ST.shade(g, ART[name].map(a => a[1])); return g; };
     const rocketArt = (parent, shape) => { const g = el('g', {}, parent), flame = el('path', { d: 'M-44 -6L-74 0L-44 6Z', fill: tones.pp }, g); (shape || ROCKET).forEach(([t, d]) => el('path', { d, fill: t === 'D' ? hx(tones.acc, '#000000', .42) : fill[t] }, g)); return { g, flame }; };
     const shadow = (parent, x, y, rx, ry, c) => el('ellipse', { cx: x, cy: y, rx, ry, fill: c, opacity: .55 }, parent);
     const room = (g, T, map, things) => {
@@ -200,6 +203,7 @@
         const scr = api._scr || [400, -100]; return layers.moves.emerge({ x: scr[0], y: scr[1], w: 13 }, couchCam, ease(span(t, T.s4 + .15, T.zoomOut)));
       },
       draw(t) {
+        if (ST) ST.size();
         t = clamp(t, 0, T.end);
         const sect = t < T.s2 ? 1 : t < T.tun ? 2 : t < T.s4 ? 3 : 4;
         [[g1, f1, 1], [g2, f2, 2], [g3, f3, 3], [g4, f4, 4]].forEach(([g, f, n]) => { g.setAttribute('display', sect === n ? '' : 'none'); f.setAttribute('display', sect === n ? '' : 'none'); });

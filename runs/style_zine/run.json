@@ -1,0 +1,70 @@
+{
+ "question": "How does a restaurant order get from your table to your plate?",
+ "form": {
+  "story": "people",
+  "title": "From Order to Plate",
+  "answer": "A waiter takes your order, sends it to the kitchen, and brings your meal after the chef prepares it.",
+  "set": "cafe",
+  "ground": "ochre",
+  "conclusion": "Order becomes dinner",
+  "cast": [
+   {
+    "id": "guest"
+   },
+   {
+    "id": "waiter",
+    "role": "waiter"
+   },
+   {
+    "id": "chef",
+    "role": "chef"
+   }
+  ],
+  "beats": [
+   {
+    "say": "You tell the waiter what you would like, including any allergies or changes.",
+    "who": "guest",
+    "does": "talk"
+   },
+   {
+    "say": "The waiter records your order and sends it to the kitchen.",
+    "who": "waiter",
+    "does": "type"
+   },
+   {
+    "say": "The chef reads the order, including your requests.",
+    "who": "chef",
+    "does": "hold",
+    "thing": "document"
+   },
+   {
+    "say": "The chef prepares and cooks the food as needed.",
+    "who": "chef",
+    "does": "hold",
+    "thing": "pot"
+   },
+   {
+    "say": "The chef puts your meal on a plate, ready for service.",
+    "who": "chef",
+    "does": "hold",
+    "thing": "plate"
+   },
+   {
+    "say": "The waiter checks the dish against your order and brings it to you.",
+    "who": "waiter",
+    "does": "hold",
+    "thing": "plate"
+   }
+  ],
+  "style": "zine"
+ },
+ "voice": [
+  4.3,
+  2.9,
+  3.1,
+  2.41,
+  3.3,
+  3.3
+ ],
+ "note": "Hand-written from runs/t_order: the same form drawn in the print zine style (\"style\": \"zine\"), with its narration timing, so the frame checks cover that look."
+}

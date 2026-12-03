@@ -544,5 +544,47 @@
   "label": "How does a restaurant order get from your table to your plate? (cel style)",
   "kind": "scene",
   "ok": true
+ },
+ {
+  "id": "style_noir",
+  "label": "How does a refrigerator keep food cold? (noir ink style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_blueprint",
+  "label": "How does a bicycle stay upright when it moves? (blueprint style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_zine",
+  "label": "How does a restaurant order get from your table to your plate? (print zine style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_vintage",
+  "label": "How do brakes stop a car? (vintage print style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_glow",
+  "label": "Why does coffee keep you awake? (glow style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_follow_comic",
+  "label": "Why does a cup of tea go cold if you leave it? (comic style)",
+  "kind": "follow",
+  "ok": true
+ },
+ {
+  "id": "style_journey_cutout",
+  "label": "How does a text message reach someone on the other side of the world? (paper cut-out style)",
+  "kind": "journey",
+  "ok": true
  }
 ]

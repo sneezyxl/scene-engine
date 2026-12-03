@@ -201,6 +201,10 @@ Or give it your own form as data: `<scene-player><script type="application/json"
 
    ![A storm and a plane, before and after: the lightning and the sun used to stand on the grass at chest height and the plane sat on the field; now they are up in the sky](docs/sky.jpg)
 
+   Some pictures are ideas, not things: a clock for "a gap in time", a sun for "light", a bolt for "electricity". A form marks those steps `"idea": true`, and they are drawn on a dark card instead of standing in the place, so they never go up into the sky or stand on the grass, and they never decide whether the film is indoors. Indoors, the sky's own things (sun, moon, star, rain cloud, lightning) are ideas anyway, since there is no sky for them to be in, and in a comparison they always are.
+
+   ![Three films, before and after: a storm's sun and clock, lightning compared with thunder, and a moon in a sleep film used to be drawn as things in the scene, the moon even taking the bedroom outdoors; now each is an idea on a card](docs/ideas.jpg)
+
 ## Folder layout
 
 | Path | Contents |

@@ -8,11 +8,15 @@
 
   function compare(f) {
     const a = f.a || {}, b = f.b || {}, beats = [];
-    beats.push({ say: say(f, 0), do: [['enter', HOST, 12, 'middle', f.clothes], ['show', 'a', a.picture, 36, 0, 'large', 'middle'], ['show', 'b', b.picture, 68, 0, 'large', 'middle'], ['label', 'a', short(a.name, 28)], ['label', 'b', short(b.name, 28)]] });
+    // Two things side by side stand on the ground. A side that stands for an idea is a card held up beside them instead, and
+    // the sky's own things are always ideas here: lightning standing on the grass at the size of a person can't be the real thing.
+    const ia = ideaOf(a, true), ib = ideaOf(b, true), side = (id, p, x, idea) => idea ? ['show', id, p, x, 22, 'large', 'middle', 'idea'] : ['show', id, p, x, 0, 'large', 'middle'];
+    beats.push({ say: say(f, 0), do: [['enter', HOST, 12, 'middle', f.clothes], side('a', a.picture, 36, ia), side('b', b.picture, 68, ib), ['label', 'a', short(a.name, 28)], ['label', 'b', short(b.name, 28)]] });
     beats.push({ say: say(f, 1), do: [['point', HOST, 'a'], ['shake', 'a'], ['label', 'a', short(a.note || a.name, 34)]], camera: 'a', cut: true });
     beats.push({ say: say(f, 2), do: [['act', HOST, 'talk'], ['shake', 'b'], ['label', 'b', short(b.note || b.name, 34)]], camera: 'b', cut: true });
     if (f.test === 'bars') beats.push({ say: say(f, 3), do: [['hide', 'a'], ['hide', 'b'], ['bar', 'va', 36, +f.a_value || 50, short(a.name, 16)], ['bar', 'vb', 68, +f.b_value || 50, short(b.name, 16)], ['rest', HOST]] });
-    else beats.push({ say: say(f, 3), do: [['rise', 'a', 70], ['rise', 'b', 70], ['drop', 'a'], ['drop', 'b'], ['rest', HOST]] });
+    // The drop test is for things. An idea can't be dropped, so it is shaken instead.
+    else beats.push({ say: say(f, 3), do: [...(ia ? [['shake', 'a']] : [['rise', 'a', 70], ['drop', 'a']]), ...(ib ? [['shake', 'b']] : [['rise', 'b', 70], ['drop', 'b']]), ['rest', HOST]] });
     beats.push({ say: say(f, 4), do: [['walk', HOST, 22, 'front'], ['think', HOST], ['text', 'end', 52, 76, short(f.conclusion, 34)]] });
     return beats;
   }
@@ -33,19 +37,23 @@
   // One thing turns into the next, close up, with cuts between shots. The last shot steps back and shows the whole chain in a row.
   // Outdoors, a step that lives in the sky (lightning, the sun, a plane) happens up in the sky, far off, and the first step on
   // the ground comes in from under it towards the person. Indoors there is no sky, so every step turns into the next in one place.
+  // A step that stands for an idea (a clock for "a gap in time", a sun indoors for light) is an idea card in that same place, not a
+  // thing in the world, so it never goes up into the sky or stands in the room. A thing and an idea fade across rather than morph.
   const GESTURE = [['point'], ['act', 'talk'], ['think'], ['act', 'reach'], ['shrug']];
   function chain(f) {
     const steps = (f.steps || []).slice(0, 5), n = Math.max(1, steps.length);
     const build = outdoors => {
-      const beats = [], shown = {};
+      const beats = [], shown = {}, ideas = steps.map((st, i) => ideaOf(st, !outdoors[i]));
       let last = null;
       steps.forEach((step, i) => {
-        const acts = [], id = outdoors[i] && skyThing(step.picture) ? 'k' : 's', lastWas = last;
+        const acts = [], id = ideas[i] ? 'i' : outdoors[i] && skyThing(step.picture) ? 'k' : 's', lastWas = last, other = { i: 's', s: 'i' }[id];
         if (i === 0) acts.push(['enter', HOST, 16, 'front', f.clothes]);
         // The sky steps back (smaller, its name gone) for the first step that comes down from it, then the story is on the ground.
-        if (id === 's' && last === 's' && shown.k) { acts.push(['hide', 'k']); delete shown.k; }
+        if (id !== 'k' && last !== 'k' && shown.k) { acts.push(['hide', 'k']); delete shown.k; }
+        if (shown[other]) { acts.push(['hide', other]); delete shown[other]; }
         if (shown[id]) acts.push(['morph', id, step.picture]);
         else if (id === 'k') acts.push(['show', 'k', step.picture, 78, 69, 'medium', 'back', 'sky']);
+        else if (id === 'i') { if (last === 'k') acts.push(['shrink', 'k'], ['move', 'k', 90, 76]); acts.push(['show', 'i', step.picture, 58, 24, 'large', 'middle', 'idea']); }
         else if (last === 'k') acts.push(['shrink', 'k'], ['move', 'k', 90, 76], ['show', 's', step.picture, 78, 24, 'large', 'middle'], ['move', 's', 56, 24]);
         else acts.push(['show', 's', step.picture, 58, 24, 'large', 'middle']);
         shown[id] = true; last = id;
@@ -55,7 +63,7 @@
         const from = id === 's' && shown.k && lastWas === 'k' ? 'k,' : '';
         beats.push({ say: say(f, i), do: acts, camera: from + (i % 2 === 0 ? id : id + ',' + HOST), cut: i > 0 && i % 2 === 0 });
       });
-      const row = steps.map((st, i) => { const x = n === 1 ? 50 : 14 + i * (72 / (n - 1)); return [['show', 'r' + i, st.picture, Math.round(x), 30, 'small', 'back'], i ? ['arrow', 'ra' + i, Math.round(x - 36 / Math.max(1, n - 1)) - 1, 37, 'right', '', .5] : null].filter(Boolean); }).flat();
+      const row = steps.map((st, i) => { const x = n === 1 ? 50 : 14 + i * (72 / (n - 1)); return [['show', 'r' + i, st.picture, Math.round(x), 30, 'small', 'back'].concat(ideas[i] ? ['idea'] : []), i ? ['arrow', 'ra' + i, Math.round(x - 36 / Math.max(1, n - 1)) - 1, 37, 'right', '', .5] : null].filter(Boolean); }).flat();
       beats.push({ say: say(f, steps.length), do: [...Object.keys(shown).map(id => ['hide', id]), ...row, ['walk', HOST, 86, 'front'], ['text', 'end', 50, 80, short(f.conclusion, 34)]], camera: 'wide', cut: true });
       return beats;
     };
@@ -65,6 +73,9 @@
   }
   // Which beats the film will stage outdoors, asked of the engine so the shape and the set never disagree.
   const skyThing = p => !!(root.SceneObjects && root.SceneObjects.SKY[p]);
+  // Whether a step or side stands for an idea. The form can say so either way; otherwise the sky's own things are ideas
+  // wherever there is no sky for them to be in.
+  const ideaOf = (thing, noSky) => thing.idea === true || (thing.idea !== false && noSky && !!root.SceneObjects && root.SceneObjects.SKY[thing.picture] === 'nature');
   const outdoorBeats = (f, beats) => { const K = root.SceneKit; if (!K || !K.setsFor) return []; return K.setsFor({ set: f.set || f.place || 'room', beats }).map(s => s === 'outside' || s === 'street'); };
   // People doing things in a place. The model says who does what, in order. Where they stand, what they bring and how the camera follows are decided here.
   const SLOTS_X = { 1: [34], 2: [24, 70], 3: [18, 50, 82], 4: [14, 38, 62, 86] }, SLOT_D = ['middle', 'front', 'back', 'middle'], TO = { left: 22, center: 50, right: 78 };
@@ -138,7 +149,7 @@
     // Attack and defence: inside the body when that world is approved, otherwise people acting it out.
     defense(f, steps) { return steps.some(s => s.world) ? P.inside(f, steps) : P.analogy(f, steps); },
     cause(f, steps) { return chain(Object.assign({}, f, { steps, say: sayOf(f, steps).concat(str((f.close || {}).say)) })); },
-    compare(f, steps) { const a = steps[0] || {}, b = steps[1] || {}, v = Array.isArray(f.values) ? f.values : []; return compare(Object.assign({}, f, { a: { picture: a.picture, name: a.name, note: a.note }, b: { picture: b.picture, name: b.name, note: b.note }, test: v.length >= 2 ? 'bars' : 'drop', a_value: v[0], b_value: v[1], say: [str((f.hook || {}).say) || str(a.say), str(a.say), str(b.say), str((steps[2] || {}).say) || '', str((f.close || {}).say)] })); },
+    compare(f, steps) { const a = steps[0] || {}, b = steps[1] || {}, v = Array.isArray(f.values) ? f.values : []; return compare(Object.assign({}, f, { a: { picture: a.picture, name: a.name, note: a.note, idea: a.idea }, b: { picture: b.picture, name: b.name, note: b.note, idea: b.idea }, test: v.length >= 2 ? 'bars' : 'drop', a_value: v[0], b_value: v[1], say: [str((f.hook || {}).say) || str(a.say), str(a.say), str(b.say), str((steps[2] || {}).say) || '', str((f.close || {}).say)] })); },
     // Sizes, smallest first: each new thing arrives big, and everything before it shrinks to its true share and steps aside, so they are always seen together.
     scale(f, steps) { const n = Math.max(2, Math.min(5, steps.length)), v = Array.isArray(f.values) ? f.values.map(Number) : [], beats = [], big = 1.9;
       const rel = (k, i) => v[k] > 0 && v[i] > 0 ? Math.max(.12, Math.min(1, v[k] / v[i])) : Math.pow(.35, i - k);
@@ -188,7 +199,7 @@
     (out.beats || []).forEach(b => { if (b.ground) b.ground = out.ground; });
     // New furnishings, drawn from the kind of place the scene is, not picked piece by piece.
     const O = root.SceneObjects, pictures = [];
-    (out.beats || []).forEach(b => (b.do || []).forEach(a => { if (a[0] === 'show') pictures.push(a[2]); }));
+    (out.beats || []).forEach(b => (b.do || []).forEach(a => { if (a[0] === 'show' && a[7] !== 'idea') pictures.push(a[2]); }));
     const outdoor = pictures.some(p => (O.INFO[p] || [])[2] === 'out' && p !== 'tree') || out.set === 'outside' || out.set === 'street' || (O.PLACES[out.set] && O.PLACES[out.set].base === 'street');
     const hint = O.placeFor(pictures), namedIn = O.PLACES[out.set] && out.place !== null ? out.set : null;
     const place = namedIn || (hint && O.PLACES[hint].base === (outdoor ? 'street' : 'room') ? hint : pick(outdoor ? ['street', 'park', 'city', 'farm'] : ['living', 'office', 'classroom', 'kitchen', 'bedroom', 'cafe']));

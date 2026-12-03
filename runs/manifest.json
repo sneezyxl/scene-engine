@@ -514,5 +514,11 @@
   "label": "Why do we see lightning before we hear thunder? (outdoors)",
   "kind": "scene",
   "ok": true
+ },
+ {
+  "id": "idea_storm",
+  "label": "Why do we see lightning before we hear thunder? (ideas on cards)",
+  "kind": "scene",
+  "ok": true
  }
 ]

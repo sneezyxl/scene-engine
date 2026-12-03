@@ -24,6 +24,7 @@
     "lines": { "type": "array", "items": { "$ref": "#/$defs/line" }, "minItems": 1, "maxItems": 10, "description": "One spoken line per beat, in order." },
     "name": { "type": "string", "maxLength": 60, "description": "A short on-screen label; about 24 to 40 characters are shown." },
     "picture": { "type": "string", "minLength": 1, "maxLength": 40, "description": "A picture name the engine can draw, such as kettle, gear or flame. tools/loop.cjs --show-prompt lists all of them." },
+    "idea": { "type": "boolean", "description": "true when the picture stands for an idea instead of being the real thing in the place, such as a clock for a gap in time or a sun for light. It is drawn on a card, not in the scene. Indoors, sun, moon, star, raincloud and bolt are ideas unless this is false." },
     "common": {
       "type": "object",
       "properties": {
@@ -88,7 +89,7 @@
       "allOf": [{ "$ref": "#/$defs/common" }],
       "required": ["steps", "say"],
       "properties": {
-        "steps": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "object", "required": ["picture", "name"], "properties": { "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" } } } },
+        "steps": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "object", "required": ["picture", "name"], "properties": { "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" }, "idea": { "$ref": "#/$defs/idea" } } } },
         "say": { "$ref": "#/$defs/lines" }
       }
     },
@@ -109,7 +110,7 @@
     },
     "side": {
       "type": "object",
-      "properties": { "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" }, "note": { "$ref": "#/$defs/name" } }
+      "properties": { "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" }, "note": { "$ref": "#/$defs/name" }, "idea": { "$ref": "#/$defs/idea" } }
     },
     "forces": {
       "description": "The forces on one object, as arrows: up to four.",
@@ -164,7 +165,7 @@
         "accurate": { "type": "boolean" },
         "thing": { "type": "string", "maxLength": 40 },
         "key": { "type": "integer", "minimum": 0 },
-        "steps": { "type": "array", "maxItems": 8, "items": { "type": "object", "properties": { "say": { "$ref": "#/$defs/line" }, "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" }, "world": { "type": "string", "maxLength": 24 }, "verb": { "type": "string", "maxLength": 24 }, "a": { "type": "string", "maxLength": 24 }, "b": { "type": "string", "maxLength": 24 }, "who": { "type": "string", "maxLength": 24 }, "dir": { "type": "string", "maxLength": 12 } } } },
+        "steps": { "type": "array", "maxItems": 8, "items": { "type": "object", "properties": { "say": { "$ref": "#/$defs/line" }, "picture": { "$ref": "#/$defs/picture" }, "name": { "$ref": "#/$defs/name" }, "idea": { "$ref": "#/$defs/idea" }, "world": { "type": "string", "maxLength": 24 }, "verb": { "type": "string", "maxLength": 24 }, "a": { "type": "string", "maxLength": 24 }, "b": { "type": "string", "maxLength": 24 }, "who": { "type": "string", "maxLength": 24 }, "dir": { "type": "string", "maxLength": 12 } } } },
         "values": { "type": "array", "maxItems": 8 },
         "analogy": {
           "type": "object",

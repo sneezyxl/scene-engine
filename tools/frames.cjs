@@ -29,8 +29,8 @@ function framesOf(root) {
   const list = [];
   for (const t of TIMES) for (const page of C.pagesFor(root, t).filter(p => !SHOWCASE.test(p))) {
     const [file, rest = ''] = page.split('?'), q = new URLSearchParams(rest.split('#')[0]);
-    const name = [file.replace('.html', ''), q.get('run') || (page.includes('#form=') ? 'form' : 'default'), q.has('embed') ? 'embed' : '', 't' + t].filter(Boolean).join('_');
-    list.push({ name, page });
+    const name = [file.replace('.html', ''), q.get('run') || (page.includes('#form=') ? 'form' : 'default'), q.has('embed') ? 'embed' : '', 't' + (q.get('t') || t)].filter(Boolean).join('_');
+    if (!list.some(f => f.name === name)) list.push({ name, page });
   }
   return list;
 }

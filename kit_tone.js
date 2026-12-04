@@ -20,7 +20,9 @@
     dream: { tint: [1.03, .98, 1.05], sat: .85, lift: .08, glow: .65, glowAt: .55, glowSize: .02, vignette: .15 },
     print: { duo: ['#1d2a44', '#f4ead2'], duoAmt: 1, contrast: 1.4, crush: .04, grain: .3 },
     blueprint: { duo: ['#0f2f63', '#dbe9ff'], duoAmt: 1, contrast: 1.1, vignette: .3 },
-    noir: { sat: 0, contrast: 1.35, crush: .05, vignette: .6, grain: .35 }
+    noir: { sat: 0, contrast: 1.35, crush: .05, vignette: .6, grain: .35 },
+    // Noir's contrast and dark edge, keeping colour: for a drawing that has already gone grey but for one red.
+    stark: { contrast: 1.3, crush: .05, vignette: .6, grain: .35 }
   };
   const NAMES = Object.keys(PRESETS), FADE = .8;
   const mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
@@ -44,19 +46,21 @@
 
   /* When each tone plays. form.tone is the tone from the start; form.tone_changes switch it from a spoken line on
      ({ from: 3, tone: "night" } means from the third spoken line). lineAt(n) is when line n starts, or null if the film
-     has no such line. pin, from ?tone= in the address, overrides the form for the whole film. */
-  function plan(form, lineAt, pin, house) {
+     has no such line. pin, from ?tone= in the address, overrides the form for the whole film. cuts: tones that switch
+     at a time with no fade, [{ t, name }], brought by a change of style (kit_style.js). */
+  function plan(form, lineAt, pin, house, cuts) {
     form = form || {};
     const first = PRESETS[pin] ? pin : PRESETS[form.tone] ? form.tone : null, steps = [];
     if (!PRESETS[pin]) for (const c of Array.isArray(form.tone_changes) ? form.tone_changes.slice(0, 6) : []) {
       const t = c && PRESETS[c.tone] && Number.isInteger(c.from) ? lineAt(c.from) : null;
       if (t !== null && t !== undefined && isFinite(t)) steps.push({ t: +t, name: c.tone });
     }
+    if (!PRESETS[pin]) for (const c of Array.isArray(cuts) ? cuts : []) if (c && PRESETS[c.name] && isFinite(c.t)) steps.push({ t: +c.t, name: c.name, cut: true });
     steps.sort((a, b) => a.t - b.t);
     const base = full(first || 'plain', house), tones = steps.map(s => full(s.name, house));
     return t => {
       let cur = base;
-      for (let i = 0; i < steps.length; i++) { if (t < steps[i].t) break; cur = blend(cur, tones[i], ease(Math.min(1, (t - steps[i].t) / FADE))); }
+      for (let i = 0; i < steps.length; i++) { if (t < steps[i].t) break; cur = steps[i].cut ? tones[i] : blend(cur, tones[i], ease(Math.min(1, (t - steps[i].t) / FADE))); }
       return cur;
     };
   }

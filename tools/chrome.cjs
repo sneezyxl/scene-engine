@@ -86,9 +86,10 @@ async function draw(B, url, limit, opt = {}) {
 // Every page and working film in a checkout, frozen at time t (seconds), plus the embed and a form passed in the address.
 function pagesFor(root, t = 2) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'runs/manifest.json'), 'utf8')).filter(r => r.ok);
-  const PAGE = { scene: id => `kit.html?run=${id}&t=${t}`, follow: id => `follow.html?run=${id}&t=${t}`, journey: id => `journey.html?run=${id}&t=${t}` };
+  const PAGE = { scene: (id, at) => `kit.html?run=${id}&t=${at}`, follow: (id, at) => `follow.html?run=${id}&t=${at}`, journey: (id, at) => `journey.html?run=${id}&t=${at}` };
   const pages = ['flat3d.html', 'places.html', 'look.html', 'hold.html', 'people_sheet.html', `journey.html?t=${t}`];
-  for (const r of manifest) if (PAGE[r.kind] && fs.existsSync(path.join(root, 'runs', r.id, 'run.json'))) pages.push(PAGE[r.kind](r.id));
+  // A run can ask to be drawn at more times as well ("at": [18] in the manifest), such as after it changes style.
+  for (const r of manifest) if (PAGE[r.kind] && fs.existsSync(path.join(root, 'runs', r.id, 'run.json'))) for (const at of [t].concat(Array.isArray(r.at) ? r.at.filter(x => x !== t) : [])) pages.push(PAGE[r.kind](r.id, at));
   const brakes = path.join(root, 'runs/n_brakes/run.json');
   pages.push(`follow.html?run=k_tea&t=${t}&embed=1`);
   if (fs.existsSync(brakes)) { const b = JSON.parse(fs.readFileSync(brakes, 'utf8')); pages.push(`kit.html?t=${t}&embed=1#form=` + Buffer.from(JSON.stringify({ question: b.question, form: b.form })).toString('base64url')); }

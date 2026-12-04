@@ -251,12 +251,37 @@
   "show": true,
   "marks": []
  },
+ "style_noir_red": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
  "style_picture_book": {
   "score": 100,
   "show": true,
   "marks": []
  },
+ "style_sketch": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_switch": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_switch_noir_red": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
  "style_vintage": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_woodcut": {
   "score": 100,
   "show": true,
   "marks": []

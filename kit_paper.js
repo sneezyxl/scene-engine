@@ -101,9 +101,11 @@
   const Paper = window.PaperKit = {};
   // The film's style (kit_style.js): its palette changes every colour here at the source, so people, sets and objects stay one family.
   const SS = window.SceneStyle;
-  let STYLE = null;
-  const col = h => (SS && STYLE ? SS.colour(h, STYLE) : h);
-  const palOf = name => (PAL[name] || PAL.teal).map(col), accOf = name => col(ACCENT[name] || ACCENT.teal);
+  // A film that changes style has one drawing per style; each puts its own style back here when it draws.
+  let STYLE = null, active = null;
+  const col = (h, keep) => (SS && STYLE ? SS.colour(h, STYLE, keep) : h);
+  // A spot palette's accent is its one red.
+  const palOf = name => (PAL[name] || PAL.teal).map(h => col(h)), accOf = name => (STYLE && STYLE.palette === 'spot' ? SS.KEEP : col(ACCENT[name] || ACCENT.teal));
   const hexMix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   // People are cut from tints of the ground itself, so the picture stays one family of colour and only props stand out.
   function peopleTones(ground) {
@@ -144,6 +146,7 @@
         const m = el('mask', { id: sid + '-m', maskUnits: 'userSpaceOnUse', maskContentUnits: 'userSpaceOnUse', x: -600, y: -700, width: 1200, height: 1000 }, defs);
         el('rect', { x: -600, y: -700, width: 1200, height: 1000, fill: `url(#${sid}-g)` }, m);
         if (S.shading === 'halftone') { const pt = el('pattern', { id: sid + '-dots', patternUnits: 'userSpaceOnUse', width: 4.5, height: 4.5, patternTransform: 'rotate(45)' }, defs); el('circle', { cx: 2.25, cy: 2.25, r: 1.25, style: 'fill:var(--skInk)' }, pt); }
+        if (S.shading === 'hatch') { const pt = el('pattern', { id: sid + '-dots', patternUnits: 'userSpaceOnUse', width: 4, height: 4, patternTransform: 'rotate(-40)' }, defs); el('rect', { x: 0, y: 0, width: 1.1, height: 4, style: 'fill:var(--skInk)' }, pt); }
       }
       if (piece) {
         const f = el('filter', { id: sid + '-p', x: '-25%', y: '-25%', width: '150%', height: '150%' }, defs);
@@ -197,7 +200,7 @@
       const real = window.SceneObjects.TRUE_COLOR[name] || {};
       if (a) a.forEach(([t0, d]) => { const t = TONE[t0] || t0; el('path', { d, style: real[t] ? 'fill:' + col(real[t]) : t === 'A' ? 'fill:var(--acc)' : 'fill:var(--p' + t.toLowerCase() + ')' }, g); });
       // The shadow side: the same shapes again, dark or dotted, showing only away from the light (top left).
-      if (a && shaded) { const sh = el('g', { class: 'sk-sh', mask: `url(#${sid}-m)`, style: S.shading === 'halftone' ? 'opacity:.55' : S.shading === 'soft' ? 'opacity:.2' : 'opacity:.3' }, g); a.forEach(([, d]) => el('path', { d, style: S.shading === 'halftone' ? `fill:url(#${sid}-dots)` : 'fill:var(--skInk)' }, sh)); }
+      if (a && shaded) { const dots = S.shading === 'halftone' || S.shading === 'hatch', sh = el('g', { class: 'sk-sh', mask: `url(#${sid}-m)`, style: dots ? 'opacity:.55' : S.shading === 'soft' ? 'opacity:.2' : 'opacity:.3' }, g); a.forEach(([, d]) => el('path', { d, style: dots ? `fill:url(#${sid}-dots)` : 'fill:var(--skInk)' }, sh)); }
       if (!a) { el('path', { d: 'M-46 -56H46V0H-46Z', fill: T.c }, g); const tx = el('text', { x: 0, y: -22, 'text-anchor': 'middle', 'font-size': 16, fill: T.i, 'font-weight': 600 }, g); tx.textContent = String(name).slice(0, 12); }
       return g;
     };
@@ -314,8 +317,12 @@
     let inWorld = null;
     const setWorld = on => { if (inWorld === on) return; inWorld = on; for (const n of svg.children) if (n !== worldLayer) n.style.display = on ? 'none' : ''; if (frontSvg) for (const n of frontSvg.children) n.style.display = on ? 'none' : ''; };
     let orderKey = '', lastGround = '';
+    // The lead is the first person in the film: the one a spot palette dresses in its red.
+    const mine = {}, lead = tl.order.find(id => tl.ents[id].type === 'person');
+    const mount = () => { STYLE = S; if (active !== mine) { active = mine; lastGround = ''; } };
     return {
       draw(t, cam) {
+        mount();
         if (cam) {
           // Layers move at different speeds, and the far wall grows less than the near floor when the camera goes in: that is what makes depth.
           const ox = (cam.x - MID_X) * .24, oy = (cam.y + 81) * .16, s = Math.pow(cam.w / 800, .34);
@@ -356,7 +363,7 @@
           if (it.real3d) {
             const d = s.pose.root[2], fp = proj(s.pose.root[0], 0, d);
             const sPrev = tl.stateOf(e, Math.max(0, t - .1)), vel = sPrev ? (s.pose.root[0] - sPrev.pose.root[0]) * 10 : 0;
-            peopleNow.push({ look: e.look, dress: K.dressAt(e, t), pose: holding[id] ? heldPose(id, s.pose, s.holdSide) : s.pose, x: fp[0], y: fp[1], order: d, scale: scaleAt(d) * U, vel }); { const k = scaleAt(d) * U; it.shadow.setAttribute('cx', fp[0].toFixed(1)); it.shadow.setAttribute('cy', fp[1].toFixed(1)); it.shadow.setAttribute('rx', (k * .34).toFixed(1)); it.shadow.setAttribute('ry', (k * .055).toFixed(1)); it.shadow.setAttribute('opacity', 1); }
+            peopleNow.push({ look: e.look, lead: id === lead, dress: K.dressAt(e, t), pose: holding[id] ? heldPose(id, s.pose, s.holdSide) : s.pose, x: fp[0], y: fp[1], order: d, scale: scaleAt(d) * U, vel }); { const k = scaleAt(d) * U; it.shadow.setAttribute('cx', fp[0].toFixed(1)); it.shadow.setAttribute('cy', fp[1].toFixed(1)); it.shadow.setAttribute('rx', (k * .34).toFixed(1)); it.shadow.setAttribute('ry', (k * .055).toFixed(1)); it.shadow.setAttribute('opacity', 1); }
           } else if (e.type === 'person') {
             it.g.setAttribute('opacity', 1); drawPerson(it, s); depths.push([id, s.pose.root[2]]);
           } else if (e.type === 'prop') {
@@ -402,6 +409,7 @@
         return { bi, people: peopleNow, ground: p[0] };
       },
       labelsAt(t) {
+        mount();
         { let bi = 0; tl.beats.forEach((b, k) => { if (t >= b.t0) bi = k; }); if (worlds[bi]) return []; }
         const out = [];
         tl.order.forEach(id => {

@@ -148,7 +148,7 @@
     const glowCone = el('polygon', { fill: '#dcebff', opacity: 0 }, f4);
     const phone = el('g', {}, f4); art(phone, 'phone', 0, 0, .5, { D: tones.pp, M: tones.pp, P: tones.pp }); el('path', { d: 'M-8 -36H8V-5H-8Z', fill: net }, phone); const rkPhone = rocketArt(phone), done = el('g', { opacity: 0 }, phone); art(done, 'envelope', 0, -13, .17);
     const buzz = el('g', { opacity: 0 }, f4); for (const [a, b, c, e] of [[-16, -6, -24, -11], [16, -6, 24, -11], [-16, 6, -24, 11], [16, 6, 24, 11]]) el('line', { x1: a, y1: b, x2: c, y2: e, stroke: '#dcebff', 'stroke-width': 2.4 }, buzz);
-    const sender = { dress: layers.dressFor('sender', spec.seed || 1), x: 392, y: FLOOR, order: .4, scale: SCALE };
+    const sender = { lead: true, dress: layers.dressFor('sender', spec.seed || 1), x: 392, y: FLOOR, order: .4, scale: SCALE };
     const chill = Object.assign(layers.dressFor('receiver', spec.seed || 1), { top: 'hoodie', bottom: 'sweats', onepiece: null, uniform: null, shoes: 'barefoot', hat: 'none', extra: 'none', glasses: 'none', hood: false, scheme: 3 });
     const receiver = { dress: chill, x: 354, y: FLOOR - 80, order: .4, scale: SCALE, roll: 60, night: .46 };
 
@@ -203,7 +203,7 @@
         const scr = api._scr || [400, -100]; return layers.moves.emerge({ x: scr[0], y: scr[1], w: 13 }, couchCam, ease(span(t, T.s4 + .15, T.zoomOut)));
       },
       draw(t) {
-        if (ST) ST.size();
+        if (ST) { ST.use(); ST.size(); }
         t = clamp(t, 0, T.end);
         const sect = t < T.s2 ? 1 : t < T.tun ? 2 : t < T.s4 ? 3 : 4;
         [[g1, f1, 1], [g2, f2, 2], [g3, f3, 3], [g4, f4, 4]].forEach(([g, f, n]) => { g.setAttribute('display', sect === n ? '' : 'none'); f.setAttribute('display', sect === n ? '' : 'none'); });

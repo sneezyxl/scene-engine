@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Follow Test</title><link rel="stylesheet" href="kit_stage.css?v=3"><script src="kit_inline.js?v=1"></script>
 <style>*{box-sizing:border-box}body{margin:0;background:#141317;color:#ece8df;font:15px/1.45 -apple-system,sans-serif;padding:16px}main{max-width:960px;margin:auto}h1{font-size:22px;font-weight:600;margin:0 0 4px;line-height:1.25}p.sub{color:#a29c91;margin:0 0 12px}
-#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}#big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#f6f1e4;color:#141a24;border:0;font-weight:600;padding:12px 22px}#big[hidden]{display:none}.jt{font-family:"Avenir Next","Futura","Century Gothic","Helvetica Neue",-apple-system,sans-serif}#back,#front,#people{position:absolute;inset:0;width:100%;height:100%;display:block}#front,#people{pointer-events:none}#back text,#front text{font-family:-apple-system,sans-serif}
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}#big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#f6f1e4;color:#141a24;border:0;font-weight:600;padding:12px 22px}#big[hidden]{display:none}.jt{font-family:"Avenir Next","Futura","Century Gothic","Helvetica Neue",-apple-system,sans-serif}.back,.front,#people{position:absolute;inset:0;width:100%;height:100%;display:block}.front,#people{pointer-events:none}.back text,.front text{font-family:-apple-system,sans-serif}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}button{background:transparent;color:#ece8df;border:1px solid #3a3740;border-radius:99px;padding:6px 14px;min-height:36px;font:inherit;cursor:pointer}input[type=range]{flex:1;min-width:140px;accent-color:#e4603a}#time{font-variant-numeric:tabular-nums;color:#a29c91;font-size:13px}</style></head>
 <body><main><h1 id="q"></h1><p class="sub" id="a"></p>
-<div class="stagebox" id="box"><div class="band"><div class="crumbs"><span class="crumb">Explainer</span><span class="crumb" id="chap"></span></div><span class="gap"></span><span class="count" id="count"></span></div><div id="stage"><div id="pic" style="position:absolute;inset:0"><svg id="back" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An animated explanation that follows one thing"></svg><canvas id="people"></canvas><svg id="front" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><button id="big" hidden>Play with sound</button></div><div class="progress"><i id="prog"></i></div><div class="words" id="cap"></div></div>
+<div class="stagebox" id="box"><div class="band"><div class="crumbs"><span class="crumb">Explainer</span><span class="crumb" id="chap"></span></div><span class="gap"></span><span class="count" id="count"></span></div><div id="stage"><div id="pic" style="position:absolute;inset:0"><svg id="back" class="back" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An animated explanation that follows one thing"></svg><canvas id="people"></canvas><svg id="front" class="front" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><button id="big" hidden>Play with sound</button></div><div class="progress"><i id="prog"></i></div><div class="words" id="cap"></div></div>
 <div class="ctl"><button id="play">Pause</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="time"></span><span id="notes" style="color:#a29c91;font-size:13px"></span></div>
 </main>
 <script src="motion_clips.js?v=13"></script>
@@ -13,14 +13,14 @@
 <script src="kit_objects.js?v=11"></script>
 <script src="kit_camera.js?v=11"></script>
 <script src="kit_core.js?v=34"></script>
-<script src="kit_style.js?v=2"></script>
-<script src="kit_paper.js?v=33"></script>
+<script src="kit_style.js?v=3"></script>
+<script src="kit_paper.js?v=34"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
-<script src="kit_people3d.js?v=37"></script>
+<script src="kit_people3d.js?v=38"></script>
 <script src="sound.js?v=12"></script>
-<script src="kit_tone.js?v=1"></script>
-<script src="kit_follow.js?v=29"></script>
+<script src="kit_tone.js?v=2"></script>
+<script src="kit_follow.js?v=30"></script>
 <script>
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),RUN=Q.get('run')||'follow_rain';
 (async()=>{const r=SceneInline.read()||await (await fetch('runs/'+RUN+'/run.json',{cache:'no-store'})).json(),f=r.form||{};
@@ -31,12 +31,14 @@ const spec=Object.assign({},f,{question:r.question,voice:r.voice,seed:Q.get('see
 $('q').textContent=r.question;$('a').textContent=f.answer||'';await People3D.load(undefined,[]);const people=People3D.create($('people'));
 // The style: how the picture is drawn, from the form's style or ?style= to try one. The words keep real time.
 const style=SceneStyle.pick(f,Q.get('style'));people.style(style);
-const J=SceneFollow.create({back:$('back'),front:$('front'),people,style,dressFor:(id,s)=>SceneKit.dressFor(id,String(s),null,{})},spec);window.__J=J;await People3D.need(SceneKit.bodies());
-const toneAt=SceneTone.plan(SceneStyle.toned(f,style),n=>J.voiceAt[n-1]===undefined?null:J.voiceAt[n-1],Q.get('tone')),tone=SceneTone.layer({picture:$('pic'),over:$('stage'),before:$('big')});SceneStyle.layer({over:$('stage'),before:$('big'),canvas:$('people')},style);
+const mk=(s,back,front)=>SceneFollow.create({back,front,people,style:s,dressFor:(id,s)=>SceneKit.dressFor(id,String(s),null,{})},spec),J=mk(style,$('back'),$('front'));window.__J=J;
+// A film that changes style cuts to the new one as that spoken line starts; each style has its own drawing of the film.
+const lineAt=n=>J.voiceAt[n-1]===undefined?null:J.voiceAt[n-1],looks=SceneStyle.plan(f,lineAt,Q.get('style')),lay=SceneStyle.copies([$('back'),$('front')],looks.list.length),Js=looks.list.map((s,k)=>k?mk(s,lay.sets[k][0],lay.sets[k][1]):J);await People3D.need(SceneKit.bodies());
+const toneAt=SceneTone.plan(SceneStyle.toned(f,style),lineAt,Q.get('tone'),undefined,looks.tones(f)),tone=SceneTone.layer({picture:$('pic'),over:$('stage'),before:$('big')}),skin=SceneStyle.layer({over:$('stage'),before:$('big'),canvas:$('people')},style);
 $('notes').textContent=J.notes.length?'Changed: '+J.notes.join('; '):'';$('box').style.setProperty('--band','#2f6a92');let lastSay='',lastT=0,sound=null,withSound=false;
 let t=+(Q.get('t')||0),playing=false,last=performance.now();$('big').hidden=!!Q.get('t');$('big').onclick=async()=>{await startSound();t=0;lastT=0;playing=true;$('big').hidden=true;$('play').textContent='Pause'};
 const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
-function render(){J.draw(SceneStyle.time(t,style));tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;$('count').textContent=(ci+'/'+(J.chapters.length-1));$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
+function render(){const k=looks.at(t),look=looks.list[k];lay.show(k);skin.set(look);people.style(look);Js[k].draw(SceneStyle.time(t,look));tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;$('count').textContent=(ci+'/'+(J.chapters.length-1));$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
 function soundTick(){if(!withSound||!sound||!sound.ready)return;for(const e of J.events)if(e.t>lastT&&e.t<=t)sound.fire(e);J.voiceAt.forEach((v,i)=>{if(v>lastT&&v<=t)sound.playVoice(i,0)});lastT=t}
 async function startSound(){sound=sound||SceneSound(J.voiceAt.map((_,n)=>'runs/'+RUN+'/v'+(n+1)+'.m4a'));try{if(!sound.ready)await sound.init();await sound.resume();withSound=true;sound.setAmbience(.3,true)}catch(e){console.warn('Sound did not start:',e.message)}}
 function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){t+=dt;if(t>=J.end){t=J.end;playing=false;$('play').textContent='Replay';if(sound&&sound.ready)sound.setAmbience(0,false)}soundTick();render()}requestAnimationFrame(loop)}render();requestAnimationFrame(loop);

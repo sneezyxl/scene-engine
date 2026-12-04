@@ -1,0 +1,52 @@
+{
+ "question": "Why does a cup of tea go cold if you leave it?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "kitchen",
+  "loop": false,
+  "answer": "We follow heat from the tea into the cooler kitchen, explaining why the tea cools toward room temperature.",
+  "stops": [
+   {
+    "at": "mug",
+    "as": "store",
+    "label": "Hot tea",
+    "say": "The tea starts warmer than the room, with energy ready to spread into cooler surroundings."
+   },
+   {
+    "at": "mug",
+    "as": "release",
+    "label": "Heat escapes",
+    "say": "Energy leaves through the mug, warms nearby air, escapes as infrared radiation, and travels away with evaporating water."
+   },
+   {
+    "at": "air",
+    "as": "carry",
+    "label": "Warm air rises",
+    "say": "We follow the share carried by warmed air as it rises from the tea and mixes with cooler air."
+   },
+   {
+    "at": "air",
+    "as": "spread",
+    "label": "Warmth spreads out",
+    "say": "That energy spreads through the room. The tea cools, losing heat more slowly as its temperature approaches the room's."
+   }
+  ],
+  "closing": "The tea's warmth spreads into its surroundings; it does not simply disappear.",
+  "conclusion": "Warmth spreads; tea cools.",
+  "style_changes": [
+   {
+    "from": 3,
+    "style": "noir_red"
+   }
+  ]
+ },
+ "voice": [
+  5,
+  7.3,
+  4.9,
+  6.7,
+  4.4
+ ],
+ "note": "Hand-written from runs/k_tea: the same form drawn in the usual look, cutting to noir_red from the third spoken line (\"style_changes\"); the heat being followed keeps its colour, with its narration timing, so the frame checks cover it."
+}

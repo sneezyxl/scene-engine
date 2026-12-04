@@ -586,5 +586,61 @@
   "label": "How does a text message reach someone on the other side of the world? (paper cut-out style)",
   "kind": "journey",
   "ok": true
+ },
+ {
+  "id": "style_noir_red",
+  "label": "Why do people get sleepy after a big lunch? (noir with one red)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_sketch",
+  "label": "Why do kids lose their baby teeth? (sketch style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_woodcut",
+  "label": "Why does bread dough rise? (woodcut style)",
+  "kind": "scene",
+  "ok": true
+ },
+ {
+  "id": "style_switch",
+  "label": "How does a refrigerator keep food cold? (switches to blueprint for the workings)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   10,
+   27
+  ]
+ },
+ {
+  "id": "style_follow_switch",
+  "label": "Why does a cup of tea go cold if you leave it? (cuts to noir with one red)",
+  "kind": "follow",
+  "ok": true,
+  "at": [
+   18
+  ]
+ },
+ {
+  "id": "style_journey_switch",
+  "label": "How does a text message reach someone on the other side of the world? (switches to blueprint part-way)",
+  "kind": "journey",
+  "ok": true,
+  "at": [
+   13,
+   31
+  ]
+ },
+ {
+  "id": "style_switch_noir_red",
+  "label": "How does a restaurant order get from your table to your plate? (noir with one red, cutting to cel for the kitchen)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   15
+  ]
  }
 ]

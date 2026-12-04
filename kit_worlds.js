@@ -42,12 +42,12 @@
       approved: '2026-11-07',
       can: { actors: ['germ', 'piece', 'antibody', 'whitecell', 'memorycell', 'redcell', 'platelet'], verbs: ['flow', 'arrive', 'attach', 'engulf', 'split', 'learn', 'block', 'leave'] },
       colors: p => ({ wall: hx(p.wall, '#8c2d3b', .8), wallD: hx(p.wall, '#5c1a26', .82), plasma: hx(p.wall, '#efb2a6', .82), plasmaD: hx(p.wall, '#d98d80', .8), red: '#c8392f', redD: '#9c2a24', germ: '#79b34f', germD: '#4d7c31', white: '#f2ece0', whiteD: '#c9b9a6', pale: '#f6f1e6', glow: '#ffe7a3', ink: '#10151f' }),
-      build(g, c, r) {
+      build(g, c, r, wear) {
         el('rect', { x: -400, y: -700, width: 1600, height: 1200, fill: c.plasma }, g);
         const far = el('g', {}, g); for (let i = 0; i < 5; i++) el('path', { d: `M${-200 + i * 260} -240C${-120 + i * 260} -160 ${-40 + i * 260} 0 ${40 + i * 260} 60`, stroke: c.plasmaD, 'stroke-width': 46, fill: 'none', 'stroke-linecap': 'round', opacity: .55 }, far);
         const walls = el('g', {}, g), wallPath = (top, ph) => { let d = top ? `M-200 -700L-200 -236` : `M-200 500L-200 64`; for (let x = -200; x <= 1200; x += 20) d += `L${x} ${(top ? -236 : 64) + Math.sin(x * .012 + ph) * 14 * (top ? 1 : -1)}`; return d + (top ? 'L1200 -700Z' : 'L1200 500Z'); };
         const wt = el('path', { fill: c.wall }, walls), wb = el('path', { fill: c.wall }, walls), wt2 = el('path', { fill: c.wallD }, walls), wb2 = el('path', { fill: c.wallD }, walls);
-        const crowd = el('g', {}, g), cells = []; for (let i = 0; i < 16; i++) { const k = i % 5 === 4 ? 'platelet' : 'redcell', gg = el('g', {}, crowd); cells.push({ g: gg, a: ACTORS.body[k].make(gg, c), x0: r() * 1100, y: -200 + r() * 240, v: 55 + r() * 40, ph: r() * 6, s: .7 + r() * .45 }); }
+        const crowd = el('g', {}, g), cells = []; for (let i = 0; i < 16; i++) { const k = i % 5 === 4 ? 'platelet' : 'redcell', gg = el('g', {}, crowd); cells.push({ g: gg, a: wear(gg, k, c), x0: r() * 1100, y: -200 + r() * 240, v: 55 + r() * 40, ph: r() * 6, s: .7 + r() * .45 }); }
         return { far, tick(t) { const ph = t * .8; wt.setAttribute('d', wallPath(true, ph)); wb.setAttribute('d', wallPath(false, ph + 1)); wt2.setAttribute('d', wallPath(true, ph + .6).replace(/-236/g, '-262')); wb2.setAttribute('d', wallPath(false, ph + 1.7).replace(/ 64/g, ' 92')); far.setAttribute('transform', `translate(${(-(t * 14) % 260).toFixed(1)} 0)`); cells.forEach(o => { const x = ((o.x0 + t * o.v) % 1100) - 150; tr(o.g, x, o.y + Math.sin(t + o.ph) * 8, o.s, (t * 30 + o.ph * 50) % 360); o.a.tick(t, o.ph); }); } };
       }
     },
@@ -83,13 +83,43 @@
   const ALIAS = { virus: 'germ', bacteria: 'germ', bacterium: 'germ', pathogen: 'germ', antigen: 'piece', vaccine: 'piece', antibodies: 'antibody', 'white cell': 'whitecell', 'white blood cell': 'whitecell', tcell: 'whitecell', 'b cell': 'whitecell', bcell: 'whitecell', 'memory cell': 'memorycell', 'red cell': 'redcell', 'red blood cell': 'redcell', blood: 'redcell', friction: 'spark', sparks: 'spark', metal: 'shaving', wear: 'shaving', lubricant: 'oil', grease: 'oil', fire: 'heat', hot: 'heat' };
   const kindOf = (world, name) => { const n = String(name || '').toLowerCase().trim().replace(/s$/, ''), k = ALIAS[n] || ALIAS[String(name || '').toLowerCase()] || n; return WORLDS[world] && WORLDS[world].can.actors.includes(k) ? k : null; };
 
-  // ---------- one shot: a world, a few actors, and one thing happening between them
-  function shot(parent, worldName, spec, palette, seed) {
+  /* ---------- one shot: a world, a few actors, and one thing happening between them
+     look (optional): the film's style. { style: the slots (SceneStyle), piece: the drawing's cut or rough edge filter,
+     dots: its halftone or hatch pattern }. Colours go through the palette; under a spot palette only the actors the
+     shot names keep theirs, so the eye goes to them. Every actor gets the shadow band, and the drawing's ink rule
+     outlines the shapes (class sk-wd), but not the label (sk-no). */
+  let shots = 0;
+  function shot(parent, worldName, spec, palette, seed, look) {
     const W = WORLDS[worldName]; if (!W) return null;
-    const c = W.colors(palette), g = el('g', { display: 'none' }, parent), inner = el('g', {}, g), r = rng(hash(seed + worldName + JSON.stringify(spec)));
-    const base = W.build(inner, c, r), stage = el('g', {}, inner), labelG = el('g', {}, g);
+    const SS = root.SceneStyle, S = look && look.style && SS && !SS.plain(look.style) ? look.style : null, raw = W.colors(palette);
+    const paint = keep => { if (!S) return raw; const o = {}; for (const k in raw) o[k] = SS.colour(raw[k], S, keep); return o; };
+    const c = paint('grey'), cKeep = S && S.palette === 'spot' ? paint(true) : c;
+    const g = el('g', S ? { display: 'none', class: 'sk-wd' } : { display: 'none' }, parent), inner = el('g', {}, g), r = rng(hash(seed + worldName + JSON.stringify(spec)));
+    // The shadow band: a silhouette of each actor (a white copy of it, as a mask) filled with ink or dots, kept to the
+    // far side of the actor's own box, so it follows the actor as it moves and changes shape.
+    const sid = 'skw' + (++shots), shaded = S && S.shading !== 'flat', defs = shaded ? el('defs', {}, g) : null;
+    let made = 0;
+    if (shaded) {
+      const hard = S.shading !== 'soft', grad = el('linearGradient', { id: sid + '-g', x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+      (hard ? [[0, '#000'], [.52, '#000'], [.52, '#fff'], [1, '#fff']] : [[0, '#000'], [.3, '#000'], [1, '#fff']]).forEach(([o, k]) => el('stop', { offset: o, 'stop-color': k }, grad));
+      el('rect', { x: 0, y: 0, width: 1, height: 1, fill: `url(#${sid}-g)` }, el('mask', { id: sid + '-b', maskContentUnits: 'objectBoundingBox' }, defs));
+      el('feColorMatrix', { values: '0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0' }, el('filter', { id: sid + '-w' }, defs));
+    }
+    const wear = (gg, kind, cc) => {
+      if (!S) return ACTORS[worldName][kind].make(gg, cc);
+      const body = el('g', { id: sid + '-' + (++made) }, gg), a = ACTORS[worldName][kind].make(body, cc);
+      if (shaded) {
+        const z = ACTORS[worldName][kind].size * 1.5, box = { x: -z, y: -z, width: 2 * z, height: 2 * z }, half = S.shading === 'halftone' || S.shading === 'hatch';
+        el('use', { href: '#' + body.id, filter: `url(#${sid}-w)` }, el('mask', Object.assign({ id: body.id + '-m', maskUnits: 'userSpaceOnUse' }, box), defs));
+        const sh = el('g', { class: 'sk-sh', mask: `url(#${sid}-b)`, style: half ? 'opacity:.55' : S.shading === 'soft' ? 'opacity:.2' : 'opacity:.3' }, gg);
+        el('rect', Object.assign({ mask: `url(#${body.id}-m)`, style: half && look.dots ? `fill:${look.dots}` : 'fill:var(--skInk)' }, box), sh);
+      }
+      if (look.piece) gg.setAttribute('filter', look.piece);
+      return a;
+    };
+    const base = W.build(inner, c, r, wear), stage = el('g', {}, inner), labelG = el('g', S ? { class: 'sk-no' } : {}, g);
     const verb = (spec.verb || (worldName === 'machine' ? 'run' : 'flow')).toLowerCase(), aK = kindOf(worldName, spec.a), bK = kindOf(worldName, spec.b);
-    const make = (kind, s) => { const gg = el('g', {}, stage), a = ACTORS[worldName][kind].make(gg, c); return { g: gg, a, s: s || 1, ph: r() * 6 }; };
+    const make = (kind, s) => { const gg = el('g', {}, stage), a = wear(gg, kind, cKeep); return { g: gg, a, s: s || 1, ph: r() * 6 }; };
     const actors = { a: [], b: [] }, missing = [];
     if (spec.a && !aK) missing.push(spec.a); if (spec.b && !bK) missing.push(spec.b);
     if (worldName === 'body') {

@@ -161,7 +161,7 @@
       }
       if (inked) {
         const css = el('style', {}, defs);
-        css.textContent = `.${sid} .sk-ob path,.${sid} .sk-bk path{stroke:var(--skInk);stroke-width:var(--skW);stroke-linejoin:round;stroke-linecap:round;paint-order:stroke;vector-effect:non-scaling-stroke}.${sid} .sk-bk path{stroke-width:calc(var(--skW) * .7)}.${sid} .sk-sh path{stroke:none}`;
+        css.textContent = `.${sid} .sk-ob path,.${sid} .sk-bk path{stroke:var(--skInk);stroke-width:var(--skW);stroke-linejoin:round;stroke-linecap:round;paint-order:stroke;vector-effect:non-scaling-stroke}.${sid} .sk-bk path{stroke-width:calc(var(--skW) * .7)}.${sid} .sk-sh path{stroke:none}.${sid} .sk-wd :is(path,rect,circle,ellipse,polygon)[fill]:not([fill="none"]):not([stroke]):not(.sk-no *):not(defs *){stroke:var(--skInk);stroke-width:var(--skW);stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke}`;
         svg.classList.add(sid); if (opts.front) opts.front.classList.add(sid);
       }
     }
@@ -313,9 +313,12 @@
     let fgG = null;
     { const list = window.SceneObjects.FOREGROUND[tl.place]; if (list && frontSvg) { let h = 0; for (const c of String(tl.title || 'x')) h = (h * 31 + c.charCodeAt(0)) >>> 0; const name = list[h % list.length], a = ART[name]; if (a) { fgG = el('g', {}); const side = h % 2 ? -1 : 1, g = el('g', { transform: `translate(${MID_X + side * 560} ${FRONT_Y + 118}) scale(${(window.SceneObjects.INFO[name] ? window.SceneObjects.INFO[name][0] : 1) * 1.3})` }, fgG); a.forEach(([, d]) => el('path', { d, style: 'fill:var(--pd)' }, g)); frontSvg.appendChild(fgG); } } }
     // Each world shot is built once and plays over everything else while its beat lasts.
-    const worldLayer = el('g', {}), worlds = tl.beats.map((b, i) => b.world && window.SceneWorlds ? window.SceneWorlds.shot(worldLayer, b.world, b.shot || {}, Paper.palette(b.ground), (tl.title || '') + i) : null);
+    // The world shots take the film's style too: its palette, its cut or rough edge and its shading pattern.
+    const worldLook = S ? { style: S, piece: piece ? `url(#${sid}-p)` : null, dots: shaded && (S.shading === 'halftone' || S.shading === 'hatch') ? `url(#${sid}-dots)` : null } : null;
+    const worldLayer = el('g', {}), worlds = tl.beats.map((b, i) => b.world && window.SceneWorlds ? window.SceneWorlds.shot(worldLayer, b.world, b.shot || {}, Paper.palette(b.ground), (tl.title || '') + i, worldLook) : null);
     let inWorld = null;
-    const setWorld = on => { if (inWorld === on) return; inWorld = on; for (const n of svg.children) if (n !== worldLayer) n.style.display = on ? 'none' : ''; if (frontSvg) for (const n of frontSvg.children) n.style.display = on ? 'none' : ''; };
+    // The defs stay shown: Chrome won't paint a pattern or filter from a hidden defs, and the world shots use the style's.
+    const setWorld = on => { if (inWorld === on) return; inWorld = on; for (const n of svg.children) if (n !== worldLayer && n.tagName !== 'defs') n.style.display = on ? 'none' : ''; if (frontSvg) for (const n of frontSvg.children) n.style.display = on ? 'none' : ''; };
     let orderKey = '', lastGround = '';
     // The lead is the first person in the film: the one a spot palette dresses in its red.
     const mine = {}, lead = tl.order.find(id => tl.ents[id].type === 'person');
@@ -332,8 +335,6 @@
         }
         let bi = 0; tl.beats.forEach((b, k) => { if (t >= b.t0) bi = k; });
         worlds.forEach((w, k) => { if (w && k !== bi) w.hide(); });
-        if (worlds[bi]) { setWorld(true); const bb = tl.beats[bi]; worlds[bi].update(t - bb.t0, (bb.t1 || tl.end) - bb.t0); return { bi, people: [], ground: Paper.palette(bb.ground).wall }; }
-        setWorld(false);
         const b = tl.beats[bi] || { ground: 'teal', set: 'room' }, p = palOf(b.ground);
         if (b.ground !== lastGround) {
           lastGround = b.ground;
@@ -343,6 +344,9 @@
           if (S) for (const target of [svg, frontSvg, svg.parentNode].filter(Boolean)) { target.style.setProperty('--skInk', SS.ink(p[0], S)); target.style.setProperty('--skSheet', SS.sheet(p[0])); }
         }
         if (inked) { const w = svg.clientWidth || 1000, k = (w / (S.line === 'ink' ? 270 : 420)).toFixed(2) + 'px'; if (svg.style.getPropertyValue('--skW') !== k) for (const target of [svg, frontSvg].filter(Boolean)) target.style.setProperty('--skW', k); }
+        // The ground and the ink are set first, so a world shot has its ink even when the film opens on one.
+        if (worlds[bi]) { setWorld(true); worlds[bi].update(t - b.t0, (b.t1 || tl.end) - b.t0); return { bi, people: [], ground: Paper.palette(b.ground).wall }; }
+        setWorld(false);
         Object.keys(setG).forEach(k => setG[k].setAttribute('opacity', k === b.set ? 1 : 0));
         room.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);
         const outsideNow = b.set === 'street' && tl.decorOut; decorG.setAttribute('opacity', (INDOOR[b.set] || b.set === 'street') && !outsideNow ? 1 : 0); decorOutG.setAttribute('opacity', outsideNow ? 1 : 0); backline.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);

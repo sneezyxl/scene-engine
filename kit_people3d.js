@@ -84,7 +84,7 @@ if(uMode==2&&vPart!=5u&&uDecal==0){
   // Trousers bunch a little where they meet the shoe.
   if(L>.5&&F<.5&&uG1.y>.9&&T>.935&&T<.965&&vBN.z>.1&&uG1.w<uLand.z)c*=.88;
 }
-float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKind==2){if(shadeAt>-1.)c*=mix(.8,1.,smoothstep(-.6,.45,l));}else if(l<shadeAt){if(uShadeKind==1){vec2 q=mod(gl_FragCoord.xy,uDot)-uDot*.5;c*=length(q)<uDot*.36?.6:.95;}else c*=uShadeKind==3?.68:.76;}}if(shadeInside)c*=.7;if(uInk>0.&&abs(normalize(vN).z)<uInk)c=uInkC;if(uNight>0.){vec3 dark=c*(1.-uNight);if(uGlow.z>0.){vec2 dp=uGlow.xy-vQ;float d=length(dp),f=dot(normalize(vN),normalize(vec3(dp,uGlow.z*.5)));vec3 lit=mix(c,vec3(.86,.93,1.),.22);if(d<uGlow.z&&f>.1)dark=mix(dark,lit,.62);if(d<uGlow.z*.62&&f>.32)dark=lit;}c=dark;}o=vec4(c,1.);}`;
+float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKind==2){if(shadeAt>-1.)c*=mix(.8,1.,smoothstep(-.6,.45,l));}else if(l<shadeAt){if(uShadeKind==1){vec2 q=mod(gl_FragCoord.xy,uDot)-uDot*.5;c*=length(q)<uDot*.36?.6:.95;}else if(uShadeKind==4){float q=mod(dot(gl_FragCoord.xy,vec2(.77,.64)),uDot*.9);c*=q<uDot*.3?.6:.95;}else c*=uShadeKind==3?.68:.76;}}if(shadeInside)c*=.7;if(uInk>0.&&abs(normalize(vN).z)<uInk)c=uInkC;if(uNight>0.){vec3 dark=c*(1.-uNight);if(uGlow.z>0.){vec2 dp=uGlow.xy-vQ;float d=length(dp),f=dot(normalize(vN),normalize(vec3(dp,uGlow.z*.5)));vec3 lit=mix(c,vec3(.86,.93,1.),.22);if(d<uGlow.z&&f>.1)dark=mix(dark,lit,.62);if(d<uGlow.z*.62&&f>.32)dark=lit;}c=dark;}o=vec4(c,1.);}`;
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const CREAM = [.953, .906, .8], INK = [.024, .05, .07];
   function tonesFor(groundHex) {
@@ -254,7 +254,7 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
         gl.uniformMatrix4fv(u.uVP, false, new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, -.0004, 0, -cx * sx, -cy * sy, 0, 1]));
         const T = tonesFor(ground);
         gl.uniform1f(u.uShade, 1);
-        gl.uniform1i(u.uShadeKind, look ? { halftone: 1, soft: 2, cel: 3 }[look.shading] || 0 : 0);
+        gl.uniform1i(u.uShadeKind, look ? { halftone: 1, soft: 2, cel: 3, hatch: 4 }[look.shading] || 0 : 0);
         gl.uniform1f(u.uInk, look ? { ink: .3, fine: .17, pale: .17 }[look.line] || 0 : 0); gl.uniform3fv(u.uInkC, look && look.line === 'pale' && window.SceneStyle ? hex(window.SceneStyle.ink(ground, look)) : mix(hex(ground), INK, .8)); gl.uniform1f(u.uDot, 5 * Math.min(window.devicePixelRatio || 1, 2));
         send();
         for (const person of people) {
@@ -270,7 +270,9 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
             gl.uniform4f(u.uBend, bend('upperarm_l', 'lowerarm_l', 'hand_l'), bend('upperarm_r', 'lowerarm_r', 'hand_r'), bend('thigh_l', 'calf_l', 'foot_l'), bend('thigh_r', 'calf_r', 'foot_r')); gl.uniform1f(u.uLeftX, ch.restT[ch.at.thigh_l][0] >= 0 ? 1 : -1);
             let sl = 0, pt = 0; for (const L of fit.layers) { if (L.mesh !== 'body' || L.decal || L.shoe) continue; if (L.sleeve > sl) sl = L.sleeve; if (L.pant > pt) pt = L.pant; } fit.ends = [sl, pt]; gl.uniform2f(u.uEnds, sl, pt); }
           gl.uniform4f(u.uLand, land.hip, land.waist, land.chest, land.neck); gl.uniform2f(u.uFZ, sz.foot[0], sz.foot[1]); gl.uniform2f(u.uNeck, sz.neck[0], sz.neck[1]); gl.uniform3fv(u.uHC, ch.headC); gl.uniform3fv(u.uHR, ch.headR);
-          const tones = fit.tones, tone = k => k === 'lite' ? T.p : k === 'shoe' ? T.d : k === 'accent' ? T.m : T[tones[k] || k];
+          // A spot palette keeps one red, and the lead person wears it.
+          const red = look && look.palette === 'spot' && person.lead ? hex(window.SceneStyle.KEEP) : null;
+          const tones = fit.tones, tone = k => red && k === 'a' ? red : k === 'lite' ? T.p : k === 'shoe' ? T.d : k === 'accent' ? T.m : T[tones[k] || k];
           gl.uniform1i(u.uDecal, 0);
           const hair = W.HAIRDO[dress.hair] || W.HAIRDO.bald, capped = !hair.none, H = hair.cap;
           // Legs inside a skirt aren't drawn at all, so they can't show through it. skirt length t runs waist 0, hip .21, knee .61, ankle 1.

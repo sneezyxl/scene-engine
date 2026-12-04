@@ -18,9 +18,9 @@
   .lead { font-size:clamp(19px,2.5vw,24px); font-weight:600; margin:0 0 12px; line-height:1.25; }
   .film { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#141a2e; perspective:1500px; }
   #tilt { position:absolute; inset:-3%; will-change:transform; }
-  #sheet, #front, #people { position:absolute; inset:0; width:100%; height:100%; display:block; font-family:-apple-system,sans-serif; }
-  #front, #people { pointer-events:none; }
-  #sheet .set { transition:opacity .5s; } #sheet rect, #sheet polygon, #sheet .set path { transition:fill .5s; }
+  .sheet, .front, #people { position:absolute; inset:0; width:100%; height:100%; display:block; font-family:-apple-system,sans-serif; }
+  .front, #people { pointer-events:none; }
+  .sheet .set { transition:opacity .5s; } .sheet rect, .sheet polygon, .sheet .set path { transition:fill .5s; }
   .notes { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
   .note { position:absolute; left:0; top:0; color:#fff6dc; font:italic clamp(11px,1.7vw,15px)/1.2 Georgia,serif; white-space:nowrap; background:rgba(20,26,46,.82); padding:2px 8px; border-radius:2px; }
   .big { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:transparent; border:0; cursor:pointer; z-index:4; color:#141a2e; }
@@ -28,6 +28,7 @@
   .big[hidden] { display:none; }
   .controls { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; padding:10px 0 0; font-size:14px; color:var(--dim); }
   .controls button { background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:99px; padding:6px 14px; min-height:36px; font:inherit; cursor:pointer; }
+  .controls select { background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:99px; padding:6px 10px; min-height:36px; font:inherit; cursor:pointer; } .controls option { background:#141317; color:#ece8df; }
   input[type=range] { flex:1 1 180px; accent-color:#e4603a; min-height:28px; }
   .time { font-variant-numeric:tabular-nums; }
   .made { margin:-6px 0 12px; font-size:14px; color:var(--dim); }
@@ -48,7 +49,7 @@
   <div class="stagebox" id="stagebox">
   <div class="band" id="bar"><div class="crumbs"><span class="crumb">Explainer</span><span class="crumb" id="crumb2"></span></div><span class="gap"></span><div class="ticks" id="tabs"></div></div>
   <div class="film" id="film">
-    <div id="tilt"><svg id="sheet" preserveAspectRatio="xMidYMid slice" role="img"></svg><canvas id="people"></canvas><svg id="front" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="notes" id="notes"></div></div>
+    <div id="tilt"><svg id="sheet" class="sheet" preserveAspectRatio="xMidYMid slice" role="img"></svg><canvas id="people"></canvas><svg id="front" class="front" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="notes" id="notes"></div></div>
     <button class="big" id="big" hidden><span><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1.5v13l11-6.5z"/></svg><b id="bigL" style="font-weight:600">Play with sound</b></span></button>
   </div>
   <div class="progress"><i id="prog"></i></div>
@@ -59,6 +60,7 @@
     <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through the scene">
     <span class="time" id="time"></span>
     <button id="theme">Change the theme</button>
+    <select id="styles" aria-label="Style"></select>
   </div>
   <div class="tile" id="tile"></div>
   <ul class="iss" id="iss"></ul>
@@ -73,13 +75,13 @@
 <script src="kit_core.js?v=34"></script>
 <script src="kit_story.js?v=31"></script>
 <script src="kit_worlds.js?v=3"></script>
-<script src="kit_style.js?v=2"></script>
-<script src="kit_paper.js?v=33"></script>
+<script src="kit_style.js?v=5"></script>
+<script src="kit_paper.js?v=35"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
-<script src="kit_people3d.js?v=37"></script>
+<script src="kit_people3d.js?v=38"></script>
 <script src="sound.js?v=12"></script>
-<script src="kit_tone.js?v=1"></script>
+<script src="kit_tone.js?v=2"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), still = q.has('t');
@@ -104,13 +106,19 @@
   let people = null;
   if (q.get('people') !== '2d') { try { await People3D.load(undefined, SceneKit.bodies()); people = People3D.create($('people')); } catch (e) { console.warn('Drawing 2D people:', e.message); } }
   // The style: how the picture is drawn (palette, line, shading, texture, timing), from the form's style or ?style= to try one.
-  const style = SceneStyle.pick(run.form || run.script, q.get('style'));
-  if (people) people.style(style);
-  const svg = $('sheet'), front = $('front'), P = PaperKit.create(svg, tl, Object.assign(people ? { people3d: true, front, people } : {}, { style })), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
+  // A film that changes style cuts to the new one where the part holding that spoken line begins; each style has its own drawing.
+  const lines = tl.beats.filter(b => b.say), form = run.form || run.script;
+  // A viewer can pick a style for the whole film from the controls; its drawing is made the first time it is picked.
+  const looks = SceneStyle.plan(form, n => lines[n - 1] ? lines[n - 1].t0 : null, q.get('style')), style = looks.list[0];
+  const F = SceneStyle.films([$('sheet'), $('front')], (s, [sv, fr]) => PaperKit.create(sv, tl, Object.assign(people ? { people3d: true, front: fr, people } : {}, { style: s })), style);
+  F.film(0); F.plan(looks);
+  const OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
   // The tone: one colour pass over the whole picture, from the form's tone and tone changes (or ?tone= to try one), else the style's own. This page's own film grain is its starting point.
-  const lines = tl.beats.filter(b => b.say), toneAt = SceneTone.plan(SceneStyle.toned(run.form || run.script, style), n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }), tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
-  SceneStyle.layer({ over: $('film'), before: $('big'), canvas: $('people') }, style);
+  let toneAt;
+  const toneFor = () => { const p = F.pinned(); toneAt = SceneTone.plan(SceneStyle.toned(form, p ? SceneStyle.pick({ style: p }) : style), n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }, p ? [] : looks.tones(form)); };
+  toneFor(); const tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
+  const skin = SceneStyle.layer({ over: $('film'), before: $('big'), canvas: $('people') }, style);
   tl.beats.forEach((b, i) => { const n = document.createElement('button'); n.setAttribute('aria-label', 'Part ' + (i + 1)); n.onclick = () => seek(b.t0 + .02); $('tabs').appendChild(n); });
   const PAL_BAR = { teal: '#5b918a', ochre: '#d99450', navy: '#293350', coral: '#c2654f', slate: '#4a6d90', plum: '#785580', green: '#638c66' };
   const notes = $('notes'), noteEls = new Map(), box = $('film');
@@ -120,7 +128,8 @@
   const sentence = (say, f) => { const ps = say.match(/.+?(?:[.?!]+(?=\s|$)|$)\s*/g) || [say], at = f * say.length; let n = 0; for (const p of ps) { n += p.length; if (at <= n + 1) return p.trim(); } return ps[ps.length - 1].trim(); };
   function draw() {
     // A held-drawing style draws the picture at its own steps of time; the words and the progress bar keep real time.
-    const ts = SceneStyle.time(t, style), cam = OP.at(ts), r = P.draw(ts, cam); tone.set(toneAt(t));
+    const { look, film: P, layers: [svg, front] } = F.at(t); skin.set(look); if (people) people.style(look);
+    const ts = SceneStyle.time(t, look), cam = OP.at(ts), r = P.draw(ts, cam); tone.set(toneAt(t));
     const tiltY = Math.sin(t * .23) * 1.6 + nudge[0] * 3, tiltX = 1 + Math.sin(t * .17) * .6 - nudge[1] * 2;
     const camW = cam.w, camH = camW * 9 / 16, vx = cam.x - camW / 2 + nudge[0] * 12, vy = cam.y - camH / 2 + nudge[1] * 7;
     svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`); front.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`);
@@ -147,6 +156,8 @@
     if (need) { need = false; draw(); }
   }
   $('theme').onclick = () => { const u = new URLSearchParams(location.search); u.set('run', id); u.set('theme', String(Date.now() % 100000)); location.search = '?' + u.toString(); };
+  [['', "The film's own style"]].concat(SceneStyle.NAMES.map(n => [n, SceneStyle.label(n)])).forEach(([v, text]) => { const o = document.createElement('option'); o.value = v; o.textContent = text; $('styles').appendChild(o); });
+  $('styles').onchange = e => { F.pin(e.target.value); toneFor(); draw(); };
   $('big').onclick = play; $('play').onclick = () => { playing ? pause() : play(); }; $('scrub').oninput = e => seek(e.target.value / 1000 * tl.end);
   box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); nudgeT = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; }); box.addEventListener('pointerleave', () => { nudgeT = [0, 0]; });
   draw();

@@ -6,10 +6,12 @@
   const c01 = x => Math.max(0, Math.min(1, x)), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
   const easeIO = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   // The style (kit_style.js), when a film has one: every colour the drawing sets goes through its palette here.
-  let ST = null;
+  // KEEP is on while the thing itself is drawn: the one part a spot palette leaves in its own colour.
+  let ST = null, KEEP = false;
   const PAINTED = { fill: 1, stroke: 1, 'stop-color': 1 };
-  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, ST && PAINTED[k] ? ST.paint(attrs[k]) : attrs[k]); if (parent) parent.appendChild(n); return n; };
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, ST && PAINTED[k] ? ST.paint(attrs[k], KEEP) : attrs[k]); if (parent) parent.appendChild(n); return n; };
   // Sets the style up on a film's layers: after they are cleared, before anything is drawn. Labels are drawn without it.
+  // A film that changes style has one drawing per style, and each puts its own back in ST when it draws.
   function styleUp(layers) {
     ST = layers.style && root.SceneStyle ? root.SceneStyle.dress(layers.back, layers.style, { also: [layers.front] }) : null;
     if (ST && !ST.piece && root.SceneStyle.plain(layers.style)) ST = null;
@@ -369,7 +371,7 @@
     const A = 1 - Math.exp(-dt / .32); ['x', 'y'].forEach(k => { for (let i = 1; i < N; i++) cams[i][k] = cams[i - 1][k] + (cams[i][k] - cams[i - 1][k]) * A; for (let i = N - 2; i >= 0; i--) cams[i][k] = cams[i + 1][k] + (cams[i][k] - cams[i + 1][k]) * A; });
     for (let i = 1; i < N; i++) cams[i].w = Math.exp(Math.log(cams[i - 1].w) + (Math.log(cams[i].w) - Math.log(cams[i - 1].w)) * A); for (let i = N - 2; i >= 0; i--) cams[i].w = Math.exp(Math.log(cams[i + 1].w) + (Math.log(cams[i].w) - Math.log(cams[i + 1].w)) * A);
     const camAt = tt => { const f = c01(tt / END) * (N - 2), i = Math.floor(f), u = f - i, a = cams[i], b = cams[i + 1]; return { x: mix(a.x, b.x, u), y: mix(a.y, b.y, u), w: mix(a.w, b.w, u) }; };
-    const V = set.viewer, person = people && V && layers.dressFor ? { dress: Object.assign(layers.dressFor(V.who || 'kid', spec.seed || 'rain'), { hat: 'none', extra: 'none' }, V.kid ? { height: .7 } : {}), x: V.x, y: V.y, order: .4, scale: V.scale } : null;
+    const V = set.viewer, person = people && V && layers.dressFor ? { dress: Object.assign(layers.dressFor(V.who || 'kid', spec.seed || 'rain'), { hat: 'none', extra: 'none' }, V.kid ? { height: .7 } : {}), lead: true, x: V.x, y: V.y, order: .4, scale: V.scale } : null;
     const events = (set.events || []).map(e => Object.assign({}, e)); beats.forEach(b => { const x = b.s.e[0], st = lanes[0].S[x.as]; if (st && st.sound && !x.stay && !x.gone) events.push({ t: b.t0 + b.travel * .6 + .1, k: st.sound, a: .6, pan: ((L2[0].rest[b.i][0] / 1600) * 2 - 1) * .7 }); });
     const label = (b, li) => b.s.e[li].label;
     return {
@@ -379,12 +381,14 @@
       sayAt(tt) { if (tt >= close.t0) return spec.closing || ''; const b = beatAt(tt); return b && tt >= b.t0 ? String(b.s.say || '') : ''; },
       check() { return { seconds: +END.toFixed(1), stops: beatsOk.length, notes }; },
       draw(tt) {
-        if (ST) ST.size();
+        ST = sty; KEEP = false; if (ST) { ST.use(); ST.size(); }
         const cam = camAt(tt), b = beats.length ? beatAt(tt) : null, inClose = tt >= close.t0, k = b ? c01((tt - b.t0 - b.travel) / Math.max(.4, b.t1 - b.t0 - b.travel)) : 0, idx = b ? b.i : 0;
         const st = { t: tt, k, cam, close: inClose ? c01((tt - close.t0 - .6) / 2.4) : 0, mark: inClose ? .9 : 1, idx, inClose, stops: L2[0].stops, lanes: L2.map(q => q.stops.map(x => x.stay || x.gone ? { at: null, as: null } : x)), wispLocal: !!set.wispLocal, storm: 0, heat: .3, grow: 0, arc: 0 };
         while (fxF.firstChild) fxF.firstChild.remove(); if (set.update) set.update(P, tt, k, st);
+        KEEP = true;
         lanes.forEach(L => { const x = b ? L2[L.li].stops[idx] : null; if (!b || x.gone) return; const p = heroAt(L.li, tt), kL = far ? c01((tt - startOf(b, L.li) - travelOf(b)) / Math.max(.4, half(b) - travelOf(b))) : k, s = Object.assign({}, st, { k: kL, ring: L.ring, carried: idx > 0 && ['carry', 'soak', 'squeeze'].includes(L2[L.li].stops[idx - 1].as) }); if (inClose) { const q = trailPts[L.li][trailPts[L.li].length - 1] || p; if (!L.S[x.as].end) DOT[L.thing](fxF, q, 1, 1); marker(fxF, q, 14, s); } else { const travelling = travelOf(b) && tt < startOf(b, L.li) + travelOf(b) * .5 && idx > 0, prev = L2[L.li].stops[idx - 1]; (travelling && !x.stay ? L.S[prev.as] : L.S[x.as]).draw(fxF, p, s); } });
         trails.forEach((tr, li) => { if (inClose && trailPts[li].length > 1) { const u = c01((tt - close.t0 - .2) / 1.4), q = trailPts[li], n = Math.max(2, Math.floor(q.length * u)); tr.setAttribute('d', q.slice(0, n).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('')); tr.setAttribute('opacity', .95); tr.setAttribute('stroke-width', (cam.w / 300).toFixed(2)); tr.setAttribute('stroke-dasharray', `${(cam.w / 400).toFixed(1)} ${(cam.w / 110).toFixed(1)}`); } else tr.setAttribute('opacity', 0); });
+        KEEP = false;
         const W = cam.w, H = W * 9 / 16, vb = [cam.x - W / 2, cam.y - H / 2, W, H], vs = vb.map(v => v.toFixed(2)).join(' '); back.setAttribute('viewBox', vs); front.setAttribute('viewBox', vs);
         // Two callouts, each beside its own thing, pointing away from the other so they never sit on top of each other.
         const pa = heroAt(0, Math.min(tt, close.t0 - .01)), pb = heroAt(1, Math.min(tt, close.t0 - .01)), sc = W / 1600, fs = 26 * sc;
@@ -449,7 +453,7 @@
     const backAt = u => backPts.length ? backPts[Math.min(backPts.length - 1, Math.floor(u * (backPts.length - 1)))] : null;
     const ray = thing === 'light' ? stops.map((_, i) => at(i).slice(0, 2)) : null, splitAt = ray ? stops.findIndex(s => s.as === 'split') : -1; // only splitting makes colours; a bounce by itself keeps light white
     // A child at the window sees the end of it, when the set has a window and the last stop is there.
-    const V = set.viewer, kid = people && V && stops.length && (V.always || stops.some(x => x.at === V.at)) && layers.dressFor ? { dress: Object.assign(layers.dressFor(V.who || 'kid', spec.seed || 'rain'), { hat: 'none', extra: 'none' }, V.kid ? { height: .7 } : {}), x: V.x, y: V.y, order: .4, scale: V.scale } : null;
+    const V = set.viewer, kid = people && V && stops.length && (V.always || stops.some(x => x.at === V.at)) && layers.dressFor ? { dress: Object.assign(layers.dressFor(V.who || 'kid', spec.seed || 'rain'), { hat: 'none', extra: 'none' }, V.kid ? { height: .7 } : {}), lead: true, x: V.x, y: V.y, order: .4, scale: V.scale } : null;
     const events = (set.events || []).map(e => Object.assign({}, e)); beats.forEach(b => { const st = S[b.s.as]; if (st && st.sound) events.push({ t: b.t0 + b.travel * .6 + .1, k: st.sound, a: .6, pan: ((at(b.i)[0] / 1600) * 2 - 1) * .7 }); if (b.s.as === 'merge') [.5, 1.1, 1.7].forEach(d => events.push({ t: b.t0 + b.travel + d, k: 'drip', a: .45 })); });
     const api = {
       end: END, notes, stops, chapters: [['Starting out', 0]].concat(beats.map(b => [b.s.label || b.s.as, b.t0])).concat([['All together', close.t0]]), events,
@@ -457,7 +461,7 @@
       sayAt(tt) { if (tt >= close.t0) return spec.closing || ''; const b = beatAt(tt); return tt >= b.t0 ? String(b.s.say || '') : ''; },
       check() { const cs = []; let still = 0, longest = 0, prev = camAt(0); for (let tt = .1; tt < END; tt += .1) { const c = camAt(tt), d = Math.hypot(c.x - prev.x, c.y - prev.y) / c.w + Math.abs(Math.log(c.w / prev.w)); if (d < .002) { still += .1; longest = Math.max(longest, still); } else still = 0; prev = c; } return { seconds: +END.toFixed(1), stops: stops.length, longestStill_s: +longest.toFixed(1), notes }; },
       draw(tt) {
-        if (ST) ST.size();
+        ST = sty; KEEP = false; if (ST) { ST.use(); ST.size(); }
         const cam = camAt(tt), b = beats.length ? beatAt(tt) : null, inClose = tt >= close.t0, k = b ? c01((tt - b.t0 - b.travel) / Math.max(.4, b.t1 - b.t0 - b.travel)) : 0;
         // Weather builds up and clears: the sky darkens only once rain is on its way.
         const idx = b ? b.i : 0, stormIdx = stops.findIndex(s => s.as === 'merge' || s.as === 'fall'), heatIdx = stops.findIndex(s => s.as === 'liquid' || s.as === 'vapour');
@@ -470,6 +474,7 @@
         const cloudIdx = stops.findIndex(s => s.as === 'cloud' || s.as === 'merge' || s.at === 'cloud'); if (cloudIdx >= 0 && b && idx >= cloudIdx) { st.place = at(cloudIdx); st.grow = idx === cloudIdx ? c01((tt - b.t0) / 2.2) : 1; }
         while (fx.firstChild) fx.firstChild.remove(); while (fxF.firstChild) fxF.firstChild.remove();
         if (set.update) set.update(P, tt, k, st);
+        KEEP = true;
         if (thing === 'light' && ray) {
           // The ray starts at the set's light source, and its tip moves exactly as the camera and label expect.
           const src = set.source || [200, 150], pre = Math.hypot(src[0] - ray[0][0], src[1] - ray[0][1]) > 4 ? 1 : 0, pts = (pre ? [src] : []).concat(ray);
@@ -505,6 +510,7 @@
         }
         // The ending draws the whole route the thing took, so the loop is seen, not said.
         if (inClose && trailPts.length > 1) { const bu = easeIO(c01((tt - close.t0) / 3.2)), nb = Math.floor(backPts.length * bu), all = trailPts.concat(backPts.slice(0, nb)); const u = c01((tt - close.t0 - .2) / 1.4), n = Math.max(2, Math.floor(trailPts.length * u)) + (u >= 1 ? nb : 0); trail.setAttribute('d', all.slice(0, n).map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('')); trail.setAttribute('opacity', .95); trail.setAttribute('stroke-width', (cam.w / 300).toFixed(2)); trail.setAttribute('stroke-dasharray', `${(cam.w / 400).toFixed(1)} ${(cam.w / 110).toFixed(1)}`); } else trail.setAttribute('opacity', 0);
+        KEEP = false;
         const W = cam.w, H = W * 9 / 16, vb = [cam.x - W / 2, cam.y - H / 2, W, H], vs = vb.map(v => v.toFixed(2)).join(' '); back.setAttribute('viewBox', vs); front.setAttribute('viewBox', vs);
         // A label sits beside the thing like a callout on a diagram, always the same size on screen.
         const label = b && !inClose ? String(b.s.label || '') : ''; const ca = label ? c01((tt - b.t0 - b.travel - .1) / .4) * (1 - c01((tt - b.t1 + .35) / .3)) : 0; callout.setAttribute('opacity', ca.toFixed(2));

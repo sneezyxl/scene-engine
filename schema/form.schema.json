@@ -43,11 +43,15 @@
         "tone_changes": {
           "type": "array", "maxItems": 6, "description": "Change the tone part-way, such as night falling: each change cross-fades in as that spoken line starts.",
           "items": { "type": "object", "required": ["from", "tone"], "properties": { "from": { "type": "integer", "minimum": 1, "maximum": 12, "description": "The spoken line it starts on, counting from 1." }, "tone": { "$ref": "#/$defs/tone" } } }
+        },
+        "style_changes": {
+          "type": "array", "maxItems": 6, "description": "Change the style part-way, such as a memory drawn in vintage: each change cuts in as the part holding that spoken line begins. A film uses at most four styles.",
+          "items": { "type": "object", "required": ["from", "style"], "properties": { "from": { "type": "integer", "minimum": 1, "maximum": 12, "description": "The spoken line it starts on, counting from 1." }, "style": { "$ref": "#/$defs/style" } } }
         }
       }
     },
-    "style": { "enum": ["plain", "picture_book", "comic", "cutout", "cel", "noir", "blueprint", "zine", "vintage", "glow"], "description": "How the whole film is drawn: its palette, lines, shading, texture and timing; some styles also bring a tone. Leave it out for the usual look; plain changes nothing." },
-    "tone": { "enum": ["plain", "warm", "cool", "dusk", "night", "faded", "vivid", "dream", "print", "blueprint", "noir"], "description": "The colour grade over the whole picture. Leave it out for the usual look; plain changes nothing." },
+    "style": { "enum": ["plain", "picture_book", "comic", "cutout", "cel", "noir", "blueprint", "zine", "vintage", "glow", "noir_red", "sketch", "woodcut"], "description": "How the whole film is drawn: its palette, lines, shading, texture and timing; some styles also bring a tone. noir_red is a grey world with one red in it, worn by the first person in the cast. Leave it out for the usual look; plain changes nothing." },
+    "tone": { "enum": ["plain", "warm", "cool", "dusk", "night", "faded", "vivid", "dream", "print", "blueprint", "noir", "stark"], "description": "The colour grade over the whole picture. Leave it out for the usual look; plain changes nothing." },
     "person": {
       "type": "object",
       "required": ["id"],

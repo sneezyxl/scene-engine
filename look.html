@@ -9,7 +9,7 @@
 <script src="kit_core.js?v=34"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
-<script src="kit_people3d.js?v=37"></script>
+<script src="kit_people3d.js?v=38"></script>
 <script>
 const Q=new URLSearchParams(location.search);(async()=>{await People3D.load();const c=document.getElementById('c');c.width=1200;c.height=640;const r=People3D.create(c),yaw=+(Q.get('yaw')||90);
 const ppl=[-60,0,60].map((hy,i)=>({dress:SceneKit.dressFor('a'+i,'3',null,{gender:i===1?'f':'m'}),x:260+i*340,y:600,order:.4,scale:300,pose:{layers:[{name:'Idle_Loop',t:1,w:1}],yaw,hy}}));

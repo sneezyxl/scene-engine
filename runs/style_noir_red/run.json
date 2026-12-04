@@ -1,0 +1,54 @@
+{
+ "question": "Why do people get sleepy after a big lunch?",
+ "form": {
+  "story": "people",
+  "title": "The afternoon slowdown",
+  "answer": "People get sleepy after a big lunch because a natural afternoon dip in alertness can combine with fullness signals from a large meal.",
+  "set": "kitchen",
+  "ground": "teal",
+  "conclusion": "Big meal, natural dip",
+  "cast": [
+   {
+    "id": "Sam"
+   }
+  ],
+  "beats": [
+   {
+    "say": "Sam finishes a big lunch and considers doing something productive.",
+    "who": "Sam",
+    "does": "hold",
+    "thing": "plate"
+   },
+   {
+    "say": "Meanwhile, the body's daily rhythm often lowers alertness in the early afternoon, even without lunch.",
+    "who": "Sam",
+    "does": "think"
+   },
+   {
+    "say": "A large meal adds fullness signals from the gut and changes in metabolism that can make drowsiness stronger.",
+    "who": "Sam",
+    "does": "sit"
+   },
+   {
+    "say": "Poor sleep the night before can make this combination especially persuasive.",
+    "who": "Sam",
+    "does": "shrug"
+   },
+   {
+    "say": "Sam takes a gentle walk. Smaller lunches and enough sleep may help keep afternoons more alert.",
+    "who": "Sam",
+    "does": "walk",
+    "to": "right"
+   }
+  ],
+  "style": "noir_red"
+ },
+ "voice": [
+  3.8,
+  6.3,
+  6,
+  4.1,
+  5.8
+ ],
+ "note": "Hand-written from runs/t_lunch: the same form drawn in the noir style with one red kept (\"style\": \"noir_red\"); Sam, first in the cast, wears the red, with its narration timing, so the frame checks cover it."
+}

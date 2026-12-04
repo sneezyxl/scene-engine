@@ -1,30 +1,41 @@
 /* The style: how the picture is drawn, chosen one slot at a time, the way the wardrobe dresses people. The tone
    (kit_tone.js) grades the finished frame; a style changes the drawing itself, so labels and text stay as they are.
    Slots, each a short list of choices:
-     palette  ground: the ground's own tints; pastel: lifted and softened; bold: stronger colour, deeper darks
+     palette  ground: the ground's own tints; pastel: lifted and softened; bold: stronger colour, deeper darks;
+              spot: everything grey but one red, which the lead person wears and the strong reds keep
      line     none; ink: a dark line round every part; fine: a thinner one; cut: a pale cut edge and a drop shadow, like paper;
               pale: a thin light line, like a blueprint's white
      shading  flat: flat objects (people keep their one soft band, as always); cel: a hard shadow band;
-              soft: a gentle fall-off; halftone: printed dots in the shadow
+              soft: a gentle fall-off; halftone: printed dots in the shadow; hatch: lines in the shadow, drawn by hand
      texture  none; paper: a paper grain over the picture; rough: that grain, and edges that wobble a little, cut by hand
      timing   smooth; twos: the picture changes 12 times a second; threes: 8 times, like stop motion
    A preset is one choice per slot, and may bring a tone (kit_tone.js) that the film uses unless its form names its own.
    A form names a preset, never the slots, and the numbers stay the engine's, so nothing a form says becomes markup.
+   A film can change style part-way: form.style_changes, such as [{ "from": 3, "style": "noir" }], cuts to that style
+   where the third spoken line's part begins. A cut, not a fade: one drawing can't be half in two styles.
    SceneStyle.pick(form, pin)       the slots for a film: the form's style, or ?style= in the address (which may add
                                     slot:choice pairs to try one slot, such as ?style=comic,line:fine)
-   SceneStyle.colour(hex, slots)    a colour through the palette slot
+   SceneStyle.plan(form, lineAt, pin)  every style the film uses: .list (the slots of each, the first being pick's),
+                                    .at(t) (which of them plays at that time), .tones(form) (the tone cuts the styles bring).
+                                    lineAt(n) is when the part holding spoken line n starts. ?style= pins one for the film
+   SceneStyle.films(nodes, make, first)  the film's drawings, one per style it uses or a viewer picks (see below)
+   SceneStyle.label(name)           a preset's name as a viewer reads it
+   SceneStyle.colour(hex, slots, keep)  a colour through the palette slot; keep: true, a spot palette leaves it as it
+                                    is; 'grey', it goes grey even if red (a ground, which is never the one colour)
    SceneStyle.time(t, slots)        the time the picture is drawn at, through the timing slot
    SceneStyle.paper()               the paper grain, as an image URL, made from a fixed seed
    SceneStyle.ink(ground, slots)    the line's colour on a ground; SceneStyle.sheet(ground) the cut edge's
    SceneStyle.toned(form, slots)    the form with the preset's tone, for SceneTone.plan, when the form names none
    SceneStyle.dress(svg, slots, o)  what a drawing needs to take the style: a colour mapper, the ink rule, the cut or rough
                                     filter and the shadow band (used by the follow and journey films)
-   SceneStyle.layer({ over, before, canvas }, slots)  the parts that sit on the page: the grain, and the edge round people */
+   SceneStyle.KEEP                  the red a spot palette dresses the lead person in
+   SceneStyle.layer({ over, before, canvas }, slots)  the parts that sit on the page: the grain, and the edge round people;
+                                    .set(slots) changes them to another style's */
 (function (root) {
   const SLOTS = {
-    palette: ['ground', 'pastel', 'bold'],
+    palette: ['ground', 'pastel', 'bold', 'spot'],
     line: ['none', 'ink', 'fine', 'cut', 'pale'],
-    shading: ['flat', 'cel', 'soft', 'halftone'],
+    shading: ['flat', 'cel', 'soft', 'halftone', 'hatch'],
     texture: ['none', 'paper', 'rough'],
     timing: ['smooth', 'twos', 'threes']
   };
@@ -40,7 +51,11 @@
     blueprint: { line: 'pale', tone: 'blueprint' },
     zine: { palette: 'bold', line: 'ink', shading: 'halftone', texture: 'paper', timing: 'twos', tone: 'print' },
     vintage: { palette: 'pastel', line: 'fine', shading: 'halftone', texture: 'paper', tone: 'faded' },
-    glow: { palette: 'bold', line: 'fine', shading: 'soft', tone: 'dream' }
+    glow: { palette: 'bold', line: 'fine', shading: 'soft', tone: 'dream' },
+    // A grey world with one red in it, which the lead person wears: the eye goes where the colour is.
+    noir_red: { palette: 'spot', line: 'ink', shading: 'cel', texture: 'paper', tone: 'stark' },
+    sketch: { palette: 'pastel', line: 'fine', shading: 'hatch', texture: 'paper' },
+    woodcut: { palette: 'bold', line: 'ink', shading: 'hatch', texture: 'rough', tone: 'warm' }
   };
   const NAMES = Object.keys(PRESETS);
   const base = () => { const o = {}; for (const k in SLOTS) o[k] = SLOTS[k][0]; return o; };
@@ -70,9 +85,17 @@
   };
   const clamp = v => Math.max(0, Math.min(1, v));
   const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-  function colour(h, s) {
+  // A spot palette greys everything but strong reds and what it is told to keep, which stay as they are. KEEP is the
+  // red the lead person wears.
+  const KEEP = '#c0392b';
+  function colour(h, s, keep) {
     if (!s || s.palette === 'ground' || typeof h !== 'string' || !/^#[0-9a-f]{6}$/i.test(h)) return h;
     const [H, S, L] = hsl(h);
+    if (s.palette === 'spot') {
+      if (keep === true || (keep !== 'grey' && S > .55 && (H < 12 || H > 345) && L > .18 && L < .82)) return h;
+      const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), y = .2126 * r + .7152 * g + .0722 * b;
+      return hex(0, 0, y);
+    }
     // Pastel also leans a little towards warm paper, the way printed colour sits on a page.
     if (s.palette === 'pastel') return mixHex(hex(H, clamp(S * .82), clamp(L + (1 - L) * .24)), '#f3e2bf', .16);
     if (s.palette === 'bold') return hex(H, clamp(S * 1.45 + .06), clamp(.5 + (L - .5) * 1.14));
@@ -84,6 +107,63 @@
   const sheet = g => mixR(g, '#f3e7cc', .82);
   // A preset's tone, unless the form names one.
   const toned = (form, s) => (s && s.tone && !(form && form.tone) ? Object.assign({}, form, { tone: s.tone }) : form);
+
+  // Every style a film uses, and when each plays. At most four, since each is a drawing of its own.
+  function plan(form, lineAt, pin) {
+    const list = [pick(form, pin)], steps = [];
+    if (!pin && form && Array.isArray(form.style_changes)) for (const c of form.style_changes.slice(0, 6)) {
+      if (!c || !PRESETS[c.style] || !Number.isInteger(c.from)) continue;
+      const t = lineAt(c.from);
+      if (t === null || t === undefined || !isFinite(t)) continue;
+      let k = list.findIndex(x => x.name === c.style);
+      if (k < 0) { if (list.length >= 4) continue; list.push(pick({ style: c.style })); k = list.length - 1; }
+      steps.push({ t: +t, k });
+    }
+    steps.sort((a, b) => a.t - b.t);
+    const at = t => { let k = 0; for (const x of steps) { if (t < x.t) break; k = x.k; } return k; };
+    // A style's tone cuts in with it, unless the form grades the film itself.
+    const own = f => f && (f.tone || (Array.isArray(f.tone_changes) && f.tone_changes.length));
+    const tones = f => (own(f) || !list.some(x => x.tone) ? [] : steps.map(x => ({ t: x.t, name: list[x.k].tone || 'plain', cut: true })));
+    return { list, steps, at, tones };
+  }
+  /* The film's drawings, one per style, each in its own copy of the drawing layers. nodes: the layers (taken as they are
+     now, before anything is drawn in them); make(slots, layers): draws the film in that style, once. first: the slots
+     of the film's first style. Returns:
+       film(k)          the drawing for style k, made the first time it is asked for
+       plan(looks)      takes the film's own style changes (SceneStyle.plan) and makes their drawings now, so a cut
+                        costs nothing while the film plays
+       pin(name)        a viewer's choice: that style for the whole film, made when first chosen; no name goes back
+                        to the film's own. .pinned() is the chosen name, or null
+       at(t)            shows the drawing whose turn it is and returns { look, film, layers } */
+  function films(nodes, make, first) {
+    const blank = nodes.map(nd => { const c = nd.cloneNode(false); c.removeAttribute('id'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.setAttribute('aria-hidden', 'true'); return c; });
+    const sets = [nodes], made = [], list = [first];
+    let looks = null, pinned = null, on = -1;
+    const setOf = k => {
+      while (sets.length <= k) { const prev = sets[sets.length - 1]; sets.push(blank.map((b, i) => { const c = b.cloneNode(false); prev[i].parentNode.insertBefore(c, prev[i].nextSibling); return c; })); }
+      return sets[k];
+    };
+    const film = k => made[k] || (made[k] = make(list[k], setOf(k)));
+    const out = {
+      list, film,
+      plan(l) { looks = l; for (let k = 1; k < l.list.length; k++) { list[k] = l.list[k]; film(k); } },
+      pin(name) {
+        if (!name || !PRESETS[name]) { pinned = null; return; }
+        let k = list.findIndex(x => x.name === name);
+        if (k < 0) { k = list.length; list.push(pick({ style: name })); }
+        pinned = k; film(k);
+      },
+      pinned: () => (pinned === null ? null : list[pinned].name),
+      at(t) {
+        const k = pinned !== null ? pinned : looks ? looks.at(t) : 0;
+        if (k !== on) { on = k; sets.forEach((set, j) => set.forEach(nd => { nd.style.display = j === k ? '' : 'none'; })); }
+        return { look: list[k], film: film(k), layers: sets[k] };
+      }
+    };
+    return out;
+  }
+  // The names a viewer picks from, as words.
+  const label = name => (name === 'plain' ? 'usual' : name.replace(/_/g, ' '));
 
   // Held drawings: the picture keeps one drawing for a twelfth or an eighth of a second, then jumps to the next.
   const FPS = { twos: 12, threes: 8 };
@@ -111,53 +191,67 @@
      --skSheet and --skInk, which the drawing sets for each ground. */
   let made = 0;
   function layer(o, s) {
-    const out = { s };
-    if (!s || plain(s) || !o.over) return out;
-    const doc = o.over.ownerDocument, id = 'scene-style-' + (++made), NS = 'http://www.w3.org/2000/svg';
-    if (s.texture !== 'none') {
-      const g = doc.createElement('div'); g.className = 'style-paper';
-      g.style.cssText = `position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.75;background:url(${paper(doc)}) 0 0/256px 256px repeat`;
-      o.over.insertBefore(g, o.before || null);
-    }
-    if (o.canvas) {
-      const f = [];
-      if (s.texture === 'rough') {
-        // The same wobble as the drawing's, measured in the page's pixels.
-        const svg = doc.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-        svg.innerHTML = `<filter id="${id}-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>`;
-        o.over.appendChild(svg); f.push(`url(#${id}-rough)`);
+    const doc = o.over && o.over.ownerDocument, id = 'scene-style-' + (++made), NS = 'http://www.w3.org/2000/svg';
+    let grain = null, rough = false, cur;
+    // set(slots) changes the parts to another style's, for a film that changes style part-way.
+    const out = {
+      s,
+      set(n) {
+        if (n === cur) return; cur = n; out.s = n;
+        if (!doc) return;
+        const on = n && !plain(n), paperOn = on && n.texture !== 'none';
+        if (paperOn && !grain) {
+          grain = doc.createElement('div'); grain.className = 'style-paper';
+          grain.style.cssText = `position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.75;background:url(${paper(doc)}) 0 0/256px 256px repeat`;
+          o.over.insertBefore(grain, o.before || null);
+        }
+        if (grain) grain.style.display = paperOn ? '' : 'none';
+        if (!o.canvas) return;
+        const f = [];
+        if (on && n.texture === 'rough') {
+          // The same wobble as the drawing's, measured in the page's pixels.
+          if (!rough) {
+            const svg = doc.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+            svg.innerHTML = `<filter id="${id}-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+            o.over.appendChild(svg); rough = true;
+          }
+          f.push(`url(#${id}-rough)`);
+        }
+        if (on && (n.line === 'ink' || n.line === 'fine' || n.line === 'pale')) { const w = n.line === 'ink' ? 1.6 : .9; f.push(`drop-shadow(${w}px 0 0 var(--skInk))`, `drop-shadow(-${w}px 0 0 var(--skInk))`, `drop-shadow(0 ${w}px 0 var(--skInk))`, `drop-shadow(0 -${w}px 0 var(--skInk))`); }
+        if (on && n.line === 'cut') { const w = 2.2; f.push(`drop-shadow(${w}px 0 0 var(--skSheet))`, `drop-shadow(-${w}px 0 0 var(--skSheet))`, `drop-shadow(0 ${w}px 0 var(--skSheet))`, `drop-shadow(0 -${w}px 0 var(--skSheet))`, 'drop-shadow(3px 4px 0 rgba(10,14,24,.3))'); }
+        if (f.length || o.canvas.style.filter) o.canvas.style.filter = f.join(' ');
       }
-      if (s.line === 'ink' || s.line === 'fine' || s.line === 'pale') { const w = s.line === 'ink' ? 1.6 : .9; f.push(`drop-shadow(${w}px 0 0 var(--skInk))`, `drop-shadow(-${w}px 0 0 var(--skInk))`, `drop-shadow(0 ${w}px 0 var(--skInk))`, `drop-shadow(0 -${w}px 0 var(--skInk))`); }
-      if (s.line === 'cut') { const w = 2.2; f.push(`drop-shadow(${w}px 0 0 var(--skSheet))`, `drop-shadow(-${w}px 0 0 var(--skSheet))`, `drop-shadow(0 ${w}px 0 var(--skSheet))`, `drop-shadow(0 -${w}px 0 var(--skSheet))`, 'drop-shadow(3px 4px 0 rgba(10,14,24,.3))'); }
-      if (f.length) o.canvas.style.filter = f.join(' ');
-    }
+    };
+    out.set(s);
     return out;
   }
 
   /* For drawings built from plain shapes (the follow and journey films): one call sets up the style on an svg.
      o.also: other svgs that share it (the front layer). Returns:
-       paint(colour)     the colour through the palette (short #rgb too), for every fill and stroke the drawing sets
+       paint(colour, keep)  the colour through the palette (short #rgb too), for every fill and stroke the drawing sets;
+                         keep: the film's subject, which a spot palette leaves in its own colour
        piece             a filter for a group, cut edge or rough edge, or null
        shade(g, paths)   adds the shadow band to a drawing made in the item shapes' own units (feet at 0, about 95 tall)
        ground(colour)    sets the ink and the cut edge from the colour behind the drawing
        size()            keeps the line the same width on screen; call it before each frame
      Every shape with a fill and no stroke of its own takes the ink line, except inside a group of class sk-no (labels). */
-  let dressed = 0;
+  let dressed = 0, inUse = null;
   function dress(svg, s, o) {
     o = o || {};
-    const out = { s, paint: h => h, piece: null, shade: null, ground() {}, size() {} };
+    const out = { s, paint: h => h, piece: null, shade: null, ground() {}, use() {}, size() {} };
     if (!s || plain(s) || !svg) return out;
     const doc = svg.ownerDocument, NS = 'http://www.w3.org/2000/svg', id = 'skd' + (++dressed), all = [svg].concat(o.also || []).filter(Boolean);
     const mk = (tag, a, p) => { const n = doc.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); p.appendChild(n); return n; };
     const inked = s.line === 'ink' || s.line === 'fine' || s.line === 'pale', defs = mk('defs', {}, svg);
-    out.paint = h => (typeof h === 'string' && /^#[0-9a-f]{3}$/i.test(h) ? colour('#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3], s) : colour(h, s));
+    out.paint = (h, keep) => (typeof h === 'string' && /^#[0-9a-f]{3}$/i.test(h) ? colour('#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3], s, keep) : colour(h, s, keep));
     if (s.shading !== 'flat') {
       const hard = s.shading !== 'soft', g = mk('linearGradient', { id: id + '-g', gradientUnits: 'userSpaceOnUse', x1: -30, y1: -95, x2: 45, y2: -5 }, defs);
       (hard ? [[0, '#000'], [.52, '#000'], [.52, '#fff'], [1, '#fff']] : [[0, '#000'], [.3, '#000'], [1, '#fff']]).forEach(([f, c]) => mk('stop', { offset: f, 'stop-color': c }, g));
       const m = mk('mask', { id: id + '-m', maskUnits: 'userSpaceOnUse', maskContentUnits: 'userSpaceOnUse', x: -600, y: -700, width: 1200, height: 1000 }, defs);
       mk('rect', { x: -600, y: -700, width: 1200, height: 1000, fill: `url(#${id}-g)` }, m);
       if (s.shading === 'halftone') { const pt = mk('pattern', { id: id + '-dots', patternUnits: 'userSpaceOnUse', width: 4.5, height: 4.5, patternTransform: 'rotate(45)' }, defs); mk('circle', { cx: 2.25, cy: 2.25, r: 1.25, style: 'fill:var(--skInk)' }, pt); }
-      const half = s.shading === 'halftone';
+      if (s.shading === 'hatch') { const pt = mk('pattern', { id: id + '-dots', patternUnits: 'userSpaceOnUse', width: 4, height: 4, patternTransform: 'rotate(-40)' }, defs); mk('rect', { x: 0, y: 0, width: 1.1, height: 4, style: 'fill:var(--skInk)' }, pt); }
+      const half = s.shading === 'halftone' || s.shading === 'hatch';
       out.shade = (g, ds) => { const sh = mk('g', { class: 'sk-sh', mask: `url(#${id}-m)`, style: half ? 'opacity:.55' : s.shading === 'soft' ? 'opacity:.2' : 'opacity:.3' }, g); ds.forEach(d => mk('path', { d, style: half ? `fill:url(#${id}-dots)` : 'fill:var(--skInk)' }, sh)); };
     }
     if (s.line === 'cut' || s.texture === 'rough') {
@@ -177,11 +271,14 @@
       css.textContent = `.${id} ${shapes}:not(.sk-no *){stroke:var(--skInk);stroke-width:var(--skW);stroke-linejoin:round;stroke-linecap:round;paint-order:stroke;vector-effect:non-scaling-stroke}.${id} .sk-sh *{stroke:none}`;
       all.forEach(n => n.classList.add(id));
     }
-    out.ground = g => { if (typeof g !== 'string') return; const targets = all.concat(svg.parentNode || []); targets.forEach(n => { n.style.setProperty('--skInk', ink(g, s)); n.style.setProperty('--skSheet', sheet(g)); }); };
+    // The box round the drawing is shared when a film changes style, so use() puts this style's edge colours back on it.
+    let gnd = null;
+    out.ground = g => { if (typeof g !== 'string') return; gnd = g; inUse = null; out.use(); };
+    out.use = () => { if (inUse === out || !gnd) return; inUse = out; all.concat(svg.parentNode || []).forEach(n => { n.style.setProperty('--skInk', ink(gnd, s)); n.style.setProperty('--skSheet', sheet(gnd)); }); };
     let lastW = '';
     out.size = () => { if (!inked) return; const k = ((svg.clientWidth || 1000) / (s.line === 'ink' ? 270 : 420)).toFixed(2) + 'px'; if (k !== lastW) { lastW = k; all.forEach(n => n.style.setProperty('--skW', k)); } };
     return out;
   }
 
-  root.SceneStyle = { SLOTS, PRESETS, NAMES, pick, plain, colour, time, paper, layer, ink, sheet, toned, dress };
+  root.SceneStyle = { SLOTS, PRESETS, NAMES, KEEP, pick, plan, films, label, plain, colour, time, paper, layer, ink, sheet, toned, dress };
 })(typeof window !== 'undefined' ? window : globalThis);

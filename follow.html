@@ -13,13 +13,13 @@
 <script src="kit_objects.js?v=11"></script>
 <script src="kit_camera.js?v=11"></script>
 <script src="kit_core.js?v=34"></script>
-<script src="kit_style.js?v=5"></script>
+<script src="kit_style.js?v=6"></script>
 <script src="kit_paper.js?v=36"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
 <script src="kit_people3d.js?v=38"></script>
 <script src="sound.js?v=12"></script>
-<script src="kit_tone.js?v=2"></script>
+<script src="kit_tone.js?v=3"></script>
 <script src="kit_follow.js?v=30"></script>
 <script>
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id),RUN=Q.get('run')||'follow_rain';
@@ -39,7 +39,7 @@ let toneAt;const toneFor=()=>{const p=F.pinned();toneAt=SceneTone.plan(SceneStyl
 $('notes').textContent=J.notes.length?'Changed: '+J.notes.join('; '):'';$('box').style.setProperty('--band','#2f6a92');let lastSay='',lastT=0,sound=null,withSound=false;
 let t=+(Q.get('t')||0),playing=false,last=performance.now();$('big').hidden=!!Q.get('t');$('big').onclick=async()=>{await startSound();t=0;lastT=0;playing=true;$('big').hidden=true;$('play').textContent='Pause'};
 const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
-function render(){const{look,film}=F.at(t);skin.set(look);people.style(look);film.draw(SceneStyle.time(t,look));tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;$('count').textContent=(ci+'/'+(J.chapters.length-1));$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
+function render(){const{look,film,under}=F.at(t);skin.set(look);people.style(look);if(under)under.film.draw(SceneStyle.time(t,under.look));film.draw(SceneStyle.time(t,look));tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;$('count').textContent=(ci+'/'+(J.chapters.length-1));$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
 function soundTick(){if(!withSound||!sound||!sound.ready)return;for(const e of J.events)if(e.t>lastT&&e.t<=t)sound.fire(e);J.voiceAt.forEach((v,i)=>{if(v>lastT&&v<=t)sound.playVoice(i,0)});lastT=t}
 async function startSound(){sound=sound||SceneSound(J.voiceAt.map((_,n)=>'runs/'+RUN+'/v'+(n+1)+'.m4a'));try{if(!sound.ready)await sound.init();await sound.resume();withSound=true;sound.setAmbience(.3,true)}catch(e){console.warn('Sound did not start:',e.message)}}
 function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;if(playing){t+=dt;if(t>=J.end){t=J.end;playing=false;$('play').textContent='Replay';if(sound&&sound.ready)sound.setAmbience(0,false)}soundTick();render()}requestAnimationFrame(loop)}render();requestAnimationFrame(loop);

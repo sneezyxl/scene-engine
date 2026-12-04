@@ -241,6 +241,11 @@
   "show": true,
   "marks": []
  },
+ "style_fade": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
  "style_glow": {
   "score": 100,
   "show": true,
@@ -280,6 +285,13 @@
   "score": 100,
   "show": true,
   "marks": []
+ },
+ "style_wipe": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
  },
  "style_woodcut": {
   "score": 100,

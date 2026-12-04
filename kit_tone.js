@@ -47,7 +47,8 @@
   /* When each tone plays. form.tone is the tone from the start; form.tone_changes switch it from a spoken line on
      ({ from: 3, tone: "night" } means from the third spoken line). lineAt(n) is when line n starts, or null if the film
      has no such line. pin, from ?tone= in the address, overrides the form for the whole film. cuts: tones that switch
-     at a time with no fade, [{ t, name }], brought by a change of style (kit_style.js). */
+     at a time, [{ t, name }], brought by a change of style (kit_style.js): with no fade, or over fade seconds if
+     given ({ t, name, fade }), when the style itself fades or wipes in. */
   function plan(form, lineAt, pin, house, cuts) {
     form = form || {};
     const first = PRESETS[pin] ? pin : PRESETS[form.tone] ? form.tone : null, steps = [];
@@ -55,12 +56,12 @@
       const t = c && PRESETS[c.tone] && Number.isInteger(c.from) ? lineAt(c.from) : null;
       if (t !== null && t !== undefined && isFinite(t)) steps.push({ t: +t, name: c.tone });
     }
-    if (!PRESETS[pin]) for (const c of Array.isArray(cuts) ? cuts : []) if (c && PRESETS[c.name] && isFinite(c.t)) steps.push({ t: +c.t, name: c.name, cut: true });
+    if (!PRESETS[pin]) for (const c of Array.isArray(cuts) ? cuts : []) if (c && PRESETS[c.name] && isFinite(c.t)) steps.push(c.fade > 0 ? { t: +c.t, name: c.name, d: +c.fade } : { t: +c.t, name: c.name, cut: true });
     steps.sort((a, b) => a.t - b.t);
     const base = full(first || 'plain', house), tones = steps.map(s => full(s.name, house));
     return t => {
       let cur = base;
-      for (let i = 0; i < steps.length; i++) { if (t < steps[i].t) break; cur = steps[i].cut ? tones[i] : blend(cur, tones[i], ease(Math.min(1, (t - steps[i].t) / FADE))); }
+      for (let i = 0; i < steps.length; i++) { if (t < steps[i].t) break; cur = steps[i].cut ? tones[i] : blend(cur, tones[i], ease(Math.min(1, (t - steps[i].t) / (steps[i].d || FADE)))); }
       return cur;
     };
   }

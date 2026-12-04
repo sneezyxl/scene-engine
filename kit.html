@@ -75,13 +75,13 @@
 <script src="kit_core.js?v=34"></script>
 <script src="kit_story.js?v=31"></script>
 <script src="kit_worlds.js?v=4"></script>
-<script src="kit_style.js?v=5"></script>
+<script src="kit_style.js?v=6"></script>
 <script src="kit_paper.js?v=36"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
 <script src="kit_people3d.js?v=38"></script>
 <script src="sound.js?v=12"></script>
-<script src="kit_tone.js?v=2"></script>
+<script src="kit_tone.js?v=3"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), still = q.has('t');
@@ -128,11 +128,14 @@
   const sentence = (say, f) => { const ps = say.match(/.+?(?:[.?!]+(?=\s|$)|$)\s*/g) || [say], at = f * say.length; let n = 0; for (const p of ps) { n += p.length; if (at <= n + 1) return p.trim(); } return ps[ps.length - 1].trim(); };
   function draw() {
     // A held-drawing style draws the picture at its own steps of time; the words and the progress bar keep real time.
-    const { look, film: P, layers: [svg, front] } = F.at(t); skin.set(look); if (people) people.style(look);
-    const ts = SceneStyle.time(t, look), cam = OP.at(ts), r = P.draw(ts, cam); tone.set(toneAt(t));
+    // While one style fades or wipes into another, both are drawn: the other one first, then the one more than half in.
+    const { look, film: P, layers: [svg, front], under } = F.at(t); skin.set(look); if (people) people.style(look);
+    const ts = SceneStyle.time(t, look), cam = OP.at(ts);
+    if (under) under.film.draw(SceneStyle.time(t, under.look), cam);
+    const r = P.draw(ts, cam); tone.set(toneAt(t));
     const tiltY = Math.sin(t * .23) * 1.6 + nudge[0] * 3, tiltX = 1 + Math.sin(t * .17) * .6 - nudge[1] * 2;
     const camW = cam.w, camH = camW * 9 / 16, vx = cam.x - camW / 2 + nudge[0] * 12, vy = cam.y - camH / 2 + nudge[1] * 7;
-    svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`); front.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`);
+    const vb = `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`; for (const n of under ? [svg, front].concat(under.layers) : [svg, front]) n.setAttribute('viewBox', vb);
     if (people) people.draw([vx, vy, camW, camH], r.people, r.ground);
     $('tilt').style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
     if (r.bi !== curBeat) { curBeat = r.bi; const b = tl.beats[r.bi]; $('stagebox').style.setProperty('--band', PaperKit.palette(b.ground).acc); $('crumb2').textContent = 'Part ' + (r.bi + 1) + ' of ' + tl.beats.length; document.querySelectorAll('#tabs button').forEach((n, k) => n.setAttribute('aria-current', k === r.bi)); }

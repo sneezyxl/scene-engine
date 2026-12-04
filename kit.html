@@ -28,6 +28,7 @@
   .big[hidden] { display:none; }
   .controls { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; padding:10px 0 0; font-size:14px; color:var(--dim); }
   .controls button { background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:99px; padding:6px 14px; min-height:36px; font:inherit; cursor:pointer; }
+  .controls select { background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:99px; padding:6px 10px; min-height:36px; font:inherit; cursor:pointer; } .controls option { background:#141317; color:#ece8df; }
   input[type=range] { flex:1 1 180px; accent-color:#e4603a; min-height:28px; }
   .time { font-variant-numeric:tabular-nums; }
   .made { margin:-6px 0 12px; font-size:14px; color:var(--dim); }
@@ -59,6 +60,7 @@
     <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through the scene">
     <span class="time" id="time"></span>
     <button id="theme">Change the theme</button>
+    <select id="styles" aria-label="Style"></select>
   </div>
   <div class="tile" id="tile"></div>
   <ul class="iss" id="iss"></ul>
@@ -73,8 +75,8 @@
 <script src="kit_core.js?v=34"></script>
 <script src="kit_story.js?v=31"></script>
 <script src="kit_worlds.js?v=3"></script>
-<script src="kit_style.js?v=3"></script>
-<script src="kit_paper.js?v=34"></script>
+<script src="kit_style.js?v=5"></script>
+<script src="kit_paper.js?v=35"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
 <script src="kit_people3d.js?v=38"></script>
@@ -106,12 +108,16 @@
   // The style: how the picture is drawn (palette, line, shading, texture, timing), from the form's style or ?style= to try one.
   // A film that changes style cuts to the new one where the part holding that spoken line begins; each style has its own drawing.
   const lines = tl.beats.filter(b => b.say), form = run.form || run.script;
+  // A viewer can pick a style for the whole film from the controls; its drawing is made the first time it is picked.
   const looks = SceneStyle.plan(form, n => lines[n - 1] ? lines[n - 1].t0 : null, q.get('style')), style = looks.list[0];
-  const lay = SceneStyle.copies([$('sheet'), $('front')], looks.list.length);
-  const Ps = looks.list.map((s, k) => PaperKit.create(lay.sets[k][0], tl, Object.assign(people ? { people3d: true, front: lay.sets[k][1], people } : {}, { style: s }))), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
+  const F = SceneStyle.films([$('sheet'), $('front')], (s, [sv, fr]) => PaperKit.create(sv, tl, Object.assign(people ? { people3d: true, front: fr, people } : {}, { style: s })), style);
+  F.film(0); F.plan(looks);
+  const OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
   // The tone: one colour pass over the whole picture, from the form's tone and tone changes (or ?tone= to try one), else the style's own. This page's own film grain is its starting point.
-  const toneAt = SceneTone.plan(SceneStyle.toned(form, style), n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }, looks.tones(form)), tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
+  let toneAt;
+  const toneFor = () => { const p = F.pinned(); toneAt = SceneTone.plan(SceneStyle.toned(form, p ? SceneStyle.pick({ style: p }) : style), n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }, p ? [] : looks.tones(form)); };
+  toneFor(); const tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
   const skin = SceneStyle.layer({ over: $('film'), before: $('big'), canvas: $('people') }, style);
   tl.beats.forEach((b, i) => { const n = document.createElement('button'); n.setAttribute('aria-label', 'Part ' + (i + 1)); n.onclick = () => seek(b.t0 + .02); $('tabs').appendChild(n); });
   const PAL_BAR = { teal: '#5b918a', ochre: '#d99450', navy: '#293350', coral: '#c2654f', slate: '#4a6d90', plum: '#785580', green: '#638c66' };
@@ -122,7 +128,7 @@
   const sentence = (say, f) => { const ps = say.match(/.+?(?:[.?!]+(?=\s|$)|$)\s*/g) || [say], at = f * say.length; let n = 0; for (const p of ps) { n += p.length; if (at <= n + 1) return p.trim(); } return ps[ps.length - 1].trim(); };
   function draw() {
     // A held-drawing style draws the picture at its own steps of time; the words and the progress bar keep real time.
-    const k = looks.at(t), look = looks.list[k], P = Ps[k], [svg, front] = lay.sets[k]; lay.show(k); skin.set(look); if (people) people.style(look);
+    const { look, film: P, layers: [svg, front] } = F.at(t); skin.set(look); if (people) people.style(look);
     const ts = SceneStyle.time(t, look), cam = OP.at(ts), r = P.draw(ts, cam); tone.set(toneAt(t));
     const tiltY = Math.sin(t * .23) * 1.6 + nudge[0] * 3, tiltX = 1 + Math.sin(t * .17) * .6 - nudge[1] * 2;
     const camW = cam.w, camH = camW * 9 / 16, vx = cam.x - camW / 2 + nudge[0] * 12, vy = cam.y - camH / 2 + nudge[1] * 7;
@@ -150,6 +156,8 @@
     if (need) { need = false; draw(); }
   }
   $('theme').onclick = () => { const u = new URLSearchParams(location.search); u.set('run', id); u.set('theme', String(Date.now() % 100000)); location.search = '?' + u.toString(); };
+  [['', "The film's own style"]].concat(SceneStyle.NAMES.map(n => [n, SceneStyle.label(n)])).forEach(([v, text]) => { const o = document.createElement('option'); o.value = v; o.textContent = text; $('styles').appendChild(o); });
+  $('styles').onchange = e => { F.pin(e.target.value); toneFor(); draw(); };
   $('big').onclick = play; $('play').onclick = () => { playing ? pause() : play(); }; $('scrub').oninput = e => seek(e.target.value / 1000 * tl.end);
   box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); nudgeT = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; }); box.addEventListener('pointerleave', () => { nudgeT = [0, 0]; });
   draw();

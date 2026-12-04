@@ -18,8 +18,10 @@
    SceneStyle.plan(form, lineAt, pin)  every style the film uses: .list (the slots of each, the first being pick's),
                                     .at(t) (which of them plays at that time), .tones(form) (the tone cuts the styles bring).
                                     lineAt(n) is when the part holding spoken line n starts. ?style= pins one for the film
-   SceneStyle.copies(nodes, n)      n sets of a film's drawing layers, so each style has its own drawing; .show(k)
-   SceneStyle.colour(hex, slots, keep)  a colour through the palette slot; keep: a spot palette leaves it as it is
+   SceneStyle.films(nodes, make, first)  the film's drawings, one per style it uses or a viewer picks (see below)
+   SceneStyle.label(name)           a preset's name as a viewer reads it
+   SceneStyle.colour(hex, slots, keep)  a colour through the palette slot; keep: true, a spot palette leaves it as it
+                                    is; 'grey', it goes grey even if red (a ground, which is never the one colour)
    SceneStyle.time(t, slots)        the time the picture is drawn at, through the timing slot
    SceneStyle.paper()               the paper grain, as an image URL, made from a fixed seed
    SceneStyle.ink(ground, slots)    the line's colour on a ground; SceneStyle.sheet(ground) the cut edge's
@@ -90,7 +92,7 @@
     if (!s || s.palette === 'ground' || typeof h !== 'string' || !/^#[0-9a-f]{6}$/i.test(h)) return h;
     const [H, S, L] = hsl(h);
     if (s.palette === 'spot') {
-      if (keep || (S > .38 && (H < 16 || H > 340) && L > .18 && L < .82)) return h;
+      if (keep === true || (keep !== 'grey' && S > .55 && (H < 12 || H > 345) && L > .18 && L < .82)) return h;
       const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), y = .2126 * r + .7152 * g + .0722 * b;
       return hex(0, 0, y);
     }
@@ -124,16 +126,44 @@
     const tones = f => (own(f) || !list.some(x => x.tone) ? [] : steps.map(x => ({ t: x.t, name: list[x.k].tone || 'plain', cut: true })));
     return { list, steps, at, tones };
   }
-  // The drawing layers again for each style after the first, each copy laid just after the one before it.
-  function copies(nodes, n) {
-    const sets = [nodes];
-    for (let k = 1; k < n; k++) sets.push(nodes.map((nd, i) => {
-      const c = nd.cloneNode(false); c.removeAttribute('id'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.setAttribute('aria-hidden', 'true');
-      const prev = sets[k - 1][i]; prev.parentNode.insertBefore(c, prev.nextSibling); return c;
-    }));
-    let on = -1;
-    return { sets, show(k) { if (k === on) return; on = k; sets.forEach((set, j) => set.forEach(nd => { nd.style.display = j === k ? '' : 'none'; })); } };
+  /* The film's drawings, one per style, each in its own copy of the drawing layers. nodes: the layers (taken as they are
+     now, before anything is drawn in them); make(slots, layers): draws the film in that style, once. first: the slots
+     of the film's first style. Returns:
+       film(k)          the drawing for style k, made the first time it is asked for
+       plan(looks)      takes the film's own style changes (SceneStyle.plan) and makes their drawings now, so a cut
+                        costs nothing while the film plays
+       pin(name)        a viewer's choice: that style for the whole film, made when first chosen; no name goes back
+                        to the film's own. .pinned() is the chosen name, or null
+       at(t)            shows the drawing whose turn it is and returns { look, film, layers } */
+  function films(nodes, make, first) {
+    const blank = nodes.map(nd => { const c = nd.cloneNode(false); c.removeAttribute('id'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.setAttribute('aria-hidden', 'true'); return c; });
+    const sets = [nodes], made = [], list = [first];
+    let looks = null, pinned = null, on = -1;
+    const setOf = k => {
+      while (sets.length <= k) { const prev = sets[sets.length - 1]; sets.push(blank.map((b, i) => { const c = b.cloneNode(false); prev[i].parentNode.insertBefore(c, prev[i].nextSibling); return c; })); }
+      return sets[k];
+    };
+    const film = k => made[k] || (made[k] = make(list[k], setOf(k)));
+    const out = {
+      list, film,
+      plan(l) { looks = l; for (let k = 1; k < l.list.length; k++) { list[k] = l.list[k]; film(k); } },
+      pin(name) {
+        if (!name || !PRESETS[name]) { pinned = null; return; }
+        let k = list.findIndex(x => x.name === name);
+        if (k < 0) { k = list.length; list.push(pick({ style: name })); }
+        pinned = k; film(k);
+      },
+      pinned: () => (pinned === null ? null : list[pinned].name),
+      at(t) {
+        const k = pinned !== null ? pinned : looks ? looks.at(t) : 0;
+        if (k !== on) { on = k; sets.forEach((set, j) => set.forEach(nd => { nd.style.display = j === k ? '' : 'none'; })); }
+        return { look: list[k], film: film(k), layers: sets[k] };
+      }
+    };
+    return out;
   }
+  // The names a viewer picks from, as words.
+  const label = name => (name === 'plain' ? 'usual' : name.replace(/_/g, ' '));
 
   // Held drawings: the picture keeps one drawing for a twelfth or an eighth of a second, then jumps to the next.
   const FPS = { twos: 12, threes: 8 };
@@ -250,5 +280,5 @@
     return out;
   }
 
-  root.SceneStyle = { SLOTS, PRESETS, NAMES, KEEP, pick, plan, copies, plain, colour, time, paper, layer, ink, sheet, toned, dress };
+  root.SceneStyle = { SLOTS, PRESETS, NAMES, KEEP, pick, plan, films, label, plain, colour, time, paper, layer, ink, sheet, toned, dress };
 })(typeof window !== 'undefined' ? window : globalThis);

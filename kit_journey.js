@@ -61,6 +61,8 @@
 
   function create(layers, spec) {
     const { back, front, people, kit, palette } = layers, ART = kit.ART, TONE = kit.TONE, tones = palette(spec.ground);
+    // A spot palette's one red is never the ground, even a coral one.
+    if (layers.style && layers.style.palette === 'spot' && root.SceneStyle) for (const k in tones) tones[k] = root.SceneStyle.colour(tones[k], layers.style, 'grey');
     const fill = { P: tones.pp, M: tones.pm, D: tones.pd, A: tones.acc }, soft = { P: tones.lineP, M: tones.lineD, D: tones.lineX, A: tones.line };
     const NIGHT = '#05070f', dk = c => hx(c, NIGHT, .5), nightT = { wall: dk(tones.wall), line: dk(tones.line), lineD: dk(tones.lineD), lineX: dk(tones.lineX), lineP: dk(tones.lineP) };
     const softN = { P: nightT.lineP, M: nightT.lineD, D: nightT.lineX, A: nightT.line }, fillN = { P: hx(tones.pp, NIGHT, .66), M: hx(tones.pm, NIGHT, .45), D: hx(tones.pd, NIGHT, .35), A: hx(tones.acc, NIGHT, .35) };

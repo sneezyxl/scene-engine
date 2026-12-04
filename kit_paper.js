@@ -105,7 +105,7 @@
   let STYLE = null, active = null;
   const col = (h, keep) => (SS && STYLE ? SS.colour(h, STYLE, keep) : h);
   // A spot palette's accent is its one red.
-  const palOf = name => (PAL[name] || PAL.teal).map(h => col(h)), accOf = name => (STYLE && STYLE.palette === 'spot' ? SS.KEEP : col(ACCENT[name] || ACCENT.teal));
+  const palOf = name => (PAL[name] || PAL.teal).map(h => col(h, 'grey')), accOf = name => (STYLE && STYLE.palette === 'spot' ? SS.KEEP : col(ACCENT[name] || ACCENT.teal));
   const hexMix = (a, b, t) => { const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   // People are cut from tints of the ground itself, so the picture stays one family of colour and only props stand out.
   function peopleTones(ground) {

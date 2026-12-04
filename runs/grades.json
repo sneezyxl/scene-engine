@@ -286,6 +286,27 @@
   "show": true,
   "marks": []
  },
+ "style_world_comic": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
+ },
+ "style_world_noir_red": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
+ },
+ "style_world_switch": {
+  "score": 100,
+  "show": true,
+  "marks": [
+   "2 worlds"
+  ]
+ },
  "style_zine": {
   "score": 100,
   "show": true,

@@ -642,5 +642,36 @@
   "at": [
    15
   ]
+ },
+ {
+  "id": "style_world_noir_red",
+  "label": "Why doesn't your body get sick from all the germs you touch every day? (noir with one red, inside the body too)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   3,
+   15,
+   21
+  ]
+ },
+ {
+  "id": "style_world_comic",
+  "label": "What happens in your body when you get a cut? (comic style, inside the body too)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   14
+  ]
+ },
+ {
+  "id": "style_world_switch",
+  "label": "Why doesn't your body get sick from all the germs you touch every day? (cuts to sketch inside the body)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   3,
+   20,
+   35
+  ]
  }
 ]

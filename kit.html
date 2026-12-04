@@ -73,11 +73,11 @@
 <script src="kit_core.js?v=34"></script>
 <script src="kit_story.js?v=31"></script>
 <script src="kit_worlds.js?v=3"></script>
-<script src="kit_style.js?v=1"></script>
-<script src="kit_paper.js?v=32"></script>
+<script src="kit_style.js?v=2"></script>
+<script src="kit_paper.js?v=33"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
-<script src="kit_people3d.js?v=36"></script>
+<script src="kit_people3d.js?v=37"></script>
 <script src="sound.js?v=12"></script>
 <script src="kit_tone.js?v=1"></script>
 <script>
@@ -108,8 +108,8 @@
   if (people) people.style(style);
   const svg = $('sheet'), front = $('front'), P = PaperKit.create(svg, tl, Object.assign(people ? { people3d: true, front, people } : {}, { style })), OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
-  // The tone: one colour pass over the whole picture, from the form's tone and tone changes (or ?tone= to try one). This page's own film grain is its starting point.
-  const lines = tl.beats.filter(b => b.say), toneAt = SceneTone.plan(run.form || run.script, n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }), tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
+  // The tone: one colour pass over the whole picture, from the form's tone and tone changes (or ?tone= to try one), else the style's own. This page's own film grain is its starting point.
+  const lines = tl.beats.filter(b => b.say), toneAt = SceneTone.plan(SceneStyle.toned(run.form || run.script, style), n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }), tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
   SceneStyle.layer({ over: $('film'), before: $('big'), canvas: $('people') }, style);
   tl.beats.forEach((b, i) => { const n = document.createElement('button'); n.setAttribute('aria-label', 'Part ' + (i + 1)); n.onclick = () => seek(b.t0 + .02); $('tabs').appendChild(n); });
   const PAL_BAR = { teal: '#5b918a', ochre: '#d99450', navy: '#293350', coral: '#c2654f', slate: '#4a6d90', plum: '#785580', green: '#638c66' };

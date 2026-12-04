@@ -13,13 +13,14 @@
 <script src="kit_objects.js?v=11"></script>
 <script src="kit_camera.js?v=11"></script>
 <script src="kit_core.js?v=34"></script>
-<script src="kit_paper.js?v=32"></script>
+<script src="kit_style.js?v=2"></script>
+<script src="kit_paper.js?v=33"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
-<script src="kit_people3d.js?v=36"></script>
+<script src="kit_people3d.js?v=37"></script>
 <script src="sound.js?v=12"></script>
 <script src="kit_tone.js?v=1"></script>
-<script src="kit_journey.js?v=10"></script>
+<script src="kit_journey.js?v=11"></script>
 <script>
 const Q=new URLSearchParams(location.search),GROUNDS=['slate','teal','coral','green','plum','ochre','navy'],WORDS=['INTERNET','NETWORK','ROUTES','SIGNAL'];
 const $=id=>document.getElementById(id),RUN=Q.get('run');
@@ -27,13 +28,15 @@ const ground=GROUNDS.includes(Q.get('ground'))?Q.get('ground'):'slate',word=(Q.g
 // This is everything a model would send: words and a colour, no drawing.
 const spec={question:'How does a message reach the other side of the world?',answer:'It hops between computers called routers, each one reading the address and passing it closer, all in a fraction of a second.',word,ground,seed,address:'Maria',seconds:.18,say:['You press send, and your message sets off.','It leaves your computer and enters a huge network of connected machines.','There is no single road. There are millions of possible routes.','All of those routes together are the internet.','Routers along the way read the address and point the message onward.','Each stop takes only thousandths of a second.','A fraction of a second later, it arrives.']};
 
-(async()=>{const IN=SceneInline.read();if(RUN||IN){const r=IN||await (await fetch('runs/'+RUN+'/run.json',{cache:'no-store'})).json(),f=r.form||{};spec.question=r.question;spec.answer=f.answer||'';spec.word=Q.get('word')||f.word||word;spec.address=f.address||'';spec.say=f.say||[];spec.voice=r.voice;spec.ground=GROUNDS.includes(Q.get('ground'))?Q.get('ground'):(GROUNDS.includes(f.ground)?f.ground:ground);spec.tone=f.tone;spec.tone_changes=f.tone_changes}$('q').textContent=spec.question;$('a').textContent=spec.answer;await People3D.load(undefined,[]);const people=People3D.create($('people'));
-const J=SceneJourney.create({back:$('back'),front:$('front'),people,kit:PaperKit,palette:PaperKit.palette,moves:SceneCamera.MOVES,dressFor:(id,s)=>SceneKit.dressFor(id,String(s),null,{})},spec);await People3D.need(SceneKit.bodies());
-const toneAt=SceneTone.plan(spec,n=>J.voiceAt[n-1]===undefined?null:J.voiceAt[n-1],Q.get('tone')),tone=SceneTone.layer({picture:$('pic'),over:$('stage'),before:$('big')});
+(async()=>{const IN=SceneInline.read();if(RUN||IN){const r=IN||await (await fetch('runs/'+RUN+'/run.json',{cache:'no-store'})).json(),f=r.form||{};spec.question=r.question;spec.answer=f.answer||'';spec.word=Q.get('word')||f.word||word;spec.address=f.address||'';spec.say=f.say||[];spec.voice=r.voice;spec.ground=GROUNDS.includes(Q.get('ground'))?Q.get('ground'):(GROUNDS.includes(f.ground)?f.ground:ground);spec.tone=f.tone;spec.tone_changes=f.tone_changes;spec.style=f.style}$('q').textContent=spec.question;$('a').textContent=spec.answer;await People3D.load(undefined,[]);const people=People3D.create($('people'));
+// The style: how the picture is drawn, from the form's style or ?style= to try one. The words keep real time.
+const style=SceneStyle.pick(spec,Q.get('style'));people.style(style);
+const J=SceneJourney.create({back:$('back'),front:$('front'),people,style,kit:PaperKit,palette:PaperKit.palette,moves:SceneCamera.MOVES,dressFor:(id,s)=>SceneKit.dressFor(id,String(s),null,{})},spec);await People3D.need(SceneKit.bodies());
+const toneAt=SceneTone.plan(SceneStyle.toned(spec,style),n=>J.voiceAt[n-1]===undefined?null:J.voiceAt[n-1],Q.get('tone')),tone=SceneTone.layer({picture:$('pic'),over:$('stage'),before:$('big')});SceneStyle.layer({over:$('stage'),before:$('big'),canvas:$('people')},style);
 $('box').style.setProperty('--band',PaperKit.palette(spec.ground).acc);let lastSay='',lastT=0,sound=null,withSound=false;
 let t=+(Q.get('t')||0),playing=false,last=performance.now();$('big').hidden=!!Q.get('t');$('big').onclick=async()=>{await startSound();t=0;lastT=0;playing=true;$('big').hidden=true;$('play').textContent='Pause'};window.__J=J;window.__seek=x=>{t=x;lastT=x;playing=false;$('big').hidden=true;render()};
 const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
-function render(){J.draw(t);tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;const hop=J.hopAt(t);$('count').textContent=(hop?hop+(hop>1?' hops':' hop')+'  ·  ':'')+J.elapsedAt(t).toFixed(3)+' s';$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
+function render(){J.draw(SceneStyle.time(t,style));tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;const hop=J.hopAt(t);$('count').textContent=(hop?hop+(hop>1?' hops':' hop')+'  ·  ':'')+J.elapsedAt(t).toFixed(3)+' s';$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
 // Sounds belong to the things in the film: each event carries where it is, left to right, and how near.
 function soundTick(){if(!withSound||!sound||!sound.ready)return;for(const e of J.events)if(e.t>lastT&&e.t<=t)sound.fire(e);J.voiceAt.forEach((v,i)=>{if(v>lastT&&v<=t)sound.playVoice(i,0)});const en=J.engineAt(t);sound.setEngine(en.level,en.pitch,en.pan);lastT=t}
 async function startSound(){sound=sound||SceneSound([1,2,3,4,5,6,7].map(n=>'runs/'+(RUN||'journey')+'/v'+n+'.m4a'));try{if(!sound.ready)await sound.init();await sound.resume();withSound=true;sound.setAmbience(.35,true)}catch(e){console.warn('Sound did not start:',e.message)}}

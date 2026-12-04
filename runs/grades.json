@@ -221,6 +221,11 @@
   "show": true,
   "marks": []
  },
+ "style_blueprint": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
  "style_cel": {
   "score": 100,
   "show": true,
@@ -236,7 +241,27 @@
   "show": true,
   "marks": []
  },
+ "style_glow": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_noir": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
  "style_picture_book": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_vintage": {
+  "score": 100,
+  "show": true,
+  "marks": []
+ },
+ "style_zine": {
   "score": 100,
   "show": true,
   "marks": []

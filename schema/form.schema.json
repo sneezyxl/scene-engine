@@ -46,7 +46,7 @@
         }
       }
     },
-    "style": { "enum": ["plain", "picture_book", "comic", "cutout", "cel"], "description": "How the whole film is drawn: its palette, lines, shading, texture and timing. Leave it out for the usual look; plain changes nothing." },
+    "style": { "enum": ["plain", "picture_book", "comic", "cutout", "cel", "noir", "blueprint", "zine", "vintage", "glow"], "description": "How the whole film is drawn: its palette, lines, shading, texture and timing; some styles also bring a tone. Leave it out for the usual look; plain changes nothing." },
     "tone": { "enum": ["plain", "warm", "cool", "dusk", "night", "faded", "vivid", "dream", "print", "blueprint", "noir"], "description": "The colour grade over the whole picture. Leave it out for the usual look; plain changes nothing." },
     "person": {
       "type": "object",

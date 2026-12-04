@@ -134,7 +134,7 @@
   Paper.create = function (svg, tl, opts) {
     STYLE = opts && opts.style && SS && !SS.plain(opts.style) ? opts.style : null;
     const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); (parent || svg).appendChild(n); return n; };
-    const S = STYLE, sid = 'sk' + (++made), inked = S && (S.line === 'ink' || S.line === 'fine'), shaded = S && S.shading !== 'flat', piece = S && (S.line === 'cut' || S.texture === 'rough');
+    const S = STYLE, sid = 'sk' + (++made), inked = S && (S.line === 'ink' || S.line === 'fine' || S.line === 'pale'), shaded = S && S.shading !== 'flat', piece = S && (S.line === 'cut' || S.texture === 'rough');
     if (S) {
       // What the style needs, defined once: the shadow band's mask, the halftone dots, the cut edge, and the ink lines' rule.
       const defs = el('defs', {});
@@ -333,9 +333,9 @@
           const tones = peopleTones(p[0]);
           for (const target of frontSvg ? [svg, frontSvg] : [svg]) { target.style.setProperty('--wall', p[0]); target.style.setProperty('--line', p[1]); target.style.setProperty('--lineD', p[2]); target.style.setProperty('--lineX', hexMix(p[2], tones[0], .4)); target.style.setProperty('--lineP', hexMix(p[0], p[1], .62)); target.style.setProperty('--acc', accOf(b.ground)); target.style.setProperty('--sheet', hexMix(p[0], '#f3e7cc', .78)); target.style.setProperty('--pd', tones[0]); target.style.setProperty('--pm', tones[1]); target.style.setProperty('--pp', tones[2]); }
           // The style's ink and cut edge, also on the box round the people, whose edge uses them.
-          if (S) for (const target of [svg, frontSvg, svg.parentNode].filter(Boolean)) { target.style.setProperty('--skInk', hexMix(p[0], '#05080e', .8)); target.style.setProperty('--skSheet', hexMix(p[0], '#f3e7cc', .82)); }
+          if (S) for (const target of [svg, frontSvg, svg.parentNode].filter(Boolean)) { target.style.setProperty('--skInk', SS.ink(p[0], S)); target.style.setProperty('--skSheet', SS.sheet(p[0])); }
         }
-        if (inked) { const w = svg.clientWidth || 1000, k = (w / (S.line === 'fine' ? 420 : 270)).toFixed(2) + 'px'; if (svg.style.getPropertyValue('--skW') !== k) for (const target of [svg, frontSvg].filter(Boolean)) target.style.setProperty('--skW', k); }
+        if (inked) { const w = svg.clientWidth || 1000, k = (w / (S.line === 'ink' ? 270 : 420)).toFixed(2) + 'px'; if (svg.style.getPropertyValue('--skW') !== k) for (const target of [svg, frontSvg].filter(Boolean)) target.style.setProperty('--skW', k); }
         Object.keys(setG).forEach(k => setG[k].setAttribute('opacity', k === b.set ? 1 : 0));
         room.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);
         const outsideNow = b.set === 'street' && tl.decorOut; decorG.setAttribute('opacity', (INDOOR[b.set] || b.set === 'street') && !outsideNow ? 1 : 0); decorOutG.setAttribute('opacity', outsideNow ? 1 : 0); backline.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);

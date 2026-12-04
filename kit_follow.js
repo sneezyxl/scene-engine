@@ -5,7 +5,18 @@
   const NS = 'http://www.w3.org/2000/svg';
   const c01 = x => Math.max(0, Math.min(1, x)), mix = (a, b, u) => a + (b - a) * u, ease = u => u * u * (3 - 2 * u);
   const easeIO = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+  // The style (kit_style.js), when a film has one: every colour the drawing sets goes through its palette here.
+  let ST = null;
+  const PAINTED = { fill: 1, stroke: 1, 'stop-color': 1 };
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, ST && PAINTED[k] ? ST.paint(attrs[k]) : attrs[k]); if (parent) parent.appendChild(n); return n; };
+  // Sets the style up on a film's layers: after they are cleared, before anything is drawn. Labels are drawn without it.
+  function styleUp(layers) {
+    ST = layers.style && root.SceneStyle ? root.SceneStyle.dress(layers.back, layers.style, { also: [layers.front] }) : null;
+    if (ST && !ST.piece && root.SceneStyle.plain(layers.style)) ST = null;
+    if (ST) ST.ground('#24323c');
+    return ST;
+  }
+  const bare = f => { const k = ST; ST = null; try { return f(); } finally { ST = k; } };
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const rng = seed => { let x = hash(String(seed)) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
 
@@ -116,7 +127,7 @@
       update(P, t, u, st) {
         const on = c01((t - .9) / .12);
         P.dark.setAttribute('opacity', (.85 * (1 - on)).toFixed(2)); P.cone.setAttribute('opacity', (.2 * on).toFixed(2)); P.pool.setAttribute('opacity', (.3 * on).toFixed(2)); P.shadow.setAttribute('opacity', ((.1 + .18 * (st.block || 0)) * on).toFixed(2)); P.floorShade.setAttribute('opacity', ((.14 + .1 * (st.block || 0)) * on).toFixed(2)); P.edge.setAttribute('opacity', (.8 * (st.block || 0)).toFixed(2)); P.reflect.setAttribute('opacity', (.85 * (st.reflectAt === 'mirror' ? st.reflect || 0 : 0)).toFixed(2)); P.reflectWin.setAttribute('opacity', (.55 * (st.reflectAt === 'window' ? st.reflect || 0 : 0)).toFixed(2));
-        P.fil.setAttribute('stroke', on ? '#ff9d3b' : '#c9a46a'); P.bulb.setAttribute('fill', on ? '#fffbe8' : '#d9d2bf'); P.hall.setAttribute('opacity', (.12 * on).toFixed(2));
+        P.fil.setAttribute('stroke', ST ? ST.paint(on ? '#ff9d3b' : '#c9a46a') : on ? '#ff9d3b' : '#c9a46a'); P.bulb.setAttribute('fill', ST ? ST.paint(on ? '#fffbe8' : '#d9d2bf') : on ? '#fffbe8' : '#d9d2bf'); P.hall.setAttribute('opacity', (.12 * on).toFixed(2));
         // At the end, many more bits of light show what one did: the room is full of them, all the time.
         while (P.many.firstChild) P.many.firstChild.remove(); if (st.close > 0) P.paths.forEach((d, i) => el('path', { d, fill: 'none', stroke: '#fff3cc', 'stroke-width': 2, opacity: (.5 * c01(st.close * 2 - i / 40)).toFixed(2) }, P.many));
       }
@@ -304,7 +315,7 @@
     };
     set.update = (P, t, u, st) => {
       const lvl = r => st.lanes ? Math.max(...st.lanes.map(l => ruleLevel(r, Object.assign({}, st, { stops: l })))) : ruleLevel(r, st);
-      (D.react || []).forEach(r => { const n = P.named[r.name]; if (!n) return; const v = lvl(r), attr = r.attr || 'opacity', from = r.from === 'now' ? n.getAttribute(attr) : r.from !== undefined ? r.from : P.init[r.name][attr]; if (typeof r.to === 'number') n.setAttribute(attr, mix(from === null || from === undefined ? 1 : +from, r.to, v).toFixed(3)); else if (from) n.setAttribute(attr, mixHex(from, r.to, v)); });
+      (D.react || []).forEach(r => { const n = P.named[r.name]; if (!n) return; const v = lvl(r), attr = r.attr || 'opacity', from = r.from === 'now' ? n.getAttribute(attr) : r.from !== undefined ? r.from : P.init[r.name][attr]; if (typeof r.to === 'number') n.setAttribute(attr, mix(from === null || from === undefined ? 1 : +from, r.to, v).toFixed(3)); else if (from) n.setAttribute(attr, mixHex(from, ST ? ST.paint(r.to) : r.to, v)); });
       while (P.fxg.firstChild) P.fxg.firstChild.remove();
       (D.fx || []).forEach(f => { if (f.if && !Object.entries(f.if).every(([k, v]) => [].concat(v).map(String).includes(String(P.pick[k])))) return; const v = lvl(f); if (v > .01 && FX[f.kind]) FX[f.kind](P.fxg, f, t, v, P); });
     };
@@ -328,12 +339,12 @@
     raw.forEach((s, i) => { const e = lanes.map(L => { const x = s && s[L.key] || {}; const okAt = set.places[x.at], okAs = L.S[x.as] && allowedStates(set, L.thing).includes(x.as); if (x.at !== undefined || x.as !== undefined) { if (!okAt) notes.push(L.name + ': no spot called ' + x.at); if (!okAs) notes.push(L.name + ': ' + L.thing + ' cannot be ' + x.as + ' here'); } return okAt && okAs ? { at: x.at, as: x.as, label: x.label || '' } : null; }); beatsIn.push({ say: s && s.say, e }); });
     lanes.forEach(L => { let prev = null, ended = false; const first = beatsIn.find(b => b.e[L.li]); beatsIn.forEach(b => { let x = b.e[L.li]; if (ended) x = Object.assign({}, prev, { gone: true, label: '' }); else if (!x) x = prev ? Object.assign({}, prev, { stay: true, label: '' }) : first ? Object.assign({}, first.e[L.li], { label: '' }) : null; if (x && !x.gone && L.S[x.as] && L.S[x.as].end) ended = true; b.e[L.li] = x; prev = x; }); });
     const beatsOk = beatsIn.filter(b => b.e[0] && b.e[1]); if (beatsOk.length < beatsIn.length) notes.push('dropped ' + (beatsIn.length - beatsOk.length) + ' beats with nothing to show');
-    back.innerHTML = ''; front.innerHTML = '';
-    const world = el('g', {}, back), P = { fg: el('g', {}, front), look: spec.look || spec.seed || 'look', force: spec.force }; set.draw(world, P);
+    back.innerHTML = ''; front.innerHTML = ''; const sty = styleUp(layers);
+    const world = el('g', sty && sty.piece ? { filter: sty.piece } : {}, back), P = { fg: el('g', {}, front), look: spec.look || spec.seed || 'look', force: spec.force }; set.draw(world, P);
     const trails = lanes.map(L => el('path', { fill: 'none', stroke: LANE[L.li], 'stroke-width': 3, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round', opacity: 0 }, back));
     const fxF = el('g', {}, front), font = '"Avenir Next","Futura","Helvetica Neue",-apple-system,sans-serif';
-    const callouts = lanes.map(L => { const g = el('g', { opacity: 0 }, front); return { g, lead: el('path', { fill: 'none', stroke: '#ffffff', 'stroke-width': 1.5 }, g), pill: el('rect', { rx: 6, fill: C.ink, opacity: .86 }, g), dot: el('circle', { fill: LANE[L.li] }, g), word: el('text', { fill: C.label, 'font-family': font, 'font-weight': 600 }, g) }; });
-    const endText = el('text', { 'text-anchor': 'middle', fill: '#ffffff', stroke: C.ink, 'stroke-opacity': .55, 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'font-family': font, 'font-weight': 700, opacity: 0 }, front);
+    const callouts = bare(() => lanes.map(L => { const g = el('g', { opacity: 0, class: 'sk-no' }, front); return { g, lead: el('path', { fill: 'none', stroke: '#ffffff', 'stroke-width': 1.5 }, g), pill: el('rect', { rx: 6, fill: C.ink, opacity: .86 }, g), dot: el('circle', { fill: LANE[L.li] }, g), word: el('text', { fill: C.label, 'font-family': font, 'font-weight': 600 }, g) }; }));
+    const endText = bare(() => el('text', { 'text-anchor': 'middle', fill: '#ffffff', stroke: C.ink, 'stroke-opacity': .55, 'paint-order': 'stroke', 'stroke-linejoin': 'round', 'font-family': font, 'font-weight': 700, opacity: 0 }, front));
     const voice = spec.voice || [], OPEN = 1.6, beats = []; let t = OPEN;
     beatsOk.forEach((s, i) => { const said = voice[i] || Math.max(2.4, String(s.say || '').split(/\s+/).length / 2.6), d = Math.max(3.4, said + .9); beats.push({ s, i, t0: t, t1: t + d, travel: i === 0 ? 0 : Math.min(1.7, d * .42) }); t += d; });
     const close = { t0: t, t1: t + Math.max(4.2, (voice[beatsOk.length] || 3) + 1.2) }, END = close.t1;
@@ -368,6 +379,7 @@
       sayAt(tt) { if (tt >= close.t0) return spec.closing || ''; const b = beatAt(tt); return b && tt >= b.t0 ? String(b.s.say || '') : ''; },
       check() { return { seconds: +END.toFixed(1), stops: beatsOk.length, notes }; },
       draw(tt) {
+        if (ST) ST.size();
         const cam = camAt(tt), b = beats.length ? beatAt(tt) : null, inClose = tt >= close.t0, k = b ? c01((tt - b.t0 - b.travel) / Math.max(.4, b.t1 - b.t0 - b.travel)) : 0, idx = b ? b.i : 0;
         const st = { t: tt, k, cam, close: inClose ? c01((tt - close.t0 - .6) / 2.4) : 0, mark: inClose ? .9 : 1, idx, inClose, stops: L2[0].stops, lanes: L2.map(q => q.stops.map(x => x.stay || x.gone ? { at: null, as: null } : x)), wispLocal: !!set.wispLocal, storm: 0, heat: .3, grow: 0, arc: 0 };
         while (fxF.firstChild) fxF.firstChild.remove(); if (set.update) set.update(P, tt, k, st);
@@ -397,10 +409,9 @@
     const stops = (Array.isArray(spec.stops) ? spec.stops : []).slice(0, 8).map(s => Object.assign({}, s)).filter(s => { const okAt = set.places[s.at], okAs = S[s.as] && allowedStates(set, thing).includes(s.as); if (!okAt) notes.push('no spot called ' + s.at + ' in ' + set.title); if (!okAs) notes.push(thing + ' cannot be ' + s.as + ' here'); return okAt && okAs; });
     // Light that is soaked up or seen is gone, so nothing can happen to it afterwards.
     const endAt = stops.findIndex(s => S[s.as] && S[s.as].end); if (endAt >= 0 && endAt < stops.length - 1) { notes.push('light ends at ' + stops[endAt].as + ', dropped ' + (stops.length - 1 - endAt) + ' later stops'); stops.length = endAt + 1; }
-    back.innerHTML = ''; front.innerHTML = '';
-    const world = el('g', {}, back), P = { fg: el('g', {}, front), look: spec.look || spec.seed || 'look', force: spec.force }; set.draw(world, P); const trail = el('path', { fill: 'none', stroke: C.accent, 'stroke-width': 3, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round', opacity: 0 }, back); const fx = el('g', {}, back);
-    const fxF = el('g', {}, front), callout = el('g', { opacity: 0 }, front), lead = el('path', { fill: 'none', stroke: '#ffffff', 'stroke-width': 1.5 }, callout), pill = el('rect', { rx: 6, fill: C.ink, opacity: .86 }, callout), word = el('text', { fill: C.label, 'font-family': '"Avenir Next","Futura","Helvetica Neue",-apple-system,sans-serif', 'font-weight': 600 }, callout);
-    const endText = el('text', { 'text-anchor': 'middle', fill: '#ffffff', stroke: C.ink, 'stroke-opacity': .55, 'paint-order': 'stroke', 'stroke-linejoin': 'round','font-family': '"Avenir Next","Futura","Helvetica Neue",-apple-system,sans-serif', 'font-weight': 700, opacity: 0 }, front);
+    back.innerHTML = ''; front.innerHTML = ''; const sty = styleUp(layers);
+    const world = el('g', sty && sty.piece ? { filter: sty.piece } : {}, back), P = { fg: el('g', {}, front), look: spec.look || spec.seed || 'look', force: spec.force }; set.draw(world, P); const trail = el('path', { fill: 'none', stroke: C.accent, 'stroke-width': 3, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round', opacity: 0 }, back); const fx = el('g', {}, back);
+    const fxF = el('g', {}, front), [callout, lead, pill, word, endText] = bare(() => { const callout = el('g', { opacity: 0, class: 'sk-no' }, front); return [callout, el('path', { fill: 'none', stroke: '#ffffff', 'stroke-width': 1.5 }, callout), el('rect', { rx: 6, fill: C.ink, opacity: .86 }, callout), el('text', { fill: C.label, 'font-family': '"Avenir Next","Futura","Helvetica Neue",-apple-system,sans-serif', 'font-weight': 600 }, callout), el('text', { 'text-anchor': 'middle', fill: '#ffffff', stroke: C.ink, 'stroke-opacity': .55, 'paint-order': 'stroke', 'stroke-linejoin': 'round','font-family': '"Avenir Next","Futura","Helvetica Neue",-apple-system,sans-serif', 'font-weight': 700, opacity: 0 }, front)]; });
     // Timing: each stop lasts as long as its line takes to say, plus a breath. The thing travels at the start of each stop.
     const voice = spec.voice || [], OPEN = 1.6, beats = []; let t = OPEN;
     stops.forEach((s, i) => { const said = voice[i] || Math.max(2.4, String(s.say || '').split(/\s+/).length / 2.6), d = Math.max(3.4, said + .9); beats.push({ s, i, t0: t, t1: t + d, travel: i === 0 ? 0 : Math.min(1.7, d * .42) }); t += d; });
@@ -446,6 +457,7 @@
       sayAt(tt) { if (tt >= close.t0) return spec.closing || ''; const b = beatAt(tt); return tt >= b.t0 ? String(b.s.say || '') : ''; },
       check() { const cs = []; let still = 0, longest = 0, prev = camAt(0); for (let tt = .1; tt < END; tt += .1) { const c = camAt(tt), d = Math.hypot(c.x - prev.x, c.y - prev.y) / c.w + Math.abs(Math.log(c.w / prev.w)); if (d < .002) { still += .1; longest = Math.max(longest, still); } else still = 0; prev = c; } return { seconds: +END.toFixed(1), stops: stops.length, longestStill_s: +longest.toFixed(1), notes }; },
       draw(tt) {
+        if (ST) ST.size();
         const cam = camAt(tt), b = beats.length ? beatAt(tt) : null, inClose = tt >= close.t0, k = b ? c01((tt - b.t0 - b.travel) / Math.max(.4, b.t1 - b.t0 - b.travel)) : 0;
         // Weather builds up and clears: the sky darkens only once rain is on its way.
         const idx = b ? b.i : 0, stormIdx = stops.findIndex(s => s.as === 'merge' || s.as === 'fall'), heatIdx = stops.findIndex(s => s.as === 'liquid' || s.as === 'vapour');

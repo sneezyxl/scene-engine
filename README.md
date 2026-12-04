@@ -45,7 +45,9 @@ Because every item is stored once as shapes rather than as a finished picture, e
 
 That is about 7.5 million looks before the rules. Named presets play the part of the 22 uniforms: cel anime, soft pastel, mixed-media cartoon, blueprint, chalkboard, print zine, pixel, paper cut-out, storybook, noir ink. A `?seed=` picks a random sensible look, the way it varies rooms today. Line, shading, palette, texture and timing are mostly a few numbers in a shader, so each new option costs a line and no download. Faces, body shapes and backgrounds need real art work and come later.
 
-The first piece is built: the **tone**, one colour pass over the whole finished frame, like a film's colour grade. A form can set `"tone": "dusk"` and change it part-way with `"tone_changes": [{ "from": 3, "tone": "night" }]`, which cross-fades as the third spoken line starts. There are twelve: plain, warm, cool, dusk, night, faded, vivid, dream, print, blueprint, noir and stark (noir's contrast, keeping colour) (`kit_tone.js`). Add `?tone=noir` to any film's address to try one.
+The first piece is built: the **tone**, one colour pass over the whole finished frame, like a film's colour grade. A form can set `"tone": "dusk"` and change it part-way with `"tone_changes": [{ "from": 3, "tone": "night" }]`, which cross-fades as the third spoken line starts. There are twelve: plain, warm, cool, dusk, night, faded, vivid, dream, print, blueprint, noir and stark (noir's contrast, keeping colour) (`kit_tone.js`). Add `?tone=noir` to any film's address to try one, or pick one from the Tone menu under the film.
+
+![The fridge film under the night tone, picked from the Tone menu under the film, next to the Style menu](docs/tone_menu.jpg)
 
 ![The ice film's kitchen frame in six tones: usual, warm, night, faded, blueprint and noir](docs/tones.jpg)
 

@@ -98,7 +98,7 @@
       if (!seen.has(who)) { seen.add(who); const c = castOf, opt = {}, later = (Array.isArray(f.beats) ? f.beats : []).some(x => x.who === who && /\b(puts? on|suits? up|gears? up|changes? into|gets? dressed|pulls? on)\b/i.test(str(x.say))); if (later) { acts.push(['enter', who, at.x, at.d, undefined, opt]); if (c.gender === 'm' || c.gender === 'f') opt.gender = c.gender; } else if (c.gender === 'm' || c.gender === 'f') opt.gender = c.gender; { acts.push(['enter', who, at.x, at.d, str(c.role) || undefined, opt]); } }
       if (changes) acts.push(['dress', who, str(castOf.role)]);
       if (does === 'walk') { const to = TO[b.to] !== undefined ? TO[b.to] : (at.x < 50 ? 68 : 30); acts.push(['walk', who, to, at.d]); at.x = to; }
-      else if (does === 'hold' && thing) { if (holding[who]) acts.push(['hide', holding[who]]); acts.push(['show', tid, thing, at.x, 0, 'small', at.d], ['hold', who, tid]); holding[who] = tid; }
+      else if (does === 'hold' && thing) { if (holding[who]) acts.push(['hide', holding[who]]); acts.push(['show', tid, thing, at.x, 0, 'medium', at.d], ['hold', who, tid]); holding[who] = tid; }
       else if ((does === 'give' || does === 'show') && ids.includes(b.to) && holding[who]) { const to = b.to; if (!seen.has(to)) { seen.add(to); const c2 = cast[ids.indexOf(to)] || {}; acts.push(['enter', to, place[to].x, place[to].d, str(c2.role) || undefined, {}]); } acts.push([does === 'show' ? 'present' : 'give', who, holding[who], to]); if (does === 'give') { holding[to] = holding[who]; holding[who] = null; } }
       else if (CAN_ACT[does]) acts.push(['act', who, does]);
       else if (does === 'shrug' || does === 'think' || does === 'rest') acts.push([does, who]);

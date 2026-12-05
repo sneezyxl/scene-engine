@@ -378,7 +378,7 @@
             // With real bodies, a held thing goes in the real hand.
             if (s.held && opts && opts.people && tl.ents[s.held]) {
               const he = tl.ents[s.held], hs = tl.stateOf(he, t);
-              if (hs) { const hd = hs.pose.root[2], ff = proj(hs.pose.root[0], 0, hd), who = { dress: he.dress, pose: heldPose(s.held, hs.pose, hs.holdSide), x: ff[0], y: ff[1], order: hd, scale: scaleAt(hd) * U }, h = hold, sd = hs.holdSide === 'L' ? 'l' : 'r', Rh = opts.people.jointAt(who, 'middle_01_' + (h.both ? 'r' : sd)), Lh = opts.people.jointAt(who, 'middle_01_l'), Sh = opts.people.jointAt(who, 'upperarm_' + sd), P2 = window.SceneObjects.placeHeld(h, Rh, Lh, kk * scaleAt(hd) / scaleAt(dd), ff[1], Sh); q = [P2.x, P2.y]; rt = P2.rot; kk = P2.k; ox2 = P2.ox; oy2 = P2.oy; fl = P2.flip; }
+              if (hs) { const hd = hs.pose.root[2], ff = proj(hs.pose.root[0], 0, hd), who = { dress: he.dress, pose: posed[s.held] ? posed[s.held].pose : heldPose(s.held, hs.pose, hs.holdSide), x: ff[0], y: ff[1], order: hd, scale: scaleAt(hd) * U }, h = hold, sd = hs.holdSide === 'L' ? 'l' : 'r', Rh = opts.people.jointAt(who, 'middle_01_' + (h.both ? 'r' : sd)), Lh = opts.people.jointAt(who, 'middle_01_l'), Sh = opts.people.jointAt(who, 'upperarm_' + sd), P2 = window.SceneObjects.placeHeld(h, Rh, Lh, kk * scaleAt(hd) / scaleAt(dd), ff[1], Sh); q = [P2.x, P2.y]; rt = P2.rot; kk = P2.k; ox2 = P2.ox; oy2 = P2.oy; fl = P2.flip; }
             }
             it.g.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
             it.g.setAttribute('opacity', s.op === undefined ? 1 : s.op);

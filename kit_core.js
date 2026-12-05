@@ -5,6 +5,16 @@
   const STAGE_W = 8, STAGE_H = 3.2;
   const X = x => x / 100 * STAGE_W, Y = y => y / 100 * STAGE_H;
   const ease = t => t * t * (3 - 2 * t), c01 = x => Math.max(0, Math.min(1, x)), mix = (a, b, t) => a + (b - a) * t;
+  // Arms going from one pose to another: each arm eases on its own (armWL, armWR), so one arm can come off the clip
+  // while the other is already aiming, and an arm only takes a new aim as its weight comes up.
+  const armOf = Rig.armOf;
+  function blendArms(a, b, t) {
+    const wL = mix(armOf(a, 'L'), armOf(b, 'L'), t), wR = mix(armOf(a, 'R'), armOf(b, 'R'), t);
+    // Fingers close as soon as a hand starts to hold, and open halfway through letting go.
+    const grip = b.grip && b.grip === a.grip ? b.grip : b.grip && !a.grip ? b.grip : t > .5 ? b.grip : a.grip;
+    const aim = (k, s) => { const x = a[k] || [4, 9, 12], y = b[k] || [4, 9, 12]; return armOf(a, s) && armOf(b, s) ? x.map((v, i) => mix(v, y[i], t)) : armOf(b, s) ? y : x; };
+    return wL || wR ? { armW: Math.max(wL, wR), armSide: 'B', armWL: wL, armWR: wR, aL: aim('aL', 'L'), aR: aim('aR', 'R'), grip } : { armW: 0, armWL: undefined, armWR: undefined, grip };
+  }
   const easeIO = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, wrapDeg = d => ((d % 360) + 540) % 360 - 180;
   // size in metres, and how much air slows it: 0 = not at all
   const ICONS = {
@@ -52,14 +62,19 @@
         lookT[i] = Math.abs(rel) > 110 ? 0 : Math.max(-70, Math.min(70, rel));
       }
       const look = follow(lookT, 420, 2600, 9);
-      tl.look[e.id] = { yaw, look, turning };
+      // How much the feet step while turning: grows from nothing as the turn speeds up, and eases in and out (at most
+      // 3 a second, speeding up and slowing down gently), even when a walk underneath starts or ends.
+      const step = new Float32Array(n); let sv = 0;
+      for (let i = 1; i < n; i++) { const s = raw(e, i * DT), L = s && s.pose ? s.pose.layers || [] : [], want = !s || !s.pose || e.dress?.roll || L.some(l => /Walk|Jog|Sitting|Crouch|Kneel/.test(l.name)) ? 0 : Math.max(0, Math.min(.7, (turning[i] - 70) / 250));
+        sv += Math.max(-40 * DT, Math.min(40 * DT, Math.max(-3, Math.min(3, (want - step[i - 1]) * 12)) - sv)); step[i] = Math.max(0, step[i - 1] + sv * DT); if (!step[i]) sv = Math.max(0, sv); }
+      tl.look[e.id] = { yaw, look, turning, step };
     });
     tl.stateOf = (e, t) => {
       const s = raw(e, t); if (!s || !s.pose || e.type !== 'person' || !tl.look[e.id]) return s;
-      const T = tl.look[e.id], f = Math.max(0, Math.min(n - 2, t / DT)), i = Math.floor(f), u = f - i, y = T.yaw[i] + wrap(T.yaw[i + 1] - T.yaw[i]) * u, lk = T.look[i] + (T.look[i + 1] - T.look[i]) * u, sp = T.turning[i];
+      const T = tl.look[e.id], f = Math.max(0, Math.min(n - 2, t / DT)), i = Math.floor(f), u = f - i, y = T.yaw[i] + wrap(T.yaw[i + 1] - T.yaw[i]) * u, lk = T.look[i] + (T.look[i + 1] - T.look[i]) * u, st = T.step[i] + (T.step[i + 1] - T.step[i]) * u;
       const p = Object.assign({}, s.pose, { yaw: y, hy: (s.pose.hy || 0) + lk }), L = p.layers || [];
       // Turning on the spot steps the feet; walking, sitting and lying already move them.
-      if (sp > 70 && !L.some(l => /Walk|Jog|Sitting|Crouch|Kneel/.test(l.name)) && !e.dress?.roll) { const st = Math.min(.7, sp / 320); p.layers = L.map(l => Object.assign({}, l, { w: l.w * (1 - st) })).concat([{ name: 'Walk_Loop', t: t * 1.3 + (e.personIndex || 0) * .3, w: st }]); }
+      if (st > .002) { p.layers = L.map(l => Object.assign({}, l, { w: l.w * (1 - st) })).concat([{ name: 'Walk_Loop', t: t * 1.3 + (e.personIndex || 0) * .3, w: st }]); }
       return Object.assign({}, s, { pose: p });
     };
   }
@@ -175,19 +190,24 @@
     const fit = st => { if (!st || st.icon === undefined || st.held || st.sky) return st; const base = O.baseOf(st, .6), size = Math.min(st.size, 3 / base), sz = base * size; return size !== st.size || st.y + sz > STAGE_H ? Object.assign({}, st, { size, y: Math.max(0, STAGE_H - sz < st.y ? STAGE_H - sz : st.y) }) : st; };
     // The world keeps things in the picture, so a script can't push one out of the frame. The sky sits above the stage, so
     // things put in the sky are left where they are; the camera tilts up to them.
-    // Nobody snaps. When a person's next move starts somewhere else or facing another way, the body eases there,
-    // and a big turn is taken in small steps, the way people turn on the spot.
+    // Nobody snaps. When a person's next move starts somewhere else, facing another way, with the arms elsewhere or
+    // in another clip, the body eases there (the old clip keeps playing as it fades), and a big turn is taken in small
+    // steps, the way people turn on the spot.
+    const armsOf = p => { const w = p.armW || 0, out = [w * 90, (p.hp || 0)]; ['aR', 'aL'].forEach(k => (p[k] || [4, 9, 12]).forEach(v => out.push(w > .01 ? v : 0))); return out; };
+    // How long an arm needs to swing from one pose to another so the hand never moves faster than a calm hand does.
+    const armTime = (a, b, least) => { const x = armsOf(a), y = armsOf(b); return Math.max(least, Math.min(.8, Math.max(...x.map((v, i) => Math.abs(v - y[i]))) / 160)); };
+    const clipsOf = p => (p.layers || []).filter(l => l.w > .01).map(l => l.name).sort().join('+');
     const addSeg = (e, t0, t1, f0, loop) => {
       let f = e.type === 'prop' ? t => fit(f0(t)) : f0;
       if (e.type === 'person' && e.segs.length) {
         const prev = stateOf(e, t0), first = f0(t0);
         if (prev && prev.pose && first && first.pose) {
           const P0 = prev.pose, dy = Math.abs(wrapDeg(first.pose.yaw - P0.yaw)), dr = Math.hypot(first.pose.root[0] - P0.root[0], first.pose.root[2] - P0.root[2]);
-          if (dy > 6 || dr > .03) {
-            const T = Math.max(.22, .3 + .55 * Math.min(1, dy / 180)), g = f;
-            f = tt => { const s = g(tt), u = (tt - t0) / T; if (!s || !s.pose || u >= 1) return s; const k = easeIO(c01(u)), p = Object.assign({}, s.pose, Rig.lerpPose(P0, s.pose, k)); p.yaw = P0.yaw + wrapDeg(s.pose.yaw - P0.yaw) * ease(c01(u));
-              if (s.pose.armW !== undefined || P0.armW !== undefined) p.armW = mix(P0.armW || 0, s.pose.armW || 0, k);
-              if (dy > 40 && clips() && clips().Walk_Loop) { const st = Math.sin(Math.PI * c01(u)) * .7; p.layers = (p.layers || []).map(l => Object.assign({}, l, { w: l.w * (1 - st) })).concat([{ name: 'Walk_Loop', t: (tt - t0) * 1.15 + e.personIndex * .3, w: st }]); }
+          const a0 = armsOf(P0), a1 = armsOf(first.pose), armDeg = Math.max(...a0.map((v, i) => Math.abs(v - a1[i]))), clip = clipsOf(P0) !== clipsOf(first.pose);
+          if (dy > 6 || dr > .03 || armDeg > 4 || clip) {
+            const T = Math.max(.22, .3 + .55 * Math.min(1, dy / 180)), Ta = armTime(P0, first.pose, .3), g = f, playing = tt => P0.layers ? Object.assign({}, P0, { layers: P0.layers.map(l => Object.assign({}, l, { t: l.t + (tt - t0) })) }) : P0;
+            f = tt => { const s = g(tt), u = (tt - t0) / T; if (!s || !s.pose || (u >= 1 && tt - t0 >= Ta)) return s; const k = easeIO(c01(u)), p = Object.assign({}, s.pose, Rig.lerpPose(playing(tt), s.pose, k), blendArms(P0, s.pose, ease(c01((tt - t0) / Ta)))); p.yaw = P0.yaw + wrapDeg(s.pose.yaw - P0.yaw) * ease(c01(u));
+              if (dy > 40 && clips() && clips().Walk_Loop) { const st = Math.pow(Math.sin(Math.PI * c01(u)), 2) * .7; p.layers = (p.layers || []).map(l => Object.assign({}, l, { w: l.w * (1 - st) })).concat([{ name: 'Walk_Loop', t: (tt - t0) * 1.15 + e.personIndex * .3, w: st }]); }
               return Object.assign({}, s, { pose: p }); };
           }
         }
@@ -362,7 +382,7 @@
           if (M && M.Walk_Loop) {
             // Facing the wrong way? Turn first, stepping round, then set off. Starting to walk while still turning is what makes feet slide.
             const turnBy = cur ? wrapDeg(yaw - cur.yaw) : 0;
-            if (Math.abs(turnBy) > 35) { const Td = .32 + .5 * Math.abs(turnBy) / 180, y0 = cur.yaw, rx = cur.root[0], rz = cur.root[2]; addSeg(e, s0, s0 + Td, tt => { const u = c01((tt - s0) / Td), p = idlePose(e, rx, rz, y0 + turnBy * ease(u), tt), st = Math.sin(Math.PI * u) * .75; p.layers = (p.layers || []).map(l => Object.assign({}, l, { w: l.w * (1 - st) })).concat([{ name: 'Walk_Loop', t: (tt - s0) * 1.3 + e.personIndex * .3, w: st }]); p.root = [rx, p.root[1] - .01 * st, rz]; if (holds) { p.armW = 1; p.armSide = holds; p[holds === 'R' ? 'aR' : 'aL'] = [18, 8, 62]; } return { pose: p, holdSide: holds }; }); walkStart = s0 + Td; }
+            if (Math.abs(turnBy) > 35) { const Td = .32 + .5 * Math.abs(turnBy) / 180, y0 = cur.yaw, rx = cur.root[0], rz = cur.root[2]; addSeg(e, s0, s0 + Td, tt => { const u = c01((tt - s0) / Td), p = idlePose(e, rx, rz, y0 + turnBy * ease(u), tt), st = Math.pow(Math.sin(Math.PI * u), 2) * .75; p.layers = (p.layers || []).map(l => Object.assign({}, l, { w: l.w * (1 - st) })).concat([{ name: 'Walk_Loop', t: (tt - s0) * 1.3 + e.personIndex * .3, w: st }]); p.root = [rx, p.root[1] - .01 * st, rz]; if (holds) { p.armW = 1; p.armSide = holds; p[holds === 'R' ? 'aR' : 'aL'] = [18, 8, 62]; } return { pose: p, holdSide: holds }; }); walkStart = s0 + Td; }
           }
           if (M && M.Walk_Loop) { const s0 = walkStart, cur = e.segs.length ? stateOf(e, walkStart).pose : null;
             // Real walk: the body travels at the speed the planted foot moves, so feet don't slide. A quarter second to start and stop.
@@ -430,14 +450,14 @@
           const clipPose = (name, tt) => Rig.pose({ root: [x, .935, z], yaw, layers: [{ name, t: tt, w: 1 }] });
           if (act[0]) {
             const len = clipLen(act[0]), once = act[0];
-            addSeg(e, s0, s0 + len, tt => ({ pose: Rig.lerpPose(from, clipPose(once, tt - s0), ease(c01((tt - s0) / .22))), holdSide: null }));
+            const Tin = armTime(from, clipPose(once, 0), .22); addSeg(e, s0, s0 + len, tt => ({ pose: Rig.lerpPose(from, clipPose(once, tt - s0), ease(c01((tt - s0) / Tin))), holdSide: null }));
             tEnd = s0 + len;
           }
           // Standing up clears the workplace away.
           if (args[1] === 'standup') for (const nm of ['seat_', 'desk_', 'screen_', 'keys_']) { const pe = tl.ents[nm + id]; if (pe && pe.last) { const fromP = pe.last, s9 = Math.max(s0 + .4, pe.free); addSeg(pe, s9, s9 + .35, tt => Object.assign({}, fromP, { op: (fromP.op === undefined ? 1 : fromP.op) * (1 - c01((tt - s9) / .35)) })); } }
           const stay = act[1], last = e.last ? e.last.pose : from;
           if (stay) addSeg(e, tEnd, tEnd + .3, tt => { const p = clipPose(stay, tt - tEnd); if (typing) { p.armW = 1; p.armSide = 'B'; p.grip = 'B'; p.gripAmt = .55; p.aR = [52, 8, 58 + Math.sin((tt - tEnd) * 9) * 5]; p.aL = [52, 8, 58 + Math.sin((tt - tEnd) * 11 + 1) * 5]; p.hp = 8; } return { pose: Rig.lerpPose(act[0] ? last : from, p, ease(c01((tt - tEnd) / .3))), holdSide: null }; }, true);
-          else addSeg(e, tEnd, tEnd + .4, tt => ({ pose: Rig.lerpPose(last, idlePose(e, x, z, yaw, tt), ease(c01((tt - tEnd) / .4))), holdSide: null }), true);
+          else { const Tout = armTime(last, idlePose(e, x, z, yaw, tEnd), .4); addSeg(e, tEnd, tEnd + .4, tt => ({ pose: Rig.lerpPose(last, idlePose(e, x, z, yaw, tt), ease(c01((tt - tEnd) / Tout))), holdSide: null }), true); }
           end(tEnd + .4);
         } else if (['point', 'rest', 'think', 'shrug'].includes(mv)) {
           const e = needProp(); if (!e) return;
@@ -456,7 +476,7 @@
           } else if (mv === 'think') target = tt => { const p = idlePose(e, x, z, restYaw(x) * .6, tt); p.armW = 1; p.armSide = 'R'; p.aR = [66, 8, 138]; p.hp = 16; return p; };
           else if (mv === 'shrug') target = tt => { const p = idlePose(e, x, z, restYaw(x) * .45, tt); p.armW = 1; p.armSide = 'B'; p.aL = [22, 32, 112]; p.aR = [22, 32, 112]; return p; };
           else target = tt => idlePose(e, x, z, restYaw(x), tt);
-          addSeg(e, s0, s0 + .5, tt => ({ pose: Rig.lerpPose(from, target(tt), ease(c01((tt - s0) / .5))), holdSide: null }), true);
+          const Ta = armTime(from, target(s0), .5); addSeg(e, s0, s0 + .5, tt => ({ pose: Rig.lerpPose(from, target(tt), ease(c01((tt - s0) / Ta))), holdSide: null }), true);
           end(s0 + .5);
         } else if (mv === 'hold') {
           const e = needProp(); if (!e) return;
@@ -582,28 +602,68 @@
   // Objects know how they're used: a drink gets a sip now and then, a phone gets looked at, and anything being shown is held out.
   // moment says when it was just picked up (heldAt) or is being put down (putAt: [start, end]), so the arm blends in and out.
   function heldPose(icon, who, pose, side, t, moment) {
-    const h = root.SceneObjects.holdOf(icon), sd = h.both ? 'B' : side || 'R', out = Object.assign({}, pose, { armW: 1, armSide: sd, grip: sd }); let arm = h.arm;
+    // The holding arm(s) aim fully; the other arm keeps whatever it was doing.
+    const h = root.SceneObjects.holdOf(icon), sd = h.both ? 'B' : side || 'R', wL = sd === 'R' ? armOf(pose, 'L') : 1, wR = sd === 'L' ? armOf(pose, 'R') : 1;
+    const out = Object.assign({}, pose, { armW: 1, armSide: sd, grip: sd }, wL !== (sd === 'R' ? 0 : 1) || wR !== (sd === 'L' ? 0 : 1) ? { armSide: 'B', armWL: wL, armWR: wR } : { armWL: undefined, armWR: undefined }); let arm = h.arm;
     if (pose.showing) arm = [64, 6, 24];
     else if (h.style === 'drink') { const k = (t + who.length * .7) % 4.2, sip = k < 1.1 ? Math.sin(k / 1.1 * Math.PI) : 0; arm = [arm[0] + 34 * sip, arm[1], arm[2] + 40 * sip]; out.hp = (out.hp || 0) - 9 * sip; }
     else if (icon === 'phone' || icon === 'laptop' || icon === 'book' || icon === 'document') out.hp = (out.hp || 0) + 16;
     if (h.both) { out.aR = h.armR || arm; out.aL = h.armL || arm; } else if (sd === 'R') out.aR = arm; else out.aL = arm;
     const m = moment || {}, mixA = u => (a, b) => a.map((x, i) => x + ((b[i] || 0) - x) * u);
     // Just picked up: the arm comes in from where the hand closed on it, and the fingers finish closing.
-    if (m.heldAt !== undefined && t - m.heldAt < .5) { const u0 = Math.max(0, (t - m.heldAt) / .5), u = u0 * u0 * (3 - 2 * u0); out.aR = mixA(u)(pose.aR, out.aR); out.aL = mixA(u)(pose.aL, out.aL); out.gripAmt = .3 + .7 * u; }
+    // An arm that wasn't aiming yet (the second hand on a box) comes up over the same time, rather than at once.
+    const weigh = u => { const L = mix(armOf(pose, 'L'), armOf(out, 'L'), u), R = mix(armOf(pose, 'R'), armOf(out, 'R'), u); Object.assign(out, { armW: Math.max(L, R), armSide: 'B', armWL: L, armWR: R }); };
+    if (m.heldAt !== undefined && t - m.heldAt < .5) { const u0 = Math.max(0, (t - m.heldAt) / .5), u = u0 * u0 * (3 - 2 * u0); out.aR = mixA(u)(pose.aR, out.aR); out.aL = mixA(u)(pose.aL, out.aL); out.gripAmt = .3 + .7 * u; weigh(u); }
     // Being put down: the arm leaves the thing's own hold for the reach to the spot, and the fingers start to open.
-    if (m.putAt) { const [a0, a1] = m.putAt, u0 = Math.max(0, Math.min(1, (t - a0) / (a1 - a0))), u = u0 * u0 * (3 - 2 * u0); out.aR = mixA(u)(out.aR, pose.aR); out.aL = mixA(u)(out.aL, pose.aL); out.gripAmt = 1 - .7 * u; }
+    if (m.putAt) { const [a0, a1] = m.putAt, u0 = Math.max(0, Math.min(1, (t - a0) / (a1 - a0))), u = u0 * u0 * (3 - 2 * u0); out.aR = mixA(u)(out.aR, pose.aR); out.aL = mixA(u)(out.aL, pose.aL); out.gripAmt = 1 - .7 * u; weigh(1 - u); }
     return out;
   }
+  // What each person holds, and in which hand, from each moment it changes: read once per film from the segments (a
+  // thing's held state and a person's holding hand only change where a new segment starts). No hand given is the right.
+  const HOLD_TIME = .45, holdsOf = new WeakMap();
+  function holdChanges(tl) {
+    let out = holdsOf.get(tl); if (out) return out;
+    const at = {}; out = {};
+    const mark = (who, t) => { (at[who] = at[who] || new Set()).add(t); };
+    tl.order.forEach(id => { const e = tl.ents[id]; let was = null;
+      if (e.type === 'prop') e.segs.forEach(g => { const s = g.f(g.t0), now = s && s.held ? s.held : null; if (now !== was) { if (was) mark(was, g.t0); if (now) mark(now, g.t0); } was = now; });
+      if (e.type === 'person') e.segs.forEach(g => { const s = g.f(g.t0), sd = s ? s.holdSide || 'R' : was; if (was && sd !== was) mark(id, g.t0); was = sd; }); });
+    for (const [who, ts] of Object.entries(at)) {
+      let icon = null, side = 'R', heldId = null; out[who] = [];
+      [...ts].sort((a, b) => a - b).forEach(t => {
+        const s = tl.stateOf(tl.ents[who], t + 1e-6); let now = null, nowId = null;
+        tl.order.forEach(id => { const e = tl.ents[id]; if (e.type !== 'prop') return; const q = tl.stateOf(e, t + 1e-6); if (q && q.held === who) { now = q.icon; nowId = id; } });
+        const sd = (s && s.holdSide) || 'R', before = heldId && tl.stateOf(tl.ents[heldId], t - 1e-6), after = nowId && tl.stateOf(tl.ents[nowId], t + 1e-6);
+        // Picking a thing up and putting it down ease the arm themselves, from where the hand closed on it and on the way
+        // to where it goes (heldPose's moment), so they need no ease of their own here.
+        const eased = (!now && !!before && before.putAt !== undefined) || (now !== icon && !!after && after.heldAt !== undefined);
+        if (now !== icon || (now && sd !== side)) out[who].push({ t, icon: now, side: sd, eased }); icon = now; side = sd; heldId = nowId;
+      });
+    }
+    holdsOf.set(tl, out); return out;
+  }
+  // The arms as drawn after the i-th change in what someone holds: the new hold's pose, eased in over HOLD_TIME from
+  // wherever the arms were, even if that was itself halfway through an earlier change.
+  function armsAfter(list, i, id, s, t, now) {
+    const c = list[i], to = now || (c.icon ? heldPose(c.icon, id, s.pose, c.side, t) : s.pose), k = (t - c.t) / HOLD_TIME;
+    if (k >= 1 || c.eased) return to;
+    const from = i > 0 ? armsAfter(list, i - 1, id, s, t) : s.pose, w = ease(Math.max(0, k));
+    return Object.assign({}, to, blendArms(from, to, w), { hp: mix(from.hp || 0, to.hp || 0, w) });
+  }
   // Everyone on stage at time t, posed and placed exactly as they are drawn: the drawing and the referee both read this.
-  // x and y are the feet on the page, scale is page units per metre where they stand.
+  // x and y are the feet on the page, scale is page units per metre where they stand. The arm takes a held thing's pose
+  // over half a second, and lets it go just as slowly, so nothing snaps into the hand.
   function peopleAt(tl, t) {
-    const holding = {}, moment = {}, out = [];
+    const holding = {}, moment = {}, out = [], changes = holdChanges(tl);
     tl.order.forEach(id => { const e = tl.ents[id]; if (e.type !== 'prop') return; const s = tl.stateOf(e, t); if (s && s.held) { holding[s.held] = s.icon; moment[s.held] = { heldAt: s.heldAt, putAt: s.putAt !== undefined ? [s.putFrom, s.putAt] : undefined }; } });
     tl.order.forEach(id => {
       const e = tl.ents[id]; if (e.type !== 'person') return;
       const s = tl.stateOf(e, t); if (!s) return;
       const d = s.pose.root[2], fp = proj(s.pose.root[0], 0, d), sPrev = tl.stateOf(e, Math.max(0, t - .1)), vel = sPrev ? (s.pose.root[0] - sPrev.pose.root[0]) * 10 : 0;
-      out.push({ id, dress: dressAt(e, t), pose: holding[id] ? heldPose(holding[id], id, s.pose, s.holdSide, t, moment[id]) : s.pose, x: fp[0], y: fp[1], order: d, scale: scaleAt(d) * FLOOR.U, vel, holding: holding[id] || null });
+      let pose = holding[id] ? heldPose(holding[id], id, s.pose, s.holdSide, t, moment[id]) : s.pose;
+      const list = changes[id] || []; let i = list.length - 1; while (i >= 0 && list[i].t > t + 1e-9) i--;
+      if (i >= 0 && t - list[i].t < HOLD_TIME) pose = armsAfter(list, i, id, s, t, pose);
+      out.push({ id, dress: dressAt(e, t), pose, x: fp[0], y: fp[1], order: d, scale: scaleAt(d) * FLOOR.U, vel, holding: holding[id] || null });
     });
     return out;
   }

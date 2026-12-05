@@ -25,9 +25,12 @@ window.SceneRig = (function () {
     (b.layers || []).forEach(l => { const w = l.w * t; if (w > .004) out.push({ name: l.name, t: l.t, w }); });
     return out.length ? out : undefined;
   }
+  // How much one arm (k is 'L' or 'R') follows its aim: armWL or armWR if given, else armW on the side(s) armSide names.
+  const armOf = (p, k) => p.armWL !== undefined ? (k === 'L' ? p.armWL : p.armWR) : p.armW && (p.armSide === k || p.armSide === 'B' || (k === 'R' && !p.armSide)) ? p.armW : 0;
   function lerpPose(a, b, t) {
     const m = (x, y) => x + (y - x) * t;
     const arr = (x, y) => (x.length >= y.length ? x : y).map((_, i) => m(x[i] || 0, y[i] || 0));
+    if (a.armWL !== undefined || b.armWL !== undefined || ((a.armW || b.armW) && (a.armSide || 'R') !== (b.armSide || 'R'))) { const wL = m(armOf(a, 'L'), armOf(b, 'L')), wR = m(armOf(a, 'R'), armOf(b, 'R')); return Object.assign(lerpPose(Object.assign({}, a, { armWL: undefined, armSide: b.armSide }), Object.assign({}, b, { armWL: undefined }), t), { armW: Math.max(wL, wR), armSide: 'B', armWL: wL, armWR: wR }); }
     return { root: arr(a.root, b.root), yaw: m(a.yaw, b.yaw), pitch: m(a.pitch, b.pitch), lean: m(a.lean, b.lean), hp: m(a.hp, b.hp), hy: m(a.hy, b.hy), ht: m(a.ht, b.ht), shrug: m(a.shrug, b.shrug), twist: m(a.twist || 0, b.twist || 0), layers: mixLayers(a, b, t), armW: m(a.armW || 0, b.armW || 0), armSide: b.armW ? b.armSide : a.armSide, grip: b.grip || a.grip, aL: arr(a.aL, b.aL), aR: arr(a.aR, b.aR), lL: arr(a.lL, b.lL), lR: arr(a.lR, b.lR) };
   }
   // Turn a pose into eighteen joints in the room, plus the way the head is facing.
@@ -54,9 +57,9 @@ window.SceneRig = (function () {
     const bow = W > 0 && p.pitch ? turner(v.cross([0, 1, 0], F), p.pitch * R) : null;
     if (bow) for (let i = 1; i < 10; i++) J[i] = v.add(J[0], bow(v.sub(J[i], J[0])));
     // Pointing and holding sit on top of the clip: the arm follows the calculated pose from the clip's own shoulder.
-    if (p.armW) {
-      for (const s of p.armSide === 'B' ? [4, 7] : [p.armSide === 'L' ? 4 : 7]) for (const k of [1, 2]) J[s + k] = v.mix(J[s + k], v.add(J[s], v.sub(base.J[s + k], base.J[s])), p.armW);
-    }
+    // armWL or armWR, when given, set one arm's weight on its own.
+    const wL = p.armWL !== undefined ? p.armWL : p.armW && (p.armSide === 'L' || p.armSide === 'B') ? p.armW : 0, wR = p.armWR !== undefined ? p.armWR : p.armW && p.armSide !== 'L' ? p.armW : 0;
+    for (const [s, w] of [[4, wL], [7, wR]]) if (w) for (const k of [1, 2]) J[s + k] = v.mix(J[s + k], v.add(J[s], v.sub(base.J[s + k], base.J[s])), w);
     const mixDir = (a, b) => v.norm(v.mix(a, b, W)), tilt = d => bow ? bow(d) : d;
     const HF = mixDir(base.HF, tilt(dirOf(54))), HUraw = mixDir(base.HU, tilt(dirOf(57)));
     const HR = v.norm(v.cross(HF, HUraw)), HU = v.norm(v.cross(HR, HF));
@@ -172,5 +175,5 @@ window.SceneRig = (function () {
       aL: [6 - swing * 24, opts.abduct || 6, 16 + Math.max(0, -swing) * 30], aR: [6 + swing * 24, opts.abduct || 6, 16 + Math.max(0, swing) * 30]
     });
   }
-  return { pose, lerpPose, solve, legIK, armIK, walkPose, v };
+  return { pose, lerpPose, armOf, solve, legIK, armIK, walkPose, v };
 })();

@@ -11,6 +11,19 @@
    "floor": 3.37
   }
  },
+ "hands_cup": {
+  "fails": 335,
+  "warns": 45,
+  "worst": {
+   "slide": 64.69,
+   "pop": 28.56,
+   "speed": 1.81,
+   "stride": 12.88,
+   "joint": 8.45,
+   "bone": 6.68,
+   "floor": 3.11
+  }
+ },
  "hold1": {
   "fails": 403,
   "warns": 67,

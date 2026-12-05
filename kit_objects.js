@@ -211,7 +211,8 @@
     const flip = h.side && Sh && Math.abs(Sh[0] - x) > .5 ? (Sh[0] < x ? -h.side : h.side) : 1;
     return { x, y, rot: 0, k, ox: -h.grip[0], oy: -h.grip[1], flip };
   };
-
+  // Where things can be set down: the height of each surface's top, in drawing units (a metre is 100 times the size).
+  const SURFACE = { table: 50, desk: 50, counter: 90, sink: 90, cabinet: 92, nightstand: 59, dresser: 88, bench: 78 };
   const holdOf = name => { const h = HOLDS[name] || held('chest', 0, -36); return Object.assign({}, HOLD_STYLE[h.style], h); };
   // Something close to the camera at the edge of the picture, moving faster than the room behind it.
   const FOREGROUND = { living: ['tallplant', 'floorlamp', 'armchair'], bedroom: ['nightstand', 'tallplant'], kitchen: ['stool', 'bin'], office: ['officechair', 'tallplant', 'filing'], classroom: ['stool', 'cabinet'], workshop: ['toolbox', 'ladder'], clinic: ['heater'], shop: ['bin'], cafe: ['stool', 'tallplant'], street: ['hydrant', 'cone', 'bush', 'mailbox'], park: ['bush', 'bench'], city: ['cone', 'hydrant'], farm: ['bush', 'fence'] };
@@ -228,5 +229,5 @@
   // size word), and the card round it comes to about card. Everything that frames, checks or draws a card uses these.
   const IDEA = { pic: .5, card: .68 };
   const baseOf = (s, dflt) => s && s.idea ? IDEA.card : INFO[s && s.icon] ? INFO[s.icon][0] : dflt;
-  root.SceneObjects = { ART, INFO, PLACES, WALL_Y, SKY, IDEA, baseOf, TRUE_COLOR, HOLDS, holdOf, placeHeld, FOREGROUND, SOUND, placeFor, layout };
+  root.SceneObjects = { ART, INFO, PLACES, WALL_Y, SKY, IDEA, baseOf, TRUE_COLOR, HOLDS, holdOf, placeHeld, SURFACE, FOREGROUND, SOUND, placeFor, layout };
 })(typeof window !== 'undefined' ? window : globalThis);

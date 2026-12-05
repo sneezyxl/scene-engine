@@ -352,8 +352,8 @@
         const outsideNow = b.set === 'street' && tl.decorOut; decorG.setAttribute('opacity', (INDOOR[b.set] || b.set === 'street') && !outsideNow ? 1 : 0); decorOutG.setAttribute('opacity', outsideNow ? 1 : 0); backline.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);
         outsideFloor.setAttribute('opacity', b.set === 'outside' || b.set === 'street' ? .5 : 0);
         const depths = [], peopleNow = [], spots = {}, holding = {};
-        tl.order.forEach(id => { const e = tl.ents[id]; if (e.type !== 'prop') return; const s = tl.stateOf(e, t); if (s && s.held) holding[s.held] = s.icon; });
-        const heldPose = (who, pose, side) => K.heldPose(holding[who], who, pose, side, t), posed = {};
+        const heldAt = {}, putAt = {}; tl.order.forEach(id => { const e = tl.ents[id]; if (e.type !== 'prop') return; const s = tl.stateOf(e, t); if (s && s.held) { holding[s.held] = s.icon; if (s.heldAt !== undefined) heldAt[s.held] = s.heldAt; if (s.putAt !== undefined) putAt[s.held] = [s.putFrom, s.putAt]; } });
+        const heldPose = (who, pose, side) => K.heldPose(holding[who], who, pose, side, t, { heldAt: heldAt[who], putAt: putAt[who] }), posed = {};
         if (people3d) K.peopleAt(tl, t).forEach(p => { posed[p.id] = p; });
         tl.order.forEach(id => {
           const e = tl.ents[id], it = items[id], s = tl.stateOf(e, t);

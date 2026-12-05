@@ -11,12 +11,15 @@
      timing   smooth; twos: the picture changes 12 times a second; threes: 8 times, like stop motion
    A preset is one choice per slot, and may bring a tone (kit_tone.js) that the film uses unless its form names its own.
    A form names a preset, never the slots, and the numbers stay the engine's, so nothing a form says becomes markup.
-   A film can change style part-way: form.style_changes, such as [{ "from": 3, "style": "noir" }], cuts to that style
-   where the third spoken line's part begins. A cut, not a fade: one drawing can't be half in two styles.
+   A film can change style part-way: form.style_changes, such as [{ "from": 3, "style": "noir" }], changes to that style
+   where the third spoken line's part begins. "via" says how: "cut" (the default), "fade" (the new style dissolves in
+   over 0.8 s) or "wipe" (it sweeps in from the left over 0.6 s). During a fade or wipe both styles are drawn: one
+   drawing can't be half in two styles, but two drawings can be shown at once.
    SceneStyle.pick(form, pin)       the slots for a film: the form's style, or ?style= in the address (which may add
                                     slot:choice pairs to try one slot, such as ?style=comic,line:fine)
    SceneStyle.plan(form, lineAt, pin)  every style the film uses: .list (the slots of each, the first being pick's),
-                                    .at(t) (which of them plays at that time), .tones(form) (the tone cuts the styles bring).
+                                    .at(t) (which of them plays at that time), .mix(t) (the same, with .from and .u, how far
+                                    in, while a fade or wipe is under way), .tones(form) (the tone changes the styles bring).
                                     lineAt(n) is when the part holding spoken line n starts. ?style= pins one for the film
    SceneStyle.films(nodes, make, first)  the film's drawings, one per style it uses or a viewer picks (see below)
    SceneStyle.label(name)           a preset's name as a viewer reads it
@@ -108,6 +111,8 @@
   // A preset's tone, unless the form names one.
   const toned = (form, s) => (s && s.tone && !(form && form.tone) ? Object.assign({}, form, { tone: s.tone }) : form);
 
+  // How a change arrives, and how long it takes: a cut is instant.
+  const VIA = { cut: 0, fade: .8, wipe: .6 };
   // Every style a film uses, and when each plays. At most four, since each is a drawing of its own.
   function plan(form, lineAt, pin) {
     const list = [pick(form, pin)], steps = [];
@@ -117,14 +122,23 @@
       if (t === null || t === undefined || !isFinite(t)) continue;
       let k = list.findIndex(x => x.name === c.style);
       if (k < 0) { if (list.length >= 4) continue; list.push(pick({ style: c.style })); k = list.length - 1; }
-      steps.push({ t: +t, k });
+      const via = VIA[c.via] ? c.via : 'cut';
+      steps.push({ t: +t, k, via, d: VIA[via] });
     }
     steps.sort((a, b) => a.t - b.t);
-    const at = t => { let k = 0; for (const x of steps) { if (t < x.t) break; k = x.k; } return k; };
-    // A style's tone cuts in with it, unless the form grades the film itself.
+    // mix(t): the style playing, and while a fade or wipe is under way the one it is leaving (.from) and how far in (.u).
+    const mix = t => {
+      let k = 0, from = 0, x = null;
+      for (const s of steps) { if (t < s.t) break; from = k; k = s.k; x = s; }
+      if (!x || !x.d || from === k || t >= x.t + x.d) return { k };
+      const u = (t - x.t) / x.d;
+      return { k, from, u: u * u * (3 - 2 * u), via: x.via };
+    };
+    const at = t => mix(t).k;
+    // A style's tone comes in with it, the same way, unless the form grades the film itself.
     const own = f => f && (f.tone || (Array.isArray(f.tone_changes) && f.tone_changes.length));
-    const tones = f => (own(f) || !list.some(x => x.tone) ? [] : steps.map(x => ({ t: x.t, name: list[x.k].tone || 'plain', cut: true })));
-    return { list, steps, at, tones };
+    const tones = f => (own(f) || !list.some(x => x.tone) ? [] : steps.map(x => (x.d ? { t: x.t, name: list[x.k].tone || 'plain', fade: x.d } : { t: x.t, name: list[x.k].tone || 'plain', cut: true })));
+    return { list, steps, at, mix, tones };
   }
   /* The film's drawings, one per style, each in its own copy of the drawing layers. nodes: the layers (taken as they are
      now, before anything is drawn in them); make(slots, layers): draws the film in that style, once. first: the slots
@@ -134,7 +148,9 @@
                         costs nothing while the film plays
        pin(name)        a viewer's choice: that style for the whole film, made when first chosen; no name goes back
                         to the film's own. .pinned() is the chosen name, or null
-       at(t)            shows the drawing whose turn it is and returns { look, film, layers } */
+       at(t)            shows the drawing whose turn it is and returns { look, film, layers }. While a fade or wipe is
+                        under way it shows both and adds .under, the other one ({ look, film, layers }), which the page
+                        draws too; look is whichever is more than half in, and the shared people take it */
   function films(nodes, make, first) {
     const blank = nodes.map(nd => { const c = nd.cloneNode(false); c.removeAttribute('id'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.setAttribute('aria-hidden', 'true'); return c; });
     const sets = [nodes], made = [], list = [first];
@@ -155,9 +171,22 @@
       },
       pinned: () => (pinned === null ? null : list[pinned].name),
       at(t) {
-        const k = pinned !== null ? pinned : looks ? looks.at(t) : 0;
-        if (k !== on) { on = k; sets.forEach((set, j) => set.forEach(nd => { nd.style.display = j === k ? '' : 'none'; })); }
-        return { look: list[k], film: film(k), layers: sets[k] };
+        const m = pinned !== null ? { k: pinned } : looks ? looks.mix(t) : { k: 0 }, k = m.k, j = m.u === undefined ? -1 : m.from;
+        const key = j < 0 ? String(k) : k + '/' + j;
+        if (key !== on) { on = key; if (j >= 0) film(j); sets.forEach((set, i) => set.forEach(nd => { nd.style.display = i === k || i === j ? '' : 'none'; nd.style.opacity = ''; nd.style.clipPath = ''; })); }
+        if (j < 0) return { look: list[k], film: film(k), layers: sets[k] };
+        // A fade: the later layers in the page sit on top, so the bottom one's back layer stays whole and the rest fade.
+        // A wipe: the new style shows left of a line moving right, the old one right of it.
+        const u = m.u;
+        if (m.via === 'wipe') {
+          sets[k].forEach(nd => { nd.style.clipPath = `inset(0 ${((1 - u) * 100).toFixed(2)}% 0 0)`; });
+          sets[j].forEach(nd => { nd.style.clipPath = `inset(0 0 0 ${(u * 100).toFixed(2)}%)`; });
+        } else {
+          sets[k].forEach((nd, i) => { nd.style.opacity = i === 0 && k < j ? '' : u.toFixed(3); });
+          sets[j].forEach((nd, i) => { nd.style.opacity = i === 0 && j < k ? '' : (1 - u).toFixed(3); });
+        }
+        const [a, b] = u >= .5 ? [k, j] : [j, k];
+        return { look: list[a], film: film(a), layers: sets[a], under: { look: list[b], film: film(b), layers: sets[b] } };
       }
     };
     return out;

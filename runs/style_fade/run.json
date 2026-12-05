@@ -1,0 +1,56 @@
+{
+ "question": "How does a refrigerator keep food cold?",
+ "form": {
+  "story": "chain",
+  "title": "Moving the Heat Out",
+  "answer": "A refrigerator keeps food cold by moving heat from inside its compartment into the surrounding room.",
+  "set": "kitchen",
+  "ground": "teal",
+  "conclusion": "Heat out, food cold",
+  "steps": [
+   {
+    "picture": "fridge",
+    "name": "Absorb heat"
+   },
+   {
+    "picture": "gear",
+    "name": "Compress the gas"
+   },
+   {
+    "picture": "radiator",
+    "name": "Release heat"
+   },
+   {
+    "picture": "snowflake",
+    "name": "Lower the pressure"
+   }
+  ],
+  "say": [
+   "Inside coils, a fluid called refrigerant evaporates, absorbing heat from the compartment and its food.",
+   "An electric compressor squeezes that refrigerant gas, raising its pressure and temperature.",
+   "Through outside coils, the refrigerant releases heat into the room and condenses into liquid.",
+   "A narrow restriction lowers the refrigerant’s pressure, cooling it before it returns to absorb more heat.",
+   "The cycle repeats as needed. The food stays cold because its heat keeps getting moved outside."
+  ],
+  "style_changes": [
+   {
+    "from": 2,
+    "style": "blueprint",
+    "via": "fade"
+   },
+   {
+    "from": 5,
+    "style": "plain",
+    "via": "fade"
+   }
+  ]
+ },
+ "voice": [
+  6.3,
+  5.2,
+  5.2,
+  5.8,
+  5.5
+ ],
+ "note": "Hand-written from runs/n_fridge: the same form drawn in the usual look, dissolving into blueprint for the machine's workings from the second spoken line and back from the fifth (\"style_changes\" with \"via\": \"fade\"), with its narration timing, so the frame checks cover it."
+}

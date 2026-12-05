@@ -1,0 +1,78 @@
+{
+ "question": "Why doesn't your body get sick from all the germs you touch every day?",
+ "form": {
+  "story": "explain",
+  "title": "Germs Meet the Defenses",
+  "answer": "Most germs are harmless, and your skin, mucus, and immune system usually stop harmful ones from making you sick.",
+  "set": "classroom",
+  "ground": "teal",
+  "conclusion": "Defenses help, not guarantees",
+  "cast": [
+   {
+    "id": "alex"
+   }
+  ],
+  "shots": [
+   {
+    "world": "room",
+    "who": "alex",
+    "does": "hold",
+    "thing": "ball",
+    "say": "Touching something can collect germs. It does not automatically collect an illness."
+   },
+   {
+    "world": "body",
+    "verb": "arrive",
+    "a": "germ",
+    "label": "First barriers",
+    "say": "Most germs are harmless. Your skin keeps many outside, and mucus traps many entering your airways."
+   },
+   {
+    "world": "body",
+    "verb": "engulf",
+    "a": "whitecell",
+    "b": "germ",
+    "label": "Inside defenses",
+    "say": "If harmful germs get inside, immune cells can recognize and swallow them."
+   },
+   {
+    "world": "body",
+    "verb": "attach",
+    "a": "antibody",
+    "b": "germ",
+    "label": "Targeted help",
+    "say": "Antibodies that match a germ can attach to it, helping block it or mark it for destruction."
+   },
+   {
+    "world": "body",
+    "verb": "learn",
+    "a": "memorycell",
+    "b": "germ",
+    "label": "Remembering germs",
+    "say": "After some infections or vaccinations, memory cells help your immune system respond faster when a familiar germ returns."
+   },
+   {
+    "world": "room",
+    "who": "alex",
+    "does": "talk",
+    "say": "These defenses usually work quietly. They are not perfect, so washing your hands still helps."
+   }
+  ],
+  "style_changes": [
+   {
+    "from": 3,
+    "style": "comic",
+    "via": "wipe"
+   }
+  ]
+ },
+ "voice": [
+  5.1,
+  6.4,
+  4.7,
+  5.3,
+  7.8,
+  6.3
+ ],
+ "note": "Hand-written from runs/n_sick: the same form drawn in the usual look, wiping to the comic style inside the body from the third spoken line (\"style_changes\" with \"via\": \"wipe\"), with its narration timing, so the frame checks cover it."
+}

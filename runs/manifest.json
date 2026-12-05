@@ -703,5 +703,33 @@
   "at": [
    13.5
   ]
+ },
+ {
+  "id": "style_fade",
+  "label": "How does a refrigerator keep food cold? (fades to blueprint for the workings)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   7.6,
+   25.4
+  ]
+ },
+ {
+  "id": "style_wipe",
+  "label": "Why doesn't your body get sick from all the germs you touch every day? (wipes to comic inside the body)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   13.3
+  ]
+ },
+ {
+  "id": "style_follow_fade",
+  "label": "Why does a cup of tea go cold if you leave it? (fades to noir with one red)",
+  "kind": "follow",
+  "ok": true,
+  "at": [
+   16.4
+  ]
  }
 ]

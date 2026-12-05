@@ -45,8 +45,8 @@
           "items": { "type": "object", "required": ["from", "tone"], "properties": { "from": { "type": "integer", "minimum": 1, "maximum": 12, "description": "The spoken line it starts on, counting from 1." }, "tone": { "$ref": "#/$defs/tone" } } }
         },
         "style_changes": {
-          "type": "array", "maxItems": 6, "description": "Change the style part-way, such as a memory drawn in vintage: each change cuts in as the part holding that spoken line begins. A film uses at most four styles.",
-          "items": { "type": "object", "required": ["from", "style"], "properties": { "from": { "type": "integer", "minimum": 1, "maximum": 12, "description": "The spoken line it starts on, counting from 1." }, "style": { "$ref": "#/$defs/style" } } }
+          "type": "array", "maxItems": 6, "description": "Change the style part-way, such as a memory drawn in vintage: each change comes in as the part holding that spoken line begins. A film uses at most four styles.",
+          "items": { "type": "object", "required": ["from", "style"], "properties": { "from": { "type": "integer", "minimum": 1, "maximum": 12, "description": "The spoken line it starts on, counting from 1." }, "style": { "$ref": "#/$defs/style" }, "via": { "enum": ["cut", "fade", "wipe"], "description": "How it comes in: cut (the default), fade (dissolves in, like a memory or a dream) or wipe (sweeps in from the left, like turning to another view)." } } }
         }
       }
     },

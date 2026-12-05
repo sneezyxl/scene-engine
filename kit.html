@@ -61,6 +61,7 @@
     <span class="time" id="time"></span>
     <button id="theme">Change the theme</button>
     <select id="styles" aria-label="Style"></select>
+    <select id="tones" aria-label="Tone"></select>
   </div>
   <div class="tile" id="tile"></div>
   <ul class="iss" id="iss"></ul>
@@ -115,8 +116,9 @@
   const OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
   // The tone: one colour pass over the whole picture, from the form's tone and tone changes (or ?tone= to try one), else the style's own. This page's own film grain is its starting point.
-  let toneAt;
-  const toneFor = () => { const p = F.pinned(); toneAt = SceneTone.plan(SceneStyle.toned(form, p ? SceneStyle.pick({ style: p }) : style), n => lines[n - 1] ? lines[n - 1].voiceAt : null, q.get('tone'), { grain: .28 }, p ? [] : looks.tones(form)); };
+  // A viewer can pick a tone for the whole film too, the same as ?tone=; the film's own goes back to the form's.
+  let toneAt, tonePin = q.get('tone');
+  const toneFor = () => { const p = F.pinned(); toneAt = SceneTone.plan(SceneStyle.toned(form, p ? SceneStyle.pick({ style: p }) : style), n => lines[n - 1] ? lines[n - 1].voiceAt : null, tonePin, { grain: .28 }, p ? [] : looks.tones(form)); };
   toneFor(); const tone = SceneTone.layer({ picture: $('tilt'), over: $('film'), before: $('big') });
   const skin = SceneStyle.layer({ over: $('film'), before: $('big'), canvas: $('people') }, style);
   tl.beats.forEach((b, i) => { const n = document.createElement('button'); n.setAttribute('aria-label', 'Part ' + (i + 1)); n.onclick = () => seek(b.t0 + .02); $('tabs').appendChild(n); });
@@ -161,6 +163,9 @@
   $('theme').onclick = () => { const u = new URLSearchParams(location.search); u.set('run', id); u.set('theme', String(Date.now() % 100000)); location.search = '?' + u.toString(); };
   [['', "The film's own style"]].concat(SceneStyle.NAMES.map(n => [n, SceneStyle.label(n)])).forEach(([v, text]) => { const o = document.createElement('option'); o.value = v; o.textContent = text; $('styles').appendChild(o); });
   $('styles').onchange = e => { F.pin(e.target.value); toneFor(); draw(); };
+  [['', "The film's own tone"]].concat(SceneTone.NAMES.map(n => [n, n === 'plain' ? 'no tone' : n + ' tone'])).forEach(([v, text]) => { const o = document.createElement('option'); o.value = v; o.textContent = text; $('tones').appendChild(o); });
+  if (SceneTone.PRESETS[tonePin]) $('tones').value = tonePin;
+  $('tones').onchange = e => { tonePin = e.target.value || null; toneFor(); draw(); };
   $('big').onclick = play; $('play').onclick = () => { playing ? pause() : play(); }; $('scrub').oninput = e => seek(e.target.value / 1000 * tl.end);
   box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); nudgeT = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; }); box.addEventListener('pointerleave', () => { nudgeT = [0, 0]; });
   draw();

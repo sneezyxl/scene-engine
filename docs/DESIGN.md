@@ -175,7 +175,7 @@ Each section is broken into its subsections. Under each one: what it is now, wha
 - **The grade** (called the tone in forms and code, so it isn't confused with the grade score)
   - Now: `kit_tone.js` puts one colour pass over the whole frame: exposure, saturation, contrast, a white balance, lifted or crushed shadows, a duotone, glow on bright things, a dark edge round the frame and grain. Twelve generic tones (plain, warm, cool, dusk, night, faded, vivid, dream, print, blueprint, noir, stark). A form picks one with `tone` and changes it from a spoken line on with `tone_changes`; every tone is the same filter with different numbers, so a change cross-fades. `?tone=` tries one on any film.
   - It's the cheapest way to make mixed sources feel like one film, and the cheapest style change there is, so it's the first build for Phase 2.
-  - Next: a viewer's tone switch on the film's controls; tones as one slot of the presets, once presets exist.
+  - A viewer picks a tone for the whole film from a menu on the film's controls (story, follow and journey films), next to the style menu; "The film's own tone" goes back to the form's. A preset that brings a tone (`kit_style.js`) fills the tone slot the same way.
   - Limit: it's an SVG filter over the HTML layers, which costs time on the GPU on every frame while glow is on. Once Phase 2 draws everything through one GPU path, it moves into that path as a shader.
 - **Film and camera effects**
   - **Grain and fading:** film grain, light leaks, halation (the glow round bright edges on film).

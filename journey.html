@@ -13,13 +13,13 @@
 <script src="kit_objects.js?v=11"></script>
 <script src="kit_camera.js?v=11"></script>
 <script src="kit_core.js?v=34"></script>
-<script src="kit_style.js?v=5"></script>
+<script src="kit_style.js?v=6"></script>
 <script src="kit_paper.js?v=36"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
 <script src="kit_people3d.js?v=38"></script>
 <script src="sound.js?v=12"></script>
-<script src="kit_tone.js?v=2"></script>
+<script src="kit_tone.js?v=3"></script>
 <script src="kit_journey.js?v=13"></script>
 <script>
 const Q=new URLSearchParams(location.search),GROUNDS=['slate','teal','coral','green','plum','ochre','navy'],WORDS=['INTERNET','NETWORK','ROUTES','SIGNAL'];
@@ -39,7 +39,7 @@ let toneAt;const toneFor=()=>{const p=F.pinned();toneAt=SceneTone.plan(SceneStyl
 $('box').style.setProperty('--band',PaperKit.palette(spec.ground).acc);let lastSay='',lastT=0,sound=null,withSound=false;
 let t=+(Q.get('t')||0),playing=false,last=performance.now();$('big').hidden=!!Q.get('t');$('big').onclick=async()=>{await startSound();t=0;lastT=0;playing=true;$('big').hidden=true;$('play').textContent='Pause'};window.__J=J;window.__seek=x=>{t=x;lastT=x;playing=false;$('big').hidden=true;render()};
 const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
-function render(){const{look,film}=F.at(t);skin.set(look);people.style(look);film.draw(SceneStyle.time(t,look));tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;const hop=J.hopAt(t);$('count').textContent=(hop?hop+(hop>1?' hops':' hop')+'  ·  ':'')+J.elapsedAt(t).toFixed(3)+' s';$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
+function render(){const{look,film,under}=F.at(t);skin.set(look);people.style(look);if(under)under.film.draw(SceneStyle.time(t,under.look));film.draw(SceneStyle.time(t,look));tone.set(toneAt(t));const say=J.sayAt(t);if(say!==lastSay){lastSay=say;$('cap').innerHTML=say?'<span></span>':'';if(say)$('cap').firstChild.textContent=say}let ci=0;J.chapters.forEach((c,i)=>{if(t>=c[1])ci=i});$('chap').textContent=J.chapters[ci][0];$('prog').style.transform=`scaleX(${(t/J.end).toFixed(4)})`;const hop=J.hopAt(t);$('count').textContent=(hop?hop+(hop>1?' hops':' hop')+'  ·  ':'')+J.elapsedAt(t).toFixed(3)+' s';$('seek').value=t/J.end*1000;$('time').textContent=fmt(t)+' / '+fmt(J.end)}
 // Sounds belong to the things in the film: each event carries where it is, left to right, and how near.
 function soundTick(){if(!withSound||!sound||!sound.ready)return;for(const e of J.events)if(e.t>lastT&&e.t<=t)sound.fire(e);J.voiceAt.forEach((v,i)=>{if(v>lastT&&v<=t)sound.playVoice(i,0)});const en=J.engineAt(t);sound.setEngine(en.level,en.pitch,en.pan);lastT=t}
 async function startSound(){sound=sound||SceneSound([1,2,3,4,5,6,7].map(n=>'runs/'+(RUN||'journey')+'/v'+n+'.m4a'));try{if(!sound.ready)await sound.init();await sound.resume();withSound=true;sound.setAmbience(.35,true)}catch(e){console.warn('Sound did not start:',e.message)}}

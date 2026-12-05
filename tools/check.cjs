@@ -67,6 +67,15 @@ for (const f of files.filter(f => f.endsWith('.md'))) {
   } catch (e) { errors.push('could not load kit_follow.js to compare its things with the schema: ' + e.message); }
 }
 
+// 6b. Every thing a person can hold has one true size and a grip point, so it is drawn the same size on a table and in a hand.
+{
+  const K = require('./engine.cjs').load().SceneKit, O = globalThis.SceneObjects;
+  for (const [n, h] of Object.entries(O.HOLDS)) {
+    if (!K.ICONS[n]) errors.push(`kit_objects.js: ${n} can be held but has no size (INFO in kit_objects.js or ICONS in kit_core.js)`);
+    if (!Array.isArray(h.grip) || h.grip.length !== 2 || !h.grip.every(Number.isFinite) || h.grip[1] > 0) errors.push(`kit_objects.js: ${n} needs a grip point on its drawing, [x, y] with y at or above its base`);
+  }
+}
+
 // 7. The people data is packed, and unpacks to the same mesh and motion (tools/pack_people.cjs).
 { const r = spawnSync(process.execPath, [path.join(__dirname, 'pack_people.cjs'), '--check'], { encoding: 'utf8' }); if (r.status !== 0) errors.push((r.stderr || r.stdout || 'pack_people.cjs --check failed').trim()); }
 

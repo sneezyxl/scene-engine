@@ -378,19 +378,22 @@
           } else if (e.type === 'prop') {
             const d = s.d === undefined ? .35 : s.d;
             let q, x = s.x, y = s.y, dd = d;
-            if (s.held && tl.ents[s.held]) { const h = tl.handOf(tl.ents[s.held], t); const hs = tl.stateOf(tl.ents[s.held], t); if (h) { x = h.x; dd = hs.pose.root[2]; y = h.y - ((K.ICONS[s.icon] ? K.ICONS[s.icon][0] : .5) * s.size * .55); } }
+            // One size per thing: on a table, on the floor or in a hand, only its distance from the camera changes how big it looks.
+            const hold = s.held && tl.ents[s.held] ? window.SceneObjects.holdOf(s.icon) : null;
+            let ox2 = 0, oy2 = 0, fl = s.flip || 1;
+            if (hold) { const h = tl.handOf(tl.ents[s.held], t); const hs = tl.stateOf(tl.ents[s.held], t); if (h) { x = h.x; dd = hs.pose.root[2]; y = h.y; ox2 = -hold.grip[0]; oy2 = -hold.grip[1]; } }
             q = proj(x, y, dd);
             // A step in a diagram is a sign, not a thing in the room, so every step is drawn the same size.
             const sz = (s.sign ? .62 : s.idea ? window.SceneObjects.IDEA.pic : K.ICONS[s.icon] ? K.ICONS[s.icon][0] : .7) * s.size * (s.pop || 1) * scaleAt(dd);
-            let rt = s.angle || 0, kk = sz * (s.morph !== undefined && s.morph < 1 ? 1 + .24 * Math.sin(Math.PI * s.morph) : 1), ox2 = 0, oy2 = 0;
+            let rt = s.angle || 0, kk = sz * (s.morph !== undefined && s.morph < 1 ? 1 + .24 * Math.sin(Math.PI * s.morph) : 1);
             // With real bodies, a held thing goes in the real hand.
             if (s.held && opts && opts.people && tl.ents[s.held]) {
               const he = tl.ents[s.held], hs = tl.stateOf(he, t);
-              if (hs) { const hd = hs.pose.root[2], ff = proj(hs.pose.root[0], 0, hd), who = { dress: he.dress, pose: heldPose(s.held, hs.pose, hs.holdSide), x: ff[0], y: ff[1], order: hd, scale: scaleAt(hd) * U }, h = window.SceneObjects.holdOf(s.icon), sd = hs.holdSide === 'L' ? 'l' : 'r', Rh = opts.people.jointAt(who, 'middle_01_' + (h.both ? 'r' : sd)), Lh = opts.people.jointAt(who, 'middle_01_l'), P2 = window.SceneObjects.placeHeld(h, Rh, Lh, who.scale / 100, ff[1]); q = [P2.x, P2.y]; rt = P2.rot; kk = P2.k; oy2 = P2.oy; }
+              if (hs) { const hd = hs.pose.root[2], ff = proj(hs.pose.root[0], 0, hd), who = { dress: he.dress, pose: heldPose(s.held, hs.pose, hs.holdSide), x: ff[0], y: ff[1], order: hd, scale: scaleAt(hd) * U }, h = hold, sd = hs.holdSide === 'L' ? 'l' : 'r', Rh = opts.people.jointAt(who, 'middle_01_' + (h.both ? 'r' : sd)), Lh = opts.people.jointAt(who, 'middle_01_l'), Sh = opts.people.jointAt(who, 'upperarm_' + sd), P2 = window.SceneObjects.placeHeld(h, Rh, Lh, kk * scaleAt(hd) / scaleAt(dd), ff[1], Sh); q = [P2.x, P2.y]; rt = P2.rot; kk = P2.k; ox2 = P2.ox; oy2 = P2.oy; fl = P2.flip; }
             }
             it.g.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
             it.g.setAttribute('opacity', s.op === undefined ? 1 : s.op);
-            it.holder.setAttribute('transform', `rotate(${rt.toFixed(1)}) scale(${(kk * (s.flip || 1)).toFixed(3)} ${kk.toFixed(3)}) translate(0 ${oy2})`);
+            it.holder.setAttribute('transform', `rotate(${rt.toFixed(1)}) scale(${(kk * fl).toFixed(3)} ${kk.toFixed(3)}) translate(${ox2} ${oy2})`);
             if (it.under) { const onFloor = !s.held && !(y > .02) && !s.idea && !(S && S.line === 'cut'); it.under.setAttribute('display', onFloor ? '' : 'none'); if (onFloor) { it.under.setAttribute('rx', (sz * 46).toFixed(1)); it.under.setAttribute('ry', (sz * 6).toFixed(1)); } }
             SHOW_ICON(it, s); depths.push([id, dd]); spots[id] = { x: q[0], d: dd, held: !!s.held };
           } else if (e.type === 'bar') {

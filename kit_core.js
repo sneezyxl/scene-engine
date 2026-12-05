@@ -8,7 +8,7 @@
   const easeIO = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, wrapDeg = d => ((d % 360) + 540) % 360 - 180;
   // size in metres, and how much air slows it: 0 = not at all
   const ICONS = {
-    chair: [1, 0], computer: [.75, 0], laptop: [.5, 0], tv: [1, 0], sofa: [1.5, 0], table: [1.3, 0], desk: [1.4, 0], fridge: [1.1, 0], stove: [1, 0], radiator: [.75, 0], floorlamp: [1, 0], bike: [1.3, 0], bus: [2.1, 0], truck: [2, 0], window: [1, 0], picture: [.6, 0], shelf: [1.2, 0], coatstand: [1, 0], bin: [.5, 0], rug: [1.2, 0], plant: [1.2, 0], ball: [.5, 0], box: [.7, 0], feather: [.5, 1], book: [.5, .1], cup: [.5, 0], flask: [.7, 0], ice: [.5, 0], water: [.5, 0], lamp: [1, 0], plane: [1.3, 0], tree: [1.8, 0], sun: [.9, 1], cloud: [1, 1],
+    chair: [1, 0], computer: [.75, 0], laptop: [.5, 0], tv: [1, 0], sofa: [1.5, 0], table: [1.3, 0], desk: [1.4, 0], fridge: [1.1, 0], stove: [1, 0], radiator: [.75, 0], floorlamp: [1, 0], bike: [1.3, 0], bus: [2.1, 0], truck: [2, 0], window: [1, 0], picture: [.6, 0], shelf: [1.2, 0], coatstand: [1, 0], bin: [.5, 0], rug: [1.2, 0], plant: [1.2, 0], ball: [.36, 0], box: [.44, 0], feather: [.5, 1], book: [.5, .1], cup: [.5, 0], flask: [.7, 0], ice: [.5, 0], water: [.5, 0], lamp: [1, 0], plane: [1.3, 0], tree: [1.8, 0], sun: [.9, 1], cloud: [1, 1],
     bolt: [1, 0], coin: [.4, 0], heart: [.5, .1], car: [1.3, 0], phone: [.5, 0], headphones: [.6, 0], wave: [.9, 1], house: [1.5, 0], magnet: [.6, 0], rocket: [1.1, 0], clock: [.6, 0], speaker: [.7, 0], battery: [.6, 0], gear: [.6, 0], ear: [.5, 0], leaf: [.4, 1], moon: [.7, 1], star: [.3, 1], key: [.4, 0], door: [1.9, 0]
   };
   const O = root.SceneObjects;
@@ -154,7 +154,7 @@
         else if (how === 'top' && large) a[4] = 22;
         else if (how === 'top') {
           const scripted = pictures.includes('table') || pictures.includes('desk');
-          a[5] = O.INFO[a[2]][0] >= .75 ? 'medium' : 'small';
+          a[5] = O.HOLDS[a[2]] || O.INFO[a[2]][0] >= .75 ? 'medium' : 'small';
           if (!scripted) { const stand = 'stand_' + a[1], what = set === 'room' && out.place === 'office' ? 'desk' : 'table'; extra.push(['show', stand, what, a[3], 0, 'medium', a[6]]); hideFor[a[1]] = stand; }
           a[4] = pct(.5 * 1.3 * 1.1);
         }
@@ -315,7 +315,7 @@
           const s0 = start(e), cur = stateOf(e, s0) || e.last;
           if (e.type === 'person') return note('warn', bi, 'A person cannot be dropped');
           let from = cur;
-          if (cur && cur.held) { const h = handOf(tl.ents[cur.held], s0); from = Object.assign({}, cur, { x: h ? h.x : cur.x, y: h ? h.y - .1 : cur.y, held: null }); }
+          if (cur && cur.held) { const h = handOf(tl.ents[cur.held], s0), up = -O.holdOf(cur.icon).grip[1] / 100 * (ICONS[cur.icon] ? ICONS[cur.icon][0] : .7) * (cur.size || 1); from = Object.assign({}, cur, { x: h ? h.x : cur.x, y: h ? h.y - up : cur.y, held: null }); }
           const drag = ICONS[cur.icon] ? ICONS[cur.icon][1] : 0;
           const inAir = opt.vacuum !== true;
           const y0 = from.y, slow = .42;

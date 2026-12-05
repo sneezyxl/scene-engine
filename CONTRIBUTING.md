@@ -44,6 +44,12 @@ node tools/grade.cjs
 This grades every scene film in `runs/` with the engine's own repair rules, in Node, in well under a second each. It fails if any film's score drops below its baseline in `runs/grades.json`, if a film that was shown is now refused, or if a new run has no baseline yet. If your change makes films better, or adds a run, update the baseline with `node tools/grade.cjs --update` and say why in the pull request. Follow and journey films are built straight onto the page, so the next check covers them.
 
 ```bash
+node tools/referee.cjs
+```
+
+This is the body referee (`kit_referee.js`). It samples every person in every scene film 60 times a second, exactly as they are drawn, and measures the laws of the body: feet that slide, parts that jump between frames, moves that are too fast, weight that isn't over the feet, joints bent too far, bones that change length, anything in the floor, and people passing through each other. It fails if a film has more fails than its baseline in `runs/referee.json`, or if a law's worst number in a film rises past a small allowance. If your change makes bodies move better, update the baseline with `node tools/referee.cjs --update` and say why in the pull request. To see one film's findings with their times, run `node tools/referee.cjs --film party`, then open `kit.html?run=party&debug=physics&t=<seconds>` to see them drawn over the picture. `node tools/referee_test.cjs` tests the referee itself on made-up people whose right answer is known.
+
+```bash
 node tools/loop_test.cjs
 ```
 

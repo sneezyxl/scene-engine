@@ -109,6 +109,8 @@ Each section is broken into its subsections. Under each one: what it is now, wha
 
 ### C. Motion
 
+Research for this section, comparing our skeleton and motion with how games do it and proposing an order to build in, is in [MOTION.md](MOTION.md).
+
 - **Body clips**
   - Now: 15 clips from a CC0 library, blended in layers (`rig.js`, `kit_people3d.js`).
   - Build: more clips: climb a ladder, hold a hose, crouch and aim, run, wave, point, cheer.
@@ -267,3 +269,4 @@ Each step lands as its own pull request, behind the same checks. Frame snapshots
 - **Decided:** learning and play get their own roadmap ([LEARN_AND_PLAY.md](LEARN_AND_PLAY.md)), after scenes work.
 - **Photo places:** allow a family's own photos (kept on the device), or only photos from a licensed library?
 - **Decided:** the second place is a street, chosen now rather than waiting for the bench's backlog.
+- **Motion before the third place?** People handling things (step 1 of [MOTION.md](MOTION.md#proposed-order)) answers several of the vision judge's low scores (no hands, nobody using the thing). Build it next, ahead of the third place, or keep it in step 6?

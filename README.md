@@ -128,6 +128,8 @@ The improvement loop starts at Phase 1 and runs alongside everything after it.
 
 The design under this roadmap is in [docs/DESIGN.md](docs/DESIGN.md): every section of the engine (understanding, world, motion, look, film language, delivery, quality), broken into what to build, what to research and what will get in the way. Scenes come first.
 
+Research on how people move and handle things, compared with how games do it, is in [docs/MOTION.md](docs/MOTION.md).
+
 Learning and play have [their own roadmap](docs/LEARN_AND_PLAY.md), phases L0 to L7, which starts once scenes work: watching and checking, age bands, writing to unlock, missions you play, boss fights, reading engagement, school mode. Scenes leave seven connection points for it on the way, each useful to scenes already.
 
 ### Further out

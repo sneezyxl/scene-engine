@@ -158,7 +158,9 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
     let layers = (pose.layers || []).map(l => [clipAt(l.name, l.t), l.w]).filter(l => l[0]);
     if (!layers.length) layers = [[clipAt('Idle_Loop', 0), 1]];
     const total = layers.reduce((a, l) => a + l[1], 0), G = new Array(ch.names.length), scale = ch.restT[ch.at.pelvis][1] / D.pelvisRest[1];
-    const left = pose.armW && (pose.armSide === 'L' || pose.armSide === 'B') ? armTargets(pose.aL, -1, pose.pitch) : null, right = pose.armW && (pose.armSide === 'R' || pose.armSide === 'B') ? armTargets(pose.aR, 1, pose.pitch) : null;
+    // How much each arm follows its aim: armW on the side(s) armSide names, unless armWL or armWR give one arm its own.
+    const wL = pose.armWL !== undefined ? pose.armWL : pose.armW && (pose.armSide === 'L' || pose.armSide === 'B') ? pose.armW : 0, wR = pose.armWR !== undefined ? pose.armWR : pose.armW && (pose.armSide === 'R' || pose.armSide === 'B') ? pose.armW : 0;
+    const left = wL ? armTargets(pose.aL, -1, pose.pitch) : null, right = wR ? armTargets(pose.aR, 1, pose.pitch) : null;
     for (let j = 0; j < ch.names.length; j++) {
       const nm = ch.names[j]; let R = null, acc = 0, T = ch.restT[j];
       const fg = ch.fingerOf[j];
@@ -167,10 +169,10 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
       if (nm === 'pelvis') { T = [0, 0, 0]; for (const [s, w] of layers) { const k = D.main.length * 4, ta = s.a.slice(k, k + 3), tb = s.b.slice(k, k + 3); for (let i = 0; i < 3; i++) T[i] += (ta[i] + (tb[i] - ta[i]) * s.u) * scale * w / total; } }
       const p = ch.parents[j]; let g = mul(p < 0 ? ch.base : G[p], mat(T, R));
       // Pointing and holding: aim this arm over whatever the body is doing.
-      if (pose.armW) {
-        const fix = (t, childName) => { const ci = ch.at[childName], cur = norm(rotDir(g, ch.restT[ci])), want = norm(cur.map((v, i) => v + (t[i] - v) * pose.armW)); g = turnBone(g, cur, want); };
-        if (left && nm === 'upperarm_l') fix(left.upper, 'lowerarm_l'); if (left && nm === 'lowerarm_l') fix(left.fore, 'hand_l');
-        if (right && nm === 'upperarm_r') fix(right.upper, 'lowerarm_r'); if (right && nm === 'lowerarm_r') fix(right.fore, 'hand_r');
+      if (left || right) {
+        const fix = (t, childName, w) => { const ci = ch.at[childName], cur = norm(rotDir(g, ch.restT[ci])), want = norm(cur.map((v, i) => v + (t[i] - v) * w)); g = turnBone(g, cur, want); };
+        if (left && nm === 'upperarm_l') fix(left.upper, 'lowerarm_l', wL); if (left && nm === 'lowerarm_l') fix(left.fore, 'hand_l', wL);
+        if (right && nm === 'upperarm_r') fix(right.upper, 'lowerarm_r', wR); if (right && nm === 'lowerarm_r') fix(right.fore, 'hand_r', wR);
       }
       // Bowing: the bend is shared down the back, so it curves rather than folding at one joint.
       if (pose.pitch) { const share = nm === 'spine_01' ? .45 : nm === 'spine_02' ? .35 : nm === 'spine_03' ? .2 : 0; if (share) { const b = Math.max(-.2, Math.min(.9, pose.pitch * RAD)) * share; g = turnBone(g, [0, 1, 0], [0, Math.cos(b), Math.sin(b)]); } }

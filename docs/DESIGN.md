@@ -114,6 +114,7 @@ Each section is broken into its subsections. Under each one: what it is now, wha
   - Build: more clips: climb a ladder, hold a hose, crouch and aim, run, wave, point, cheer.
   - Research (found while packing the data, #15): the clips are stored twice, as joint turns for 3D and joint positions for 2D. The bone lengths behind the positions could be solved from the data itself, letting the 2D positions be computed from the turns. That saves about 22 KB, but the result is close rather than identical.
 - **Blending**
+  - Now: nothing switches on in one frame (`kit_core.js`). When a move starts with the body somewhere else, facing another way, in another clip or with the arms elsewhere, the body eases there while the old clip keeps playing as it fades. An arm takes longer the further it swings, up to 0.8 s, so a hand never moves faster than a calm hand does. Taking a thing in the hand, letting it go and passing it to the other hand each ease the arm over 0.45 s, and a new change starts from wherever the last one had got to. Each arm has its own weight (`armWL`, `armWR`), so one arm can come off the clip while the other is already aiming. The step the feet take while turning on the spot grows from nothing as the turn speeds up and eases in and out.
   - Build: every change of clip cross-fades over a fifth to two fifths of a second, so walking into sitting never snaps.
   - Research: motion matching (picking the clip frame that best continues the current pose), and how small it can be made.
 - **Feet and hands that stay put**

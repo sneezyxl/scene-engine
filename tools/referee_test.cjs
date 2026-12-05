@@ -44,7 +44,14 @@ const judge = tl => R.judge(R.bake(tl), tl);
 { const tl = film(2, { a: stand(4, .3, t => ({ yaw: 90 - 90 * t / 2 })) }); tl.ents.a.dress = { gender: 'm', build: 1.14 }; const f = judge(tl); ok('a broad build turning stretches bones', laws(f).includes('bone'), laws(f).join(',')); }
 // 10. The same film always gives the same findings.
 { const tl = film(2, { a: stand(4, .3, t => ({ layers: [{ name: 'Walk_Loop', t, w: 1 }] })) }); ok('the referee is steady', JSON.stringify(judge(tl)) === JSON.stringify(judge(tl))); }
-// 11. Every film in the baseline has numbers for every law it breaks, and the laws all have warn and fail lines.
+// 11. A real film where arms change pose, a thing is picked up and the body turns round: nothing switches on in one frame.
+// Calves are left out for now: the walk clip itself still jolts the knee at each of its keys.
+{ const say = 'One two three four five six.', script = { title: 'snaps', set: 'room', ground: 'teal', beats: [
+    { say, do: [['enter', 'a', 30, 'front', null], ['show', 'b', 'box', 60, 0, 'small', 'front'], ['shrug', 'a']] },
+    { say, do: [['think', 'a']] }, { say, do: [['hold', 'a', 'b']] }, { say, do: [['walk', 'a', 80]] }, { say, do: [['walk', 'a', 20]] }] };
+  const tl = E.SceneRepair.run(script, null).tl, f = judge(tl).filter(x => x.level === 'fail' && x.law === 'pop' && !/calf/.test(x.what));
+  ok('arms, holding and turning never pop', f.length === 0, f.slice(0, 3).map(x => x.t0 + ' s ' + x.what + ' ' + x.worst + ' cm').join(', ')); }
+// 12. Every film in the baseline has numbers for every law it breaks, and the laws all have warn and fail lines.
 for (const [k, L] of Object.entries(R.LAWS)) ok('law ' + k + ' has lines', L.warn <= L.fail && L.unit && L.says);
 
 console.log(`${pass} passed, ${fail} failed.`);

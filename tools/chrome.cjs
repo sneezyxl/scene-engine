@@ -17,24 +17,58 @@ function serve(root) {
   return new Promise(r => server.listen(0, '127.0.0.1', () => r({ base: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
 }
 
-// Start one headless Chrome and connect to it.
+/* Every Chrome this process started, so each one is shut and its profile folder removed however the run ends: closed,
+   finished with process.exit, crashed, or stopped with Ctrl-C. (Deleting the folder on a timer after closing never ran,
+   because the tools exit straight away, and each run left a profile of tens of megabytes behind.) */
+const open = new Set(), made = new Set();
+function shut(b) {
+  if (!open.delete(b)) return;
+  try { b.sock && b.sock.close(); } catch (e) {} try { b.proc.kill('SIGKILL'); } catch (e) {}
+  try { fs.rmSync(b.profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); } catch (e) {}
+}
+// Chrome's helper processes take a moment to die and can write a few files back after the folder is gone, so when the
+// run ends a small detached Node process waits two seconds and removes this run's profiles once more.
+process.on('exit', () => {
+  open.forEach(shut);
+  const left = [...made];
+  if (left.length) try { spawn(process.execPath, ['-e', `setTimeout(() => { for (const p of ${JSON.stringify(left)}) try { require('fs').rmSync(p, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 }); } catch (e) {} }, 2000)`], { detached: true, stdio: 'ignore' }).unref(); } catch (e) {}
+});
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { open.forEach(shut); process.exit(128 + os.constants.signals[sig]); });
+// A run killed outright (kill -9) can't clean up, so the first Chrome of each run clears profiles more than a day old.
+let swept = false;
+function sweep() {
+  if (swept) return; swept = true;
+  const day = Date.now() - 864e5;
+  for (const n of fs.readdirSync(os.tmpdir())) if (n.startsWith('scene-chrome-')) { const p = path.join(os.tmpdir(), n); try { if (fs.statSync(p).mtimeMs < day) fs.rmSync(p, { recursive: true, force: true }); } catch (e) {} }
+}
+
+// Start one headless Chrome and connect to it. A call Chrome doesn't answer within 90 s fails rather than waiting forever.
 async function browser() {
+  sweep();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-chrome-'));
   const flags = ['--headless=new', '--hide-scrollbars', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'];
   if (process.env.CI) flags.push('--no-sandbox'); // CI runners block Chrome's sandbox; local runs keep it.
-  const proc = spawn(CHROME, flags, { stdio: ['ignore', 'ignore', 'pipe'] });
+  const proc = spawn(CHROME, flags, { stdio: ['ignore', 'ignore', 'pipe'] }), me = { proc, profile, sock: null };
+  made.add(profile);
+  open.add(me);
   const ws = await new Promise((resolve, reject) => {
     let log = ''; const t = setTimeout(() => reject(new Error('Chrome did not start within 30 s')), 30000);
     proc.on('error', e => { clearTimeout(t); reject(e); });
     proc.stderr.on('data', d => { log += d; const m = /DevTools listening on (ws:\/\/\S+)/.exec(log); if (m) { clearTimeout(t); resolve(m[1]); } });
   });
-  const sock = new WebSocket(ws); let id = 0; const pending = new Map(), listeners = new Set();
+  const sock = me.sock = new WebSocket(ws); let id = 0; const pending = new Map(), listeners = new Set();
+  const failAll = why => { pending.forEach(p => p.reject(new Error(why))); pending.clear(); };
+  proc.on('exit', () => failAll('Chrome quit')); sock.addEventListener('close', () => failAll('Chrome closed the connection'));
   sock.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(new Error(m.error.message)) : p.resolve(m.result); } else listeners.forEach(f => f(m)); };
   await new Promise((resolve, reject) => { sock.onopen = resolve; sock.onerror = () => reject(new Error('could not connect to Chrome')); });
-  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => { const i = ++id; pending.set(i, { resolve, reject }); sock.send(JSON.stringify({ id: i, method, params, sessionId })); });
+  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    const i = ++id, t = setTimeout(() => { if (pending.delete(i)) reject(new Error(`Chrome did not answer ${method} within 90 s`)); }, 90000);
+    pending.set(i, { resolve: v => { clearTimeout(t); resolve(v); }, reject: e => { clearTimeout(t); reject(e); } });
+    try { sock.send(JSON.stringify({ id: i, method, params, sessionId })); } catch (e) { pending.delete(i); clearTimeout(t); reject(e); }
+  });
   const on = f => { listeners.add(f); return () => listeners.delete(f); };
-  const close = () => { try { sock.close(); } catch (e) {} proc.kill('SIGKILL'); setTimeout(() => fs.rmSync(profile, { recursive: true, force: true }), 500); };
+  const close = () => shut(me);
   return { send, on, close };
 }
 

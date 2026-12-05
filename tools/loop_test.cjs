@@ -125,6 +125,52 @@ const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
     expect(!misfits.length, 'these runs do not fit: ' + misfits.map(m => m[0]).join(', '));
   });
 
+  // The narration check (kit_narration.js): weak lines are named one by one for the AI, and cost the grade a little.
+  const N = globalThis.SceneNarration;
+  await test('stock phrases and units that don\'t fit are caught, and plain lines are left alone', () => {
+    const bad = ['In a nutshell, heat moves.', 'This is where the magic of friction comes in.', 'It is not just a pump, but a valve too.', 'Same water, two outcomes.', 'The pads actually grip the disc.', 'The real secret is the valve.',
+      'The heater uses 2 kilowatts per hour.', 'It uses 3 kW a day.', 'The battery stores 60 kW.', 'The charger has a power of 7 kWh.', 'Light travels at 300,000 kilometres.', 'The car does 60 mph per hour.', 'Water boils at 100.', 'A brick weighs 3.'];
+    const fine = ['A plane needs 230 kilowatts to stay still in the air.', 'The battery stores 60 kWh.', 'It uses 3 kWh a day.', 'The flash travels as light, about 300,000 kilometers per second.', 'It moves at 340 m/s.', 'Water boils at 100 °C.',
+      'The kettle heats to 90 degrees.', 'A brick weighs 3 kg.', 'It weighs 3 times as much.', 'Weeks later, the real germ shows up.', 'Travels at 99 percent of light speed.'];
+    const missed = bad.filter(s => !N.line(s, 'line', null).length), flagged = fine.filter(s => N.line(s, 'line', null).length);
+    expect(!missed.length, 'not caught: ' + missed.join(' / '));
+    expect(!flagged.length, 'caught but fine: ' + flagged.map(s => s + ' (' + N.line(s, 'line', null)[0].msg + ')').join(' / '));
+    expect(N.line('The heater uses 2 kilowatts per hour.', 'spoken line 2', null)[0].msg.startsWith('spoken line 2: "2 kilowatts per hour" mixes units'), 'the note should name the line and quote the words');
+  });
+
+  await test('a line too long for one beat is timed the way the engine times it, and a recorded voice wins', () => {
+    const long = 'word '.repeat(40).trim(), s = globalThis.SceneKit.sayTime(long);
+    expect(s > N.LONG_S, `expected ${long.length} characters to take over ${N.LONG_S} s at the engine's rate, got ${s}`);
+    expect(N.line(long, 'spoken line 1', s).some(n => n.kind === 'long'), 'the long line was not caught');
+    expect(!N.line(long, 'spoken line 1', 6).length, 'a recorded voice of 6 s should not be called too long');
+  });
+
+  // n_brakes with two weak lines: a stock phrase and a power given "per hour".
+  const weak = Object.assign(clone(good), { say: good.say.map((s, i) => (i === 1 ? 'In a nutshell, ' + s[0].toLowerCase() + s.slice(1) : i === 2 ? 'Friction turns the motion into heat, about 50 kilowatts per hour.' : s)) });
+  await test('weak narration costs a little and goes back to the AI line by line, and the patch fixes it', async () => {
+    const g = SceneLoop.grade(weak), g0 = SceneLoop.grade(good);
+    expect(g.show && g.score < g0.score && g0.score - g.score <= 8, `expected a small drop that still shows, got ${g0.score} → ${g.score}`);
+    expect(g.marks.includes('1 stock phrases in the narration') && g.marks.includes('1 units in the narration that don\'t fit'), 'expected the narration marks, got ' + JSON.stringify(g.marks));
+    expect(g.notes.some(n => n.startsWith('spoken line 2: "In a nutshell"')) && g.notes.some(n => n.startsWith('spoken line 3: "50 kilowatts per hour"')), 'expected a note for each weak line, got ' + JSON.stringify(g.notes));
+    const ask = scripted([weak, good]);
+    const r = await SceneLoop.run({ question: 'How do brakes stop a car?', ask, memory: [], ctx });
+    expect(r.outcome === 'shown' && r.calls === 2 && r.from === 'patch', `expected the patch to be shown after 2 calls, got ${r.outcome} from ${r.from} after ${r.calls}`);
+    expect(/In a nutshell" is a stock phrase/.test(ask.seen[1].user) && /kilowatts per hour" mixes units/.test(ask.seen[1].user), 'the patch prompt did not carry the narration notes:\n' + ask.seen[1].user);
+    expect(r.learned.some(l => l.mark === 'N stock phrases in the narration'), 'expected a lesson about stock phrases, got ' + JSON.stringify(r.learned));
+  });
+
+  await test('every spoken field of a form is checked by name, follow films included', () => {
+    const follow = { story: 'follow', answer: 'Basically, heat leaves.', stops: [{ say: 'Our heat leaves the mug.' }, { say: 'The heater uses 2 kW per hour.' }], closing: 'In a nutshell, it cools.' };
+    const where = N.ofForm(follow).map(n => n.where);
+    expect(JSON.stringify(where) === JSON.stringify(['answer', 'stops[1].say', 'closing']), 'expected answer, stops[1].say and closing, got ' + JSON.stringify(where));
+    expect(N.ofForm(weak).map(n => n.where).join() === 'say[1],say[2]', 'expected say[1] and say[2] in the weak chain form');
+  });
+
+  await test('the first prompt warns against stock phrases and loose units', () => {
+    const p = SceneLoop.prompts.draft('anything', ctx).system;
+    expect(p.includes('"in a nutshell"') && /kWh for energy/.test(p), 'the prompt does not mention the narration rules');
+  });
+
   await test('the prompt only offers pictures the engine can draw', () => {
     const p = SceneLoop.prompts.draft('anything', ctx).system, list = p.match(/Pictures you can use: ([^.]+)\./)[1].split(', ');
     expect(list.length > 100 && list.every(n => globalThis.SceneKit.ICONS[n]), 'the picture list has names the engine does not know');

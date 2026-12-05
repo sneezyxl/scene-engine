@@ -1,0 +1,53 @@
+{
+ "question": "How does electricity get from the power lines into a house?",
+ "form": {
+  "story": "follow",
+  "thing": "power",
+  "set": "street",
+  "answer": "Power comes along the lines, is stepped down at the transformer, runs down the cable to the meter and through the wiring to the socket.",
+  "stops": [
+   {
+    "at": "wires",
+    "as": "supply",
+    "label": "Power lines",
+    "say": "Power arrives along the lines high above the street."
+   },
+   {
+    "at": "transformer",
+    "as": "supply",
+    "label": "Transformer",
+    "say": "The transformer on the pole steps it down to a safe level for homes."
+   },
+   {
+    "at": "drop",
+    "as": "wire",
+    "label": "To the house",
+    "say": "A cable carries it from the pole to the house."
+   },
+   {
+    "at": "meter",
+    "as": "wire",
+    "label": "Meter",
+    "say": "The meter counts how much the house uses."
+   },
+   {
+    "at": "bulb",
+    "as": "warm",
+    "label": "Lamp",
+    "say": "Wires in the walls take it to the lamp, which lights up."
+   }
+  ],
+  "closing": "From the lines to the lamp, the power flows through a chain of cables.",
+  "conclusion": "Pole, meter, lamp"
+ },
+ "look": "power0",
+ "voice": [
+  4.9,
+  6.8,
+  5.2,
+  4.5,
+  6.0,
+  6.8
+ ],
+ "note": "Hand-written for the street place (places/street.json): its look seed \"power0\" picks a clear day, so the frame checks cover that look."
+}

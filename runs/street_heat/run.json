@@ -1,0 +1,39 @@
+{
+ "question": "How does a house lose heat on a cold night?",
+ "form": {
+  "story": "follow",
+  "thing": "heat",
+  "set": "street",
+  "answer": "Heat from the radiator warms the room, conducts out through the window glass and spreads into the cold air.",
+  "stops": [
+   {
+    "at": "heater",
+    "as": "made",
+    "label": "Radiator",
+    "say": "The radiator warms the room."
+   },
+   {
+    "at": "window",
+    "as": "conduct",
+    "label": "Window",
+    "say": "Heat passes through the cold glass."
+   },
+   {
+    "at": "air",
+    "as": "spread",
+    "label": "Outside",
+    "say": "Outside it spreads into the cold night air."
+   }
+  ],
+  "closing": "Heat always moves from warm to cold.",
+  "conclusion": "Warm to cold"
+ },
+ "look": "heat16",
+ "voice": [
+  3.3,
+  3.7,
+  4.5,
+  4.1
+ ],
+ "note": "Hand-written for the street place (places/street.json): its look seed \"heat16\" picks a snowy night, so the frame checks cover that look."
+}

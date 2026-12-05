@@ -83,8 +83,8 @@ Each section is broken into its subsections. Under each one: what it is now, wha
 ### B. World
 
 - **Places**
-  - Now: one place, the kitchen (`places/kitchen.json`), with spots, routes, states and seeded looks.
-  - Build: places in the same format, starting with the ones questions ask for most: a street, an airport and runway, a fire station, a farm, a classroom, a forest, the sky for weather. The bench's backlog (`bench/out/backlog.md`) says which come first.
+  - Now: two places, each with spots, routes, states and seeded looks. The kitchen (`places/kitchen.json`), and a street (`places/street.json`): a power pole and transformer, the cable to the meter and on to a lamp and a socket, rain from the roof down the gutter and drainpipe to the storm drain, the water main to an outside tap, a street lamp, and a cutaway window into a room with a radiator. Its look picks the time of day, rain or snow, and the house's colours.
+  - Build: places in the same format, starting with the ones questions ask for most: an airport and runway, a fire station, a farm, a classroom, a forest, the sky for weather. The bench's backlog (`bench/out/backlog.md`) says which come first.
   - Limit: each place is hand-arranged today. The format has to get quicker to write before there can be hundreds.
 - **Photo places**
   - Build: a photo as a set, such as a real room or a street. The flat or 3D characters stand in it and are lit by its colours.
@@ -235,7 +235,7 @@ Each section is broken into its subsections. Under each one: what it is now, wha
 | Inputs have to stay testable | Sliders could make films untestable | Inputs are logged with times; scripted inputs in frame tests |
 | Photosensitivity | Lightning and fire flash | Three flashes a second at most, softer flashes in reduced-motion mode |
 | Taste can't be graded | A passing film can still look wrong | Vision judge, signed-off key frames, pictures in every visual pull request |
-| One place, 175 items today | Most questions need things we don't have | Places get quicker to write (B); parts-built items (Phase 3) |
+| Two places, 175 items today | Most questions need things we don't have | Places get quicker to write (B); parts-built items (Phase 3) |
 | Styles from shows | Easy to slide from a technique into a copy | Generic preset names, original characters only, a copyright check |
 
 ## What makes this different
@@ -255,7 +255,7 @@ Scenes first. The connection points land along the way, each with the scene feat
 2. **Phase 1 as planned (#10, #11):** the bench and the vision judge, because everything after this needs measuring. The bench's backlog says which places and items to build first.
 3. **The grade layer (D):** tint, glow, grain, edges, switchable mid-film. Cheap, visible, and the first piece of Phase 2. Built: the tone (`kit_tone.js`).
 4. **Phase 2 styles:** the slots, then the presets (picture book, mixed media, indie comic, cel anime, paper cut-out). The flat sets learn to read a style. Started: `kit_style.js` has five slots (palette, line, shading, texture, timing) and thirteen presets, read by the sets, the objects, the people and the shots inside the body in every kind of film, and a film can cut from one style to another part-way.
-5. **More places, quicker to write (B):** a second and third place in the same format, and a faster way to write them.
+5. **More places, quicker to write (B):** a second and third place in the same format, and a faster way to write them. Started: the street is the second place.
 6. **Phase 3 items, with the vehicle kit (B), then Phases 4 to 6:** explainers and facts with sources, motion, the website.
 7. **Then [learning and play](LEARN_AND_PLAY.md)** builds on the connection points.
 
@@ -265,4 +265,4 @@ Each step lands as its own pull request, behind the same checks. Frame snapshots
 
 - **Decided:** learning and play get their own roadmap ([LEARN_AND_PLAY.md](LEARN_AND_PLAY.md)), after scenes work.
 - **Photo places:** allow a family's own photos (kept on the device), or only photos from a licensed library?
-- **The second place:** let the bench's backlog pick it, or choose one now (a street, an airport)?
+- **Decided:** the second place is a street, chosen now rather than waiting for the bench's backlog.

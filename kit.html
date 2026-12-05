@@ -72,15 +72,16 @@
 <script src="kit_wardrobe.js?v=6"></script>
 <script src="kit_objects.js?v=13"></script>
 <script src="kit_camera.js?v=12"></script>
-<script src="kit_repair.js?v=9"></script>
-<script src="kit_core.js?v=37"></script>
+<script src="kit_repair.js?v=11"></script>
+<script src="kit_core.js?v=40"></script>
 <script src="kit_story.js?v=32"></script>
 <script src="kit_worlds.js?v=4"></script>
 <script src="kit_style.js?v=6"></script>
-<script src="kit_paper.js?v=38"></script>
+<script src="kit_paper.js?v=40"></script>
 <script src="people_data.js?v=11"></script>
 <script src="kit_pack.js?v=2"></script>
-<script src="kit_people3d.js?v=39"></script>
+<script src="kit_people3d.js?v=41"></script>
+<script src="kit_referee.js?v=1"></script>
 <script src="sound.js?v=12"></script>
 <script src="kit_tone.js?v=3"></script>
 <script>
@@ -114,6 +115,8 @@
   const F = SceneStyle.films([$('sheet'), $('front')], (s, [sv, fr]) => PaperKit.create(sv, tl, Object.assign(people ? { people3d: true, front: fr, people } : {}, { style: s })), style);
   F.film(0); F.plan(looks);
   const OP = SceneCamera.direct(tl, PaperKit.proj, SceneKit.scaleAt, SceneKit.ICONS);
+  // ?debug=physics: the referee bakes the film and draws what it measures over the picture (kit_referee.js).
+  const phys = q.get('debug') === 'physics' && people && window.SceneReferee ? (() => { const B = SceneReferee.bake(tl), found = SceneReferee.judge(B, tl); console.log('Referee: baked in ' + B.ms.toFixed(0) + ' ms', SceneReferee.summary(found)); window.__referee = { B, found }; return { B, found }; })() : null;
   const W = SceneKit.STAGE_W * 100, H = W * 9 / 16, VX = 0, VY = -H * .68;
   // The tone: one colour pass over the whole picture, from the form's tone and tone changes (or ?tone= to try one), else the style's own. This page's own film grain is its starting point.
   // A viewer can pick a tone for the whole film too, the same as ?tone=; the film's own goes back to the form's.
@@ -139,6 +142,7 @@
     const camW = cam.w, camH = camW * 9 / 16, vx = cam.x - camW / 2 + nudge[0] * 12, vy = cam.y - camH / 2 + nudge[1] * 7;
     const vb = `${vx.toFixed(2)} ${vy.toFixed(2)} ${camW.toFixed(2)} ${camH.toFixed(2)}`; for (const n of under ? [svg, front].concat(under.layers) : [svg, front]) n.setAttribute('viewBox', vb);
     if (people) people.draw([vx, vy, camW, camH], r.people, r.ground);
+    if (phys) SceneReferee.draw(front, phys.B, phys.found, ts);
     $('tilt').style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
     if (r.bi !== curBeat) { curBeat = r.bi; const b = tl.beats[r.bi]; $('stagebox').style.setProperty('--band', PaperKit.palette(b.ground).acc); $('crumb2').textContent = 'Part ' + (r.bi + 1) + ' of ' + tl.beats.length; document.querySelectorAll('#tabs button').forEach((n, k) => n.setAttribute('aria-current', k === r.bi)); }
     let sub = ''; for (const b of tl.beats) if (t >= b.voiceAt && t < b.voiceAt + b.vd + .35) sub = sentence(b.say, Math.max(0, Math.min(1, (t - b.voiceAt) / b.vd)));
@@ -174,7 +178,8 @@
   $('tile').innerHTML = tile.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   const iss = found.filter(f => f.level !== 'info');
   const G = fixedUp.grade, gradeLine = `<li><b>Grade ${G.score}</b> · ${G.show ? 'good enough to show' : 'would not be shown; the answer stays in words'}${G.marks.length ? ' · ' + G.marks.join(' · ').replace(/</g, '&lt;') : ''}</li>` + fixedUp.repairs.map(r => `<li>fixed by the ${r.rule} rule: ${r.what.replace(/</g, '&lt;')}</li>`).join('');
-  $('iss').innerHTML = gradeLine + (iss.length ? iss.map(f => `<li>${f.level}: beat ${f.beat + 1}, ${f.msg.replace(/</g, '&lt;')}</li>`).join('') : '<li>The checker found no problems. That does not mean the scene is good.</li>');
+  const physLine = phys ? (S => `<li><b>Referee</b> · ${S.fails} fails, ${S.warns} warns · ` + Object.entries(S.worst).map(([k, v]) => `${k} ${v} ${SceneReferee.LAWS[k].unit}`).join(' · ') + '</li>')(SceneReferee.summary(phys.found)) : '';
+  $('iss').innerHTML = physLine + gradeLine + (iss.length ? iss.map(f => `<li>${f.level}: beat ${f.beat + 1}, ${f.msg.replace(/</g, '&lt;')}</li>`).join('') : '<li>The checker found no problems. That does not mean the scene is good.</li>');
   $('json').textContent = JSON.stringify(run.form || script, null, 1);
   window.__kit = { tl, found, compileMs, rehearseMs };
   if (still) { if (people && await People3D.settle()) draw(); document.title = 'ready'; window.__frameDone = true; } else { $('big').hidden = false; requestAnimationFrame(tick); }

@@ -16,6 +16,7 @@ You are working on a scene engine: a language model answers "how does this work?
 |---|---|
 | Fast checks (run before every pull request) | `node tools/check.cjs` |
 | No scene film's grade got worse | `node tools/grade.cjs` (`--update` writes a new baseline; explain why in the pull request) |
+| No scene film's body laws got worse | `node tools/referee.cjs` (`--film id` lists every finding with its time; `--update` writes a new baseline; explain why in the pull request). Its test: `node tools/referee_test.cjs` |
 | Pack the people data after baking | `node tools/pack_people.cjs` (`--check` changes nothing) |
 | Check a form against the schema | `node tools/loop.cjs --validate form.json` (`--show-schema` prints it, for structured output) |
 | The retry loop works | `node tools/loop_test.cjs` (a scripted AI; no network) |
@@ -27,12 +28,14 @@ You are working on a scene engine: a language model answers "how does this work?
 | Serve locally | `python3 -m http.server 4703 --bind 127.0.0.1` |
 | Redraw README diagrams | `node tools/draw_docs.cjs` |
 | Render one frame | open `follow.html?run=k_tea&t=12` (`?t=` freezes time and sets the title to `ready`) |
+| See the body laws on a frame | open `kit.html?run=party&debug=physics&t=13.9` |
 
 ## Where things are
 
 - Story shapes: `kit_story.js`, `kit_follow.js`, `kit_journey.js`, `kit_worlds.js`
 - The shape every form must have: `schema/form.schema.json`, checked by `kit_schema.js`. Add a story shape, plan kind or follow thing to the engine and you must add it here too; `tools/check.cjs` fails until you do
 - Repair rules and the grade gate (refuses below 70): `kit_repair.js`
+- The body referee (samples people as drawn, 60 times a second, and measures the laws of the body): `kit_referee.js`; its baseline: `runs/referee.json`
 - The retry loop (memory, drafts, patches, lessons): `kit_loop.js`; lessons it applies: `runs/lessons.json`
 - Runtime, beats and motion: `kit_core.js`; camera: `kit_camera.js`; the tone over the whole frame (the colour grade, not the grade score): `kit_tone.js`
 - Drawing: `kit_paper.js` (SVG sets and objects), `kit_people3d.js` (WebGL2 people), `kit_pack.js` (unpacks the people mesh and builds hair, hats and skirts), `rig.js`
@@ -51,3 +54,4 @@ You are working on a scene engine: a language model answers "how does this work?
 - **`runs/` are records.** Don't edit an existing run to make a test pass; add a new one.
 - **Held-out bench questions stay held out.** Don't record a run for a held-out question in `bench/questions.json` or tune on it; once one is recorded, move it to tuning and write a new held-out question.
 - **Never lower `runs/grades.json` to get a check through.** A score drop means a film got worse. Fix the cause, or explain in the pull request why the drop is right.
+- **Never raise `runs/referee.json` to get a check through.** A rise means a body moves less like a body. Fix the cause, or explain in the pull request why the new number is right.

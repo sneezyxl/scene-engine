@@ -28,6 +28,10 @@ jobs:
         run: node tools/check.cjs
       - name: No scene film's grade got worse
         run: node tools/grade.cjs
+      - name: No scene film's body laws got worse
+        run: node tools/referee.cjs
+      - name: The body referee, on made-up people
+        run: node tools/referee_test.cjs
       - name: The retry loop, with a scripted AI
         run: node tools/loop_test.cjs
       - name: The test bench, with scripted AIs

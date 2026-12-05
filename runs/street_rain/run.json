@@ -1,0 +1,60 @@
+{
+ "question": "Where does rain go when it falls on a house?",
+ "form": {
+  "story": "follow",
+  "thing": "water",
+  "set": "street",
+  "answer": "Rain runs off the roof into the gutter, down the drainpipe and into the storm drain under the road.",
+  "stops": [
+   {
+    "at": "cloud",
+    "as": "fall",
+    "label": "Rain",
+    "say": "Rain falls from the cloud onto the roof."
+   },
+   {
+    "at": "roof",
+    "as": "flow",
+    "label": "Roof",
+    "say": "It runs down the sloping roof."
+   },
+   {
+    "at": "gutter",
+    "as": "flow",
+    "label": "Gutter",
+    "say": "The gutter catches it at the edge."
+   },
+   {
+    "at": "downpipe",
+    "as": "flow",
+    "label": "Drainpipe",
+    "say": "It pours down the drainpipe."
+   },
+   {
+    "at": "stormpipe",
+    "as": "flow",
+    "label": "Storm drain",
+    "say": "Under the road, the storm drain carries it away."
+   },
+   {
+    "at": "outfall",
+    "as": "flow",
+    "label": "Away",
+    "say": "It leaves the street on its way to a river."
+   }
+  ],
+  "closing": "Every roof and road sends its rain to the storm drain.",
+  "conclusion": "Roof to river"
+ },
+ "look": "rain55",
+ "voice": [
+  4.5,
+  3.7,
+  4.1,
+  3.3,
+  4.9,
+  5.2,
+  5.6
+ ],
+ "note": "Hand-written for the street place (places/street.json): its look seed \"rain55\" picks a rainy day, so the frame checks cover that look."
+}

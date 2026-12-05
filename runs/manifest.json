@@ -675,6 +675,36 @@
   ]
  },
  {
+  "id": "street_power",
+  "label": "How does electricity get from the power lines into a house? (the street)",
+  "kind": "follow",
+  "ok": true,
+  "at": [
+   11,
+   24,
+   38
+  ]
+ },
+ {
+  "id": "street_rain",
+  "label": "Where does rain go when it falls on a house? (the street)",
+  "kind": "follow",
+  "ok": true,
+  "at": [
+   19.5,
+   24
+  ]
+ },
+ {
+  "id": "street_heat",
+  "label": "How does a house lose heat on a cold night? (the street)",
+  "kind": "follow",
+  "ok": true,
+  "at": [
+   13.5
+  ]
+ },
+ {
   "id": "style_fade",
   "label": "How does a refrigerator keep food cold? (fades to blueprint for the workings)",
   "kind": "scene",

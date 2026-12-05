@@ -352,14 +352,19 @@
         const outsideNow = b.set === 'street' && tl.decorOut; decorG.setAttribute('opacity', (INDOOR[b.set] || b.set === 'street') && !outsideNow ? 1 : 0); decorOutG.setAttribute('opacity', outsideNow ? 1 : 0); backline.setAttribute('opacity', INDOOR[b.set] ? 1 : 0);
         outsideFloor.setAttribute('opacity', b.set === 'outside' || b.set === 'street' ? .5 : 0);
         const depths = [], peopleNow = [], spots = {}, holding = {};
-        tl.order.forEach(id => { const e = tl.ents[id]; if (e.type !== 'prop') return; const s = tl.stateOf(e, t); if (s && s.held) holding[s.held] = s.icon; });
+        const heldAt = {}, putAt = {}; tl.order.forEach(id => { const e = tl.ents[id]; if (e.type !== 'prop') return; const s = tl.stateOf(e, t); if (s && s.held) { holding[s.held] = s.icon; if (s.heldAt !== undefined) heldAt[s.held] = s.heldAt; if (s.putAt !== undefined) putAt[s.held] = [s.putFrom, s.putAt]; } });
         // A held thing sets the arm and closes the fingers, whatever the rest of the body is doing, so people can walk with a drink.
         const heldPose = (who, pose, side) => { const icon = holding[who], h = window.SceneObjects.holdOf(icon), sd = h.both ? 'B' : side || 'R', out = Object.assign({}, pose, { armW: 1, armSide: sd, grip: sd }); let arm = h.arm;
           // Objects know how they're used: a drink gets a sip now and then, a phone gets looked at, and anything being shown is held out.
           if (pose.showing) arm = [64, 6, 24];
           else if (h.style === 'drink') { const k = (t + who.length * .7) % 4.2, sip = k < 1.1 ? Math.sin(k / 1.1 * Math.PI) : 0; arm = [arm[0] + 34 * sip, arm[1], arm[2] + 40 * sip]; out.hp = (out.hp || 0) - 9 * sip; }
           else if (icon === 'phone' || icon === 'laptop' || icon === 'book' || icon === 'document') out.hp = (out.hp || 0) + 16;
-          if (h.both) { out.aR = h.armR || arm; out.aL = h.armL || arm; } else if (sd === 'R') out.aR = arm; else out.aL = arm; return out; };
+          if (h.both) { out.aR = h.armR || arm; out.aL = h.armL || arm; } else if (sd === 'R') out.aR = arm; else out.aL = arm;
+          // Just picked up: the arm comes in from where the hand closed on it, and the fingers finish closing.
+          if (heldAt[who] !== undefined && t - heldAt[who] < .5) { const u0 = Math.max(0, (t - heldAt[who]) / .5), u = u0 * u0 * (3 - 2 * u0), mixA = (a, b) => a.map((x, i) => x + ((b[i] || 0) - x) * u); out.aR = mixA(pose.aR, out.aR); out.aL = mixA(pose.aL, out.aL); out.gripAmt = .3 + .7 * u; }
+          // Being put down: the arm leaves the thing's own hold for the reach to the spot, and the fingers start to open.
+          if (putAt[who]) { const [a0, a1] = putAt[who], u0 = Math.max(0, Math.min(1, (t - a0) / (a1 - a0))), u = u0 * u0 * (3 - 2 * u0), mixA = (a, b) => a.map((x, i) => x + ((b[i] || 0) - x) * u); out.aR = mixA(out.aR, pose.aR); out.aL = mixA(out.aL, pose.aL); out.gripAmt = 1 - .7 * u; }
+          return out; };
         tl.order.forEach(id => {
           const e = tl.ents[id], it = items[id], s = tl.stateOf(e, t);
           if (!it) return;

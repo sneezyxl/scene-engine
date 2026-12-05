@@ -117,6 +117,7 @@ Each section is broken into its subsections. Under each one: what it is now, wha
   - Build: every change of clip cross-fades over a fifth to two fifths of a second, so walking into sitting never snaps.
   - Research: motion matching (picking the clip frame that best continues the current pose), and how small it can be made.
 - **Feet and hands that stay put**
+  - Now: a person walks over to a thing shown earlier, bows and reaches until the hand is on it, grips it and carries it (`hold`), and can set it down on a table, counter or other furniture, or at a spot (`put`). The arm is solved to the target in `rig.js` (`armIK`), and the 3D body bows with it.
   - Build: feet planted while they bear weight, so nothing slides; hands that stay on a hose or a wheel while the body moves (Phase 5).
 - **Follow-through**
   - Build: things that keep moving after the thing that moved them: a hose that swings, a truck that rocks on its springs when it brakes, hair and coats that settle. These are small springs, cheap and steady.

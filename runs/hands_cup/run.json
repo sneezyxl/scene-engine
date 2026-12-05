@@ -1,0 +1,88 @@
+{
+ "question": "How do you move a cup from the table to the counter?",
+ "note": "Hand-written test of hands meeting objects: a person walks to a cup standing on a table, reaches to it, closes the hand on it, carries it and puts it down on a counter. No model wrote this one.",
+ "voice": [
+  2.6,
+  2.4,
+  2.6,
+  2.0
+ ],
+ "script": {
+  "title": "Table to counter",
+  "answer": "Hand-written test: walk over, reach, grip, carry, put down.",
+  "set": "room",
+  "ground": "teal",
+  "seed": "5",
+  "beats": [
+   {
+    "say": "A cup is standing on the table.",
+    "do": [
+     [
+      "show",
+      "tbl",
+      "table",
+      38,
+      0,
+      "medium",
+      "middle"
+     ],
+     [
+      "show",
+      "ctr",
+      "counter",
+      78,
+      0,
+      "medium",
+      "middle"
+     ],
+     [
+      "show",
+      "cup1",
+      "cup",
+      38,
+      0,
+      "small",
+      "middle"
+     ],
+     [
+      "enter",
+      "cook",
+      8,
+      "middle"
+     ]
+    ]
+   },
+   {
+    "say": "Someone walks over and picks it up.",
+    "do": [
+     [
+      "hold",
+      "cook",
+      "cup1"
+     ]
+    ]
+   },
+   {
+    "say": "They carry it across and put it on the counter.",
+    "do": [
+     [
+      "put",
+      "cook",
+      "cup1",
+      "ctr"
+     ]
+    ]
+   },
+   {
+    "say": "And there it stays.",
+    "do": [
+     [
+      "walk",
+      "cook",
+      50
+     ]
+    ]
+   }
+  ]
+ }
+}

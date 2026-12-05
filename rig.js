@@ -13,6 +13,8 @@ window.SceneRig = (function () {
     mix: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
     along: (o, ax, s) => [o[0] + ax[0] * s, o[1] + ax[1] * s, o[2] + ax[2] * s]
   };
+  // Rotation about a unit axis by an angle (Rodrigues).
+  const turner = (axis, a) => { const k = v.norm(axis), c = Math.cos(a), s = Math.sin(a); return x => v.add(v.add(v.mul(x, c), v.mul(v.cross(k, x), s)), v.mul(k, v.dot(k, x) * (1 - c))); };
   function pose(o) {
     return Object.assign({ root: [0, 0, 0], yaw: 0, pitch: 0, lean: 0, hp: 0, hy: 0, ht: 0, shrug: 0, twist: 0, aL: [4, 9, 12], aR: [4, 9, 12], lL: [0, 0, 0], lR: [0, 0, 0] }, o);
   }
@@ -48,14 +50,17 @@ window.SceneRig = (function () {
     const dirOf = i => { const rr = mix[i] / norm, uu = mix[i + 1] / norm, ff = mix[i + 2] / norm; return v.norm([Rt[0] * rr + F[0] * ff, uu, Rt[2] * rr + F[2] * ff]); };
     const J = new Array(18);
     for (let i = 0; i < 18; i++) J[i] = v.mix(base.J[i], world(i * 3), W);
+    // A bow (pitch) bends the clip's upper body forward from the hips: back, neck, head and arms; the legs stay planted.
+    const bow = W > 0 && p.pitch ? turner(v.cross([0, 1, 0], F), p.pitch * R) : null;
+    if (bow) for (let i = 1; i < 10; i++) J[i] = v.add(J[0], bow(v.sub(J[i], J[0])));
     // Pointing and holding sit on top of the clip: the arm follows the calculated pose from the clip's own shoulder.
     if (p.armW) {
       for (const s of p.armSide === 'B' ? [4, 7] : [p.armSide === 'L' ? 4 : 7]) for (const k of [1, 2]) J[s + k] = v.mix(J[s + k], v.add(J[s], v.sub(base.J[s + k], base.J[s])), p.armW);
     }
-    const mixDir = (a, b) => v.norm(v.mix(a, b, W));
-    const HF = mixDir(base.HF, dirOf(54)), HUraw = mixDir(base.HU, dirOf(57));
+    const mixDir = (a, b) => v.norm(v.mix(a, b, W)), tilt = d => bow ? bow(d) : d;
+    const HF = mixDir(base.HF, tilt(dirOf(54))), HUraw = mixDir(base.HU, tilt(dirOf(57)));
     const HR = v.norm(v.cross(HF, HUraw)), HU = v.norm(v.cross(HR, HF));
-    let hdL = mixDir(base.hdL, dirOf(60)), hdR = mixDir(base.hdR, dirOf(63));
+    let hdL = mixDir(base.hdL, tilt(dirOf(60))), hdR = mixDir(base.hdR, tilt(dirOf(63)));
     if (p.armW) { const k = p.armSide === 'L' ? 'L' : 'R'; if (k === 'L') hdL = base.hdL; else hdR = base.hdR; }
     return { J, HR, HU, HF, hdL, hdR, Rt: base.Rt, F: base.F, U: base.U };
   }
@@ -123,6 +128,18 @@ window.SceneRig = (function () {
     const kn = Math.PI - Math.acos((THIGH * THIGH + SHIN * SHIN - dist * dist) / (2 * THIGH * SHIN));
     return [(base + a1) / R, kn / R];
   }
+  // Two-bone reach for an arm: the angles (forward, outward, elbow) that put the hand at a point in the room, for this body
+  // as it stands. The shoulder is where the pose (clips included) puts it; the elbow folds forward, as arms do.
+  function armIK(p, side, target) {
+    const base = solveCalculated(p), sh = solve(p).J[side < 0 ? 4 : 7], TU = base.U, TF = base.F, Rt = base.Rt;
+    const D = v.sub(target, sh), dist = Math.min(Math.max(v.len(D), Math.abs(UPPER - FORE) + .02), UPPER + FORE - .004), t = v.norm(D);
+    const a1 = Math.acos(Math.min(1, (UPPER * UPPER + dist * dist - FORE * FORE) / (2 * UPPER * dist)));
+    const el = Math.PI - Math.acos(Math.max(-1, Math.min(1, (UPPER * UPPER + FORE * FORE - dist * dist) / (2 * UPPER * FORE))));
+    let n = v.sub(TF, v.mul(t, v.dot(TF, t))); if (v.len(n) < .05) n = TU; n = v.norm(n);
+    const d = v.sub(v.mul(t, Math.cos(a1)), v.mul(n, Math.sin(a1)));
+    const ph = Math.asin(Math.max(-1, Math.min(1, v.dot(d, Rt) * side))), th = Math.atan2(v.dot(d, TF), -v.dot(d, TU));
+    return [th / R, ph / R, el / R];
+  }
   // A walk is a list of footfalls. The body only has to fall from one to the next.
   function walkPose(u, plants, yawDeg, zAt, opts) {
     opts = opts || {};
@@ -155,5 +172,5 @@ window.SceneRig = (function () {
       aL: [6 - swing * 24, opts.abduct || 6, 16 + Math.max(0, -swing) * 30], aR: [6 + swing * 24, opts.abduct || 6, 16 + Math.max(0, swing) * 30]
     });
   }
-  return { pose, lerpPose, solve, legIK, walkPose, v };
+  return { pose, lerpPose, solve, legIK, armIK, walkPose, v };
 })();

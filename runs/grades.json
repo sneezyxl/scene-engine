@@ -4,6 +4,13 @@
   "show": true,
   "marks": []
  },
+ "hands_cup": {
+  "score": 97,
+  "show": true,
+  "marks": [
+   "1 small warnings"
+  ]
+ },
  "hold1": {
   "score": 100,
   "show": true,

@@ -731,5 +731,17 @@
   "at": [
    16.4
   ]
+ },
+ {
+  "id": "hands_cup",
+  "label": "How do you move a cup from the table to the counter? (hands meet things, hand-written)",
+  "kind": "scene",
+  "ok": true,
+  "at": [
+   7.98,
+   8.3,
+   13.06,
+   16.5
+  ]
  }
 ]

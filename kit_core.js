@@ -15,7 +15,7 @@
   Object.keys(O.INFO).forEach(n => { ICONS[n] = O.INFO[n].slice(0, 2); });
   const SETS = ['room', 'lab', 'outside', 'street', 'cabin', 'theater', 'blank'];
   const GROUNDS = ['teal', 'ochre', 'navy', 'coral', 'slate', 'plum', 'green'];
-  const MOVES = ['give', 'present', 'shrink', 'dress', 'show', 'hide', 'enter', 'walk', 'exit', 'point', 'rest', 'think', 'shrug', 'hold', 'drop', 'rise', 'move', 'grow', 'morph', 'label', 'arrow', 'bar', 'text', 'shake', 'act'];
+  const MOVES = ['give', 'present', 'shrink', 'dress', 'show', 'hide', 'enter', 'walk', 'exit', 'point', 'rest', 'think', 'shrug', 'hold', 'put', 'drop', 'rise', 'move', 'grow', 'morph', 'label', 'arrow', 'bar', 'text', 'shake', 'act'];
   // Real human movement a script can ask for by name. [clip to play once, clip to stay in afterwards]
   const ACTS = { type: ['Sitting_Enter', 'Sitting_Idle_Loop'], talk: [null, 'Idle_Talking_Loop'], reach: ['Interact', null], pickup: ['PickUp_Table', null], sit: ['Sitting_Enter', 'Sitting_Idle_Loop'], chat: ['Sitting_Enter', 'Sitting_Talking_Loop'], standup: ['Sitting_Exit', null], dance: [null, 'Dance_Loop'], crouch: [null, 'Crouch_Idle_Loop'], fix: [null, 'Fixing_Kneeling'], push: [null, 'Push_Loop'] };
   const clips = () => root.SceneKit && root.SceneKit.useMotion !== false ? (root.SceneMotion || null) : null;
@@ -137,7 +137,8 @@
       if (out.leavesFor) out.decorOut = O.layout('street', pick);
     }
     out.place = place;
-    const heldIds = new Set(); (out.beats || []).forEach(b => (b.do || []).forEach(a => { if (Array.isArray(a) && a[0] === 'hold') heldIds.add(a[2]); }));
+    // Things that start in someone's hand (held in the beat they're shown in) aren't set down anywhere first.
+    const heldIds = new Set(); (out.beats || []).forEach(b => { const shown = new Set((b.do || []).filter(a => Array.isArray(a) && a[0] === 'show').map(a => a[1])); (b.do || []).forEach(a => { if (Array.isArray(a) && a[0] === 'hold' && shown.has(a[2])) heldIds.add(a[2]); }); });
     const added = [], hideFor = {};
     let set = out.set;
     (out.beats || []).forEach(b => {
@@ -197,6 +198,8 @@
     tl.handOf = handOf;
 
     // Standing still is real motion too: breathing, weight shifts, small gestures, each person slightly out of step.
+    // How far above a thing's base the hand closes on it: its own grip point (HOLDS y, in drawing units) at its size.
+    const gripUp = s => (O.holdOf(s.icon).y || 36) / 100 * (ICONS[s.icon] ? ICONS[s.icon][0] : .5) * s.size;
     const idlePose = (e, x, z, yaw, tt) => {
       const M = clips(), idle = IDLE[e.personIndex % IDLE.length];
       if (M && M.Idle_Loop) { const name = e.personIndex % 3 === 0 ? 'Idle_Talking_Loop' : 'Idle_Loop'; return Rig.pose({ root: [x, .935, z], yaw, layers: [{ name, t: tt + e.personIndex * .9, w: 1 }], aL: [4, 9, 12], aR: [4, 9, 12] }); }
@@ -217,7 +220,7 @@
       if (!say) note('warn', bi, 'No narration');
       if (say.split(/\s+/).length > 34) note('warn', bi, 'Line is long for one beat');
       if (!acts.length && !b.world) note('warn', bi, 'Nothing happens in this beat');
-      acts.forEach((a, ai) => {
+      const runMove = (a, ai) => {
         if (!Array.isArray(a) || !a.length) return note('fail', bi, 'A move was not a list');
         const opt = a[a.length - 1] && typeof a[a.length - 1] === 'object' && !Array.isArray(a[a.length - 1]) ? a[a.length - 1] : {};
         const args = opt === a[a.length - 1] ? a.slice(1, -1) : a.slice(1);
@@ -458,6 +461,26 @@
           const thing = tl.ents[args[1]];
           if (!thing) return note('fail', bi, 'hold uses “' + args[1] + '” before it appears');
           if (e.type !== 'person') return note('fail', bi, 'hold needs a person');
+          // Something already standing in the scene is fetched: walk over if it's out of reach, reach to where it really is,
+          // close the hand on it, and only then does it leave its place. (Something that appears in this beat starts in the hand.)
+          const there = stateOf(thing, start(e)) || thing.last;
+          if (thing.firstBeat !== bi && there && !there.held && !there.idea && !there.sky && e.segs.length) {
+            const gx = there.x, gy = Math.max(.72, (there.y || 0) + gripUp(there)), gz = there.d;
+            const here = stateOf(e, start(e)).pose, off = gx - here.root[0], dir = off >= 0 ? 1 : -1;
+            if (Math.abs(off) > .55 || Math.abs(off) < .25 || Math.abs(gz - here.root[2]) > .06) runMove(['walk', id, c01((gx - dir * .38) / STAGE_W) * 100, gz * 100], ai);
+            const s0 = start(e), from = stateOf(e, s0).pose, x = from.root[0], z = from.root[2], face = gx >= x ? 1 : -1, side = face > 0 ? 'R' : 'L', arm = side === 'R' ? 'aR' : 'aL';
+            // Lean in for anything lower than the hand hangs, as people do over a table.
+            const R1 = .65, tc = s0 + R1, look = p => { p.hp = 18; p.pitch = Math.max(0, Math.min(40, (1.1 - gy) * 115)); return p; };
+            const reachAt = tt => { const p = look(idlePose(e, x, z, face * 80, tt)); p.armW = 1; p.armSide = side; p[arm] = Rig.armIK(p, face, [gx, gy, z]); p.grip = side; p.gripAmt = .3 * c01((tt - s0 - .4) / .25); return p; };
+            addSeg(e, s0, tc, tt => ({ pose: Rig.lerpPose(from, reachAt(tt), ease(c01((tt - s0) / R1))), holdSide: null }));
+            // In the hand: turn back to a comfortable stance; the arm stays where it closed, and the drawing brings it in to
+            // the thing's own way of being held over the next half second (heldAt), so nothing jumps.
+            const atGrab = reachAt(tc), armAt = atGrab[arm];
+            addSeg(e, tc, tc + .5, tt => { const p = idlePose(e, x, z, face * 62, tt); p.armW = 1; p.armSide = side; p[arm] = armAt; p.grip = side; const q = Rig.lerpPose(atGrab, p, ease(c01((tt - tc) / .5))); q[arm] = armAt; return { pose: q, holdSide: side }; }, true);
+            const ts = Math.max(tc, thing.free), snap = stateOf(thing, ts) || thing.last;
+            addSeg(thing, ts, ts + .01, () => Object.assign({}, snap, { held: id, heldAt: ts }));
+            return end(tc + .5);
+          }
           const s0 = start(e), from = stateOf(e, s0).pose, x = from.root[0], z = from.root[2];
           const thingS = stateOf(thing, s0) || thing.last, yaw = thingS.x >= x ? 62 : -62, side = yaw > 0 ? 'R' : 'L';
           const target = tt => { const p = idlePose(e, x, z, yaw, tt); p.armW = 1; p.armSide = side; p[side === 'R' ? 'aR' : 'aL'] = [58, 6, 22]; return p; };
@@ -467,8 +490,44 @@
           if (thing.firstBeat === bi) { thing.segs.forEach(g => { const f0 = g.f; g.f = tt => Object.assign({}, f0(tt), { held: id }); }); thing.last = Object.assign({}, thing.last, { held: id }); }
           addSeg(thing, ts, ts + .01, () => Object.assign({}, snap, { held: id }));
           end(s0 + .6);
+        } else if (mv === 'put') {
+          // Put a held thing down at a spot (x, and y for a table or shelf, both 0 to 100): walk over if needed, reach the
+          // hand to the spot, let go, and leave it standing there.
+          const e = needProp(); if (!e) return;
+          const thing = tl.ents[args[1]];
+          if (!thing) return note('fail', bi, 'put uses “' + args[1] + '” before it appears');
+          if (e.type !== 'person') return note('fail', bi, 'put needs a person');
+          const held = stateOf(thing, start(e)) || thing.last;
+          if (!held || held.held !== id) return note('fail', bi, id + ' is not holding ' + args[1]);
+          // On something (a table, a counter): its near end, at the height of its top. Or at a spot: x, and y up from the floor.
+          const on = typeof args[2] === 'string' ? tl.ents[args[2]] : null, onS = on && (stateOf(on, start(e)) || on.last), here = stateOf(e, start(e)).pose;
+          let gx, baseY;
+          if (on) {
+            const top = onS && O.SURFACE[onS.icon];
+            if (top === undefined) return note('fail', bi, 'Nothing can be put on ' + args[2]);
+            const k = (ICONS[onS.icon] ? ICONS[onS.icon][0] : 1) * onS.size, side = here.root[0] <= onS.x ? -1 : 1;
+            gx = onS.x + side * Math.min(.35, .4 * k); baseY = (onS.y || 0) + top / 100 * k;
+          } else {
+            const px = +args[2], py = +args[3] || 0;
+            if (!(px >= 0 && px <= 100) || py < 0 || py > 100) return note('fail', bi, args[1] + ' is put off stage');
+            gx = X(px); baseY = Y(py);
+          }
+          const gy = Math.max(.72, baseY + gripUp(held)), off = gx - here.root[0], dir = off >= 0 ? 1 : -1;
+          if (Math.abs(off) > .55 || Math.abs(off) < .25) runMove(['walk', id, c01((gx - dir * .38) / STAGE_W) * 100], ai);
+          const s0 = start(e), from = stateOf(e, s0).pose, x = from.root[0], z = from.root[2], face = gx >= x ? 1 : -1, side = face > 0 ? 'R' : 'L', arm = side === 'R' ? 'aR' : 'aL';
+          const R1 = .65, tc = s0 + R1;
+          const reachAt = tt => { const p = idlePose(e, x, z, face * 80, tt); p.hp = 18; p.pitch = Math.max(0, Math.min(40, (1.1 - gy) * 115)); p.armW = 1; p.armSide = side; p[arm] = Rig.armIK(p, face, [gx, gy, z]); p.grip = side; return p; };
+          // While it's still held, the drawing moves the arm from the thing's own hold to this reach (putAt), so nothing jumps.
+          addSeg(e, s0, tc, tt => ({ pose: Rig.lerpPose(from, reachAt(tt), ease(c01((tt - s0) / R1))), holdSide: side }));
+          const atPut = reachAt(tc);
+          addSeg(e, tc, tc + .55, tt => { const p = Rig.lerpPose(atPut, idlePose(e, x, z, restYaw(x), tt), ease(c01((tt - tc - .1) / .45))); p.gripAmt = .3 * (1 - c01((tt - tc) / .2)); return { pose: p, holdSide: null }; }, true);
+          const ts = Math.max(s0, thing.free), snap = stateOf(thing, ts) || thing.last;
+          addSeg(thing, ts, tc, () => Object.assign({}, snap, { held: id, heldAt: undefined, putAt: tc, putFrom: s0 }));
+          addSeg(thing, tc, tc + .01, () => Object.assign({}, snap, { held: null, heldAt: undefined, putAt: undefined, putFrom: undefined, x: gx, y: baseY, d: z, op: 1 }));
+          return end(tc + .55);
         }
-      });
+      };
+      acts.forEach(runMove);
       const t1 = latest;
       if (clearing) { clearing = false; for (const id of tl.order) { const pe = tl.ents[id]; if (pe.type === 'prop' && pe.seat && pe.last && pe.free <= t0 + .01) { const fromP = pe.last; addSeg(pe, t0, t0 + .3, tt => Object.assign({}, fromP, { op: (fromP.op === undefined ? 1 : fromP.op) * (1 - c01((tt - t0) / .3)) })); } } }
       tl.beats.push({ t0, t1, voiceAt, vd, say, set: cursorSet, ground, idx: bi, camera: b.camera, cut: !!b.cut, world: b.world || null, shot: b.shot || null, into: b.into || '', diveTo: b.diveTo || '' }); if (b.world && b.into === 'dive') tl.events.push({ t: t0, k: 'whoosh', a: .8 });

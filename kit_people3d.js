@@ -106,8 +106,10 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
     const o = mul(R, [G[0], G[1], G[2], 0, G[4], G[5], G[6], 0, G[8], G[9], G[10], 0, 0, 0, 0, 1]); o[12] = G[12]; o[13] = G[13]; o[14] = G[14]; return o;
   }
   const RAD = Math.PI / 180;
-  function armTargets(a, side) {
+  function armTargets(a, side, bow) {
     const th = a[0] * RAD, ph = a[1] * RAD, el = a[2] * RAD, Rt = [-1, 0, 0], F = [0, 0, 1];
+    // Arm angles are measured from the body as it bows, so a bowing body tips them forward with it.
+    if (bow) { const c = Math.cos(bow * RAD), s = Math.sin(bow * RAD), tip = x => [x[0], x[1] * c - x[2] * s, x[1] * s + x[2] * c], r = armTargets(a, side); return { upper: tip(r.upper), fore: tip(r.fore) }; }
     const d = norm([Rt[0] * side * Math.sin(ph), -Math.cos(th) * Math.cos(ph), Math.sin(th) * Math.cos(ph)]);
     let perp = [F[0] - d[0] * dot(F, d), F[1] - d[1] * dot(F, d), F[2] - d[2] * dot(F, d)]; if (Math.hypot(...perp) < .05) perp = [0, 1, 0]; perp = norm(perp);
     return { upper: d, fore: norm([d[0] * Math.cos(el) + perp[0] * Math.sin(el), d[1] * Math.cos(el) + perp[1] * Math.sin(el), d[2] * Math.cos(el) + perp[2] * Math.sin(el)]) };
@@ -156,7 +158,7 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
     let layers = (pose.layers || []).map(l => [clipAt(l.name, l.t), l.w]).filter(l => l[0]);
     if (!layers.length) layers = [[clipAt('Idle_Loop', 0), 1]];
     const total = layers.reduce((a, l) => a + l[1], 0), G = new Array(ch.names.length), scale = ch.restT[ch.at.pelvis][1] / D.pelvisRest[1];
-    const left = pose.armW && (pose.armSide === 'L' || pose.armSide === 'B') ? armTargets(pose.aL, -1) : null, right = pose.armW && (pose.armSide === 'R' || pose.armSide === 'B') ? armTargets(pose.aR, 1) : null;
+    const left = pose.armW && (pose.armSide === 'L' || pose.armSide === 'B') ? armTargets(pose.aL, -1, pose.pitch) : null, right = pose.armW && (pose.armSide === 'R' || pose.armSide === 'B') ? armTargets(pose.aR, 1, pose.pitch) : null;
     for (let j = 0; j < ch.names.length; j++) {
       const nm = ch.names[j]; let R = null, acc = 0, T = ch.restT[j];
       const fg = ch.fingerOf[j];
@@ -170,6 +172,8 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
         if (left && nm === 'upperarm_l') fix(left.upper, 'lowerarm_l'); if (left && nm === 'lowerarm_l') fix(left.fore, 'hand_l');
         if (right && nm === 'upperarm_r') fix(right.upper, 'lowerarm_r'); if (right && nm === 'lowerarm_r') fix(right.fore, 'hand_r');
       }
+      // Bowing: the bend is shared down the back, so it curves rather than folding at one joint.
+      if (pose.pitch) { const share = nm === 'spine_01' ? .45 : nm === 'spine_02' ? .35 : nm === 'spine_03' ? .2 : 0; if (share) { const b = Math.max(-.2, Math.min(.9, pose.pitch * RAD)) * share; g = turnBone(g, [0, 1, 0], [0, Math.cos(b), Math.sin(b)]); } }
       // Looking round: the turn is shared by the upper back, neck and head, so it never looks like a head on a swivel.
       if (pose.hy) { const share = nm === 'spine_03' ? .2 : nm === 'neck_01' ? .3 : nm === 'Head' ? .5 : 0; if (share) { const b = Math.max(-1.3, Math.min(1.3, pose.hy * RAD)) * share; g = turnBone(g, [0, 0, 1], [Math.sin(b), 0, Math.cos(b)]); } }
       if (pose.hp && nm === 'Head') { const a = Math.max(-.6, Math.min(.6, pose.hp * RAD)); g = turnBone(g, [0, 1, 0], [0, Math.cos(a), Math.sin(a)]); }

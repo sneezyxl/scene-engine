@@ -257,7 +257,7 @@ Bodies, heads and motion come from Quaternius's Universal Base Characters and Un
 
 [![Check](https://github.com/sneezyxl/scene-engine/actions/workflows/check.yml/badge.svg)](https://github.com/sneezyxl/scene-engine/actions/workflows/check.yml)
 
-People and AI agents both contribute, through pull requests into `main`. Every pull request runs two checks: *Data and code* (`node tools/check.cjs`, plus `node tools/grade.cjs`, which fails if any scene film's grade drops) and *Every film draws* (`node tools/smoke.cjs`, which opens every page and example run in headless Chrome). Pull requests that touch the engine also run *Frames*, which renders every film's key frame for the change and for `main` on the same machine and lists every frame that changed, with a before-and-after report (`node tools/frames.cjs --against main`). See [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands, and [AGENTS.md](AGENTS.md) for AI agents.
+People and AI agents both contribute, through pull requests into `main`. Every pull request runs two checks: *Data and code* (`node tools/check.cjs`, plus `node tools/grade.cjs`, which fails if any scene film's grade drops, and `node tools/referee.cjs`, which fails if any film's people move less like real bodies) and *Every film draws* (`node tools/smoke.cjs`, which opens every page and example run in headless Chrome). Pull requests that touch the engine also run *Frames*, which renders every film's key frame for the change and for `main` on the same machine and lists every frame that changed, with a before-and-after report (`node tools/frames.cjs --against main`). See [CONTRIBUTING.md](CONTRIBUTING.md) for how work lands, and [AGENTS.md](AGENTS.md) for AI agents.
 
 ## License
 

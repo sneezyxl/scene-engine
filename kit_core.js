@@ -515,5 +515,33 @@
     }
     return found;
   }
-  root.SceneKit = { setsFor, dressAt: (e, t) => { if (!e.dresses) return e.dress; let d = e.dress; for (const x of e.dresses) if (t >= x.t) d = x.dress; return d; }, settle, dressFor, bodies: () => [...bodies], HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, sayTime, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
+  // Where things are on the page: the floor runs from FRONT_Y (nearest) up to BACK_Y (farthest), and a metre is U units at the front of the stage.
+  const FLOOR = { BACK_Y: -46, FRONT_Y: 72, MID_X: STAGE_W * 50, U: 100 };
+  const floorY = d => FLOOR.FRONT_Y + (FLOOR.BACK_Y - FLOOR.FRONT_Y) * d;
+  const proj = (x, y, d) => [FLOOR.MID_X + (x * FLOOR.U - FLOOR.MID_X) * spreadAt(d), floorY(d) - y * FLOOR.U * scaleAt(d)];
+  // A held thing sets the arm and closes the fingers, whatever the rest of the body is doing, so people can walk with a drink.
+  // Objects know how they're used: a drink gets a sip now and then, a phone gets looked at, and anything being shown is held out.
+  function heldPose(icon, who, pose, side, t) {
+    const h = root.SceneObjects.holdOf(icon), sd = h.both ? 'B' : side || 'R', out = Object.assign({}, pose, { armW: 1, armSide: sd, grip: sd }); let arm = h.arm;
+    if (pose.showing) arm = [64, 6, 24];
+    else if (h.style === 'drink') { const k = (t + who.length * .7) % 4.2, sip = k < 1.1 ? Math.sin(k / 1.1 * Math.PI) : 0; arm = [arm[0] + 34 * sip, arm[1], arm[2] + 40 * sip]; out.hp = (out.hp || 0) - 9 * sip; }
+    else if (icon === 'phone' || icon === 'laptop' || icon === 'book' || icon === 'document') out.hp = (out.hp || 0) + 16;
+    if (h.both) { out.aR = h.armR || arm; out.aL = h.armL || arm; } else if (sd === 'R') out.aR = arm; else out.aL = arm;
+    return out;
+  }
+  // Everyone on stage at time t, posed and placed exactly as they are drawn: the drawing and the referee both read this.
+  // x and y are the feet on the page, scale is page units per metre where they stand.
+  function peopleAt(tl, t) {
+    const holding = {}, out = [];
+    tl.order.forEach(id => { const e = tl.ents[id]; if (e.type !== 'prop') return; const s = tl.stateOf(e, t); if (s && s.held) holding[s.held] = s.icon; });
+    tl.order.forEach(id => {
+      const e = tl.ents[id]; if (e.type !== 'person') return;
+      const s = tl.stateOf(e, t); if (!s) return;
+      const d = s.pose.root[2], fp = proj(s.pose.root[0], 0, d), sPrev = tl.stateOf(e, Math.max(0, t - .1)), vel = sPrev ? (s.pose.root[0] - sPrev.pose.root[0]) * 10 : 0;
+      out.push({ id, dress: dressAt(e, t), pose: holding[id] ? heldPose(holding[id], id, s.pose, s.holdSide, t) : s.pose, x: fp[0], y: fp[1], order: d, scale: scaleAt(d) * FLOOR.U, vel, holding: holding[id] || null });
+    });
+    return out;
+  }
+  const dressAt = (e, t) => { if (!e.dresses) return e.dress; let d = e.dress; for (const x of e.dresses) if (t >= x.t) d = x.dress; return d; };
+  root.SceneKit = { setsFor, dressAt, FLOOR, floorY, proj, heldPose, peopleAt, settle, dressFor, bodies: () => [...bodies], HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, sayTime, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
 })(typeof window !== 'undefined' ? window : globalThis);

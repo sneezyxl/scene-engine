@@ -177,6 +177,26 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
     }
     return G;
   }
+  const yawed = (m, yaw, w, S) => { const a = (yaw || 0) * RAD, x = m[12] * w, z = m[14] * w; return [(x * Math.cos(a) + z * Math.sin(a)) * S, m[13] * S]; };
+  const rolled = (q, P) => { if (!P.roll) return q; const c = Math.cos(P.roll), s = Math.sin(P.roll), x = q[0] - P.pivot[0], y = q[1] - P.pivot[1]; return [P.pivot[0] + x * c - y * s, P.pivot[1] + x * s + y * c]; };
+  // Normally feet rest on the floor at x,y. A rolled person (lying, leaning) is placed by the pelvis instead, because there is no floor under their feet.
+  function placeOf(person, G, ch, S, dress) {
+    if (person.roll) { const pivot = yawed(G[ch.at.pelvis], person.pose.yaw, dress.build || 1, S); return { roll: person.roll * RAD, pivot, at: [person.x - pivot[0], -person.y - pivot[1]] }; }
+    let low = 1e9; for (const n of ['ball_l', 'ball_r', 'foot_l', 'foot_r']) low = Math.min(low, G[ch.at[n]][13] - (n[0] === 'b' ? .025 : .08));
+    return { roll: 0, pivot: [0, 0], at: [person.x, -person.y - low * S] };
+  }
+  // A posed person's skeleton, placed on the page exactly as it is drawn, with no WebGL: G holds each bone's matrix in the
+  // body's own space, at(name) gives a bone's place on the page [x, y, and z towards the camera] in page units.
+  // The referee (kit_referee.js) measures this, so it judges what the viewer sees.
+  function skeleton(person) {
+    if (!D) D = window.PEOPLE3D;
+    if (!D.mainIdx) { const index = {}; D.main.forEach((n, i) => { index[n] = i; }); D.mainIdx = index; }
+    const dress = person.dress || {}, g = dress.gender === 'f' ? 'f' : 'm', ch = D.skeletons[g], S = person.scale * (1.75 / 1.82) * (dress.height || 1), w = dress.build || 1;
+    const G = bones(ch, person.pose, scratch), P = placeOf(person, G, ch, S, dress), a = (person.pose.yaw || 0) * RAD, c = Math.cos(a), sn = Math.sin(a);
+    const at = name => { const m = G[ch.at[name]], q = rolled(yawed(m, person.pose.yaw, w, S), P); return [q[0] + P.at[0], -(q[1] + P.at[1]), (-m[12] * w * sn + m[14] * w * c) * S]; };
+    return { G, ch, S, at };
+  }
+  const scratch = new Float32Array(65 * 16);
   function create(canvas) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error('This browser has no WebGL2');
@@ -200,14 +220,6 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
       return meshes[key] = { vao, n: c.tris * 3, off: c.idx.off, c };
     }
     const bonesBuf = new Float32Array(65 * 16), tmpBuf = new Float32Array(65 * 16);
-    const yawed = (m, yaw, w, S) => { const a = (yaw || 0) * RAD, x = m[12] * w, z = m[14] * w; return [(x * Math.cos(a) + z * Math.sin(a)) * S, m[13] * S]; };
-    const rolled = (q, P) => { if (!P.roll) return q; const c = Math.cos(P.roll), s = Math.sin(P.roll), x = q[0] - P.pivot[0], y = q[1] - P.pivot[1]; return [P.pivot[0] + x * c - y * s, P.pivot[1] + x * s + y * c]; };
-    // Normally feet rest on the floor at x,y. A rolled person (lying, leaning) is placed by the pelvis instead, because there is no floor under their feet.
-    function placeOf(person, G, ch, S, dress) {
-      if (person.roll) { const pivot = yawed(G[ch.at.pelvis], person.pose.yaw, dress.build || 1, S); return { roll: person.roll * RAD, pivot, at: [person.x - pivot[0], -person.y - pivot[1]] }; }
-      let low = 1e9; for (const n of ['ball_l', 'ball_r', 'foot_l', 'foot_r']) low = Math.min(low, G[ch.at[n]][13] - (n[0] === 'b' ? .025 : .08));
-      return { roll: 0, pivot: [0, 0], at: [person.x, -person.y - low * S] };
-    }
     const part = (key) => { const mesh = meshOf(key); if (!mesh) return; const c = mesh.c; gl.uniform3fv(u.uBmin, c.bmin); gl.uniform3f(u.uBspan, c.bmax[0] - c.bmin[0], c.bmax[1] - c.bmin[1], c.bmax[2] - c.bmin[2]); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, mesh.off); };
     const outfits = new WeakMap(), W = window.Wardrobe;
     const skC = new Float32Array(12), skR = new Float32Array(8), skZ = new Float32Array(12);
@@ -316,5 +328,5 @@ float l=dot(normalize(vN),normalize(vec3(-.5,.6,.6)));if(uShade>.5){if(uShadeKin
     };
     return api;
   }
-  return { load, need, settle, create };
+  return { load, need, settle, create, skeleton };
 })();

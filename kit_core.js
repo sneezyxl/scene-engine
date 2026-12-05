@@ -165,6 +165,8 @@
     (out.beats || []).forEach(b => { (b.do || []).slice().forEach(a => { if (Array.isArray(a) && a[0] === 'hide' && hideFor[a[1]]) b.do.push(['hide', hideFor[a[1]]]); }); });
     return out;
   }
+  // How long a line takes to say when no recorded voice says otherwise: about 14.5 characters a second.
+  const sayTime = say => Math.max(1.2, String(say || '').length / 14.5);
   function compile(script0, voice) {
     const script = settle(script0);
     const issues = [], tl = { beats: [], ents: {}, events: [], order: [], end: 0, title: script.title || '', decor: Array.isArray(script.decor) ? script.decor : null, decorOut: script.decorOut || null, place: script.place };
@@ -210,7 +212,7 @@
     const beats = Array.isArray(script.beats) ? script.beats : [];
     if (SETS.includes(script.set)) cursorSet = script.set; else if (script.set) note('warn', 0, 'No set called ' + script.set + ', used an empty stage'), cursorSet = 'blank';
     beats.forEach((b, bi) => {
-      const say = String(b.say || ''), vd = (voice && voice[bi]) || Math.max(1.2, say.length / 14.5);
+      const say = String(b.say || ''), vd = (voice && voice[bi]) || sayTime(say);
       if (b.set && b.set !== cursorSet && bi > 0) clearing = true;
       if (b.set) { if (SETS.includes(b.set)) cursorSet = b.set; else { note('warn', bi, 'No set called ' + b.set); cursorSet = 'blank'; } }
       if (b.ground && GROUNDS.includes(b.ground)) ground = b.ground;
@@ -606,5 +608,5 @@
     return out;
   }
   const dressAt = (e, t) => { if (!e.dresses) return e.dress; let d = e.dress; for (const x of e.dresses) if (t >= x.t) d = x.dress; return d; };
-  root.SceneKit = { setsFor, dressAt, FLOOR, floorY, proj, heldPose, peopleAt, settle, dressFor, bodies: () => [...bodies], HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
+  root.SceneKit = { setsFor, dressAt, FLOOR, floorY, proj, heldPose, peopleAt, settle, dressFor, bodies: () => [...bodies], HAIR, EVERYDAY, HEIGHTS, BUILDS, scaleAt, spreadAt, useMotion: true, ACTS, compile, sayTime, rehearse, ICONS, SETS, GROUNDS, MOVES, LOOKS, DEPTH, STAGE_W, STAGE_H, X, Y };
 })(typeof window !== 'undefined' ? window : globalThis);

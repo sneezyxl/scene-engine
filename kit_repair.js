@@ -55,8 +55,18 @@
     if (cam) { let still = 0, longest = 0, prev = cam.at(0); for (let t = .1; t < tl.end; t += .1) { const c = cam.at(t), d = Math.hypot(c.x - prev.x, c.y - prev.y) / c.w + Math.abs(Math.log(c.w / prev.w)); const inWorld = tl.beats.some(b => b.world && t >= b.t0 && t < b.t1); still = d < .0015 && !inWorld ? still + .1 : 0; longest = Math.max(longest, still); prev = c; } if (longest > 6) { score -= 15; marks.push('camera dead still for ' + longest.toFixed(1) + ' s'); } else if (longest > 4.5) { score -= 6; marks.push('camera still for ' + longest.toFixed(1) + ' s'); } }
     // A beat with no new picture and no movement is a held breath; two in a row is a stall.
     let stall = 0, worst = 0; (script.beats || []).forEach(b => { const busy = !!b.world || (b.do || []).some(a => Array.isArray(a) && ['show', 'morph', 'walk', 'enter', 'act', 'drop', 'rise', 'move', 'grow', 'hold', 'bar', 'arrow'].includes(a[0])); stall = busy ? 0 : stall + 1; worst = Math.max(worst, stall); }); if (worst >= 2) { score -= 10; marks.push(worst + ' beats in a row with nothing new'); }
+    // What the narrator says (kit_narration.js): stock phrases, units that don't fit, lines too long for a beat. Each line's note
+    // goes back to the AI to fix; the grade takes off only a little, since the pictures can still be right.
+    const said = root.SceneNarration ? root.SceneNarration.ofScript(script, tl) : [], count = kind => said.filter(n => n.kind === kind).length;
+    if (said.length) {
+      const phrases = count('phrase'), units = count('unit'), long = count('long');
+      if (phrases) marks.push(phrases + ' stock phrases in the narration');
+      if (units) marks.push(units + ' units in the narration that don\'t fit');
+      if (long) marks.push(long + ' spoken lines too long for one beat');
+      score -= Math.min(8, 2 * phrases + 3 * units + 2 * long);
+    }
     score = Math.max(0, Math.round(score));
-    return { score, show: score >= 70 && !fails.length, marks };
+    return { score, show: score >= 70 && !fails.length, marks, notes: said.map(n => n.msg) };
   }
   function run(script0, voice) {
     let script = JSON.parse(JSON.stringify(script0)); const repairs = [];

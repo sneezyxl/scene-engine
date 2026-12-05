@@ -41,7 +41,8 @@
     if (broken.length) return { score: 0, show: false, marks: broken, notes: [], ms: now() - t0 };
     try {
       const script = root.SceneStory.toScript(form), fixed = root.SceneRepair.run(root.SceneStory.vary(script, null), voice), g = fixed.grade;
-      return { score: g.score, show: g.show, marks: [...new Set(g.marks)], notes: script.problems || [], repaired: (fixed.repairs || []).length, ms: now() - t0 };
+      // notes: what to fix line by line (the form's lost lines, the narration's weak ones). They go back with the marks in a patch.
+      return { score: g.score, show: g.show, marks: [...new Set(g.marks)], notes: [...(script.problems || []), ...(g.notes || [])], narration: (g.notes || []).length, repaired: (fixed.repairs || []).length, ms: now() - t0 };
     } catch (e) { return { score: 0, show: false, marks: ['the form could not be staged: ' + e.message], notes: [], ms: now() - t0 }; }
   }
 
@@ -63,6 +64,7 @@
       '',
       `Story shapes ("story"): ${S.SHAPES.join(', ')}.`,
       'Keep the film under a minute: one short spoken sentence or two per beat in "say".',
+      root.SceneNarration ? `Write each line the way a person would say it out loud: plain words, no stock phrases (${root.SceneNarration.PHRASES.slice(0, 4).map(p => '"' + p.eg + '"').join(', ')}), and every number with the unit that fits what it measures (kW for power, kWh for energy, km/h for speed).` : '',
       'Use a different picture for most steps; repeat one only when the same thing really comes back.',
       'When a step or side\'s picture stands for an idea rather than being the real thing there (a clock for "a gap in time", a sun for "light", a bolt for "electricity"), add "idea": true to it. Ideas are drawn on a card; real things are placed in the scene, and outdoors the sun, moon and lightning go up in the sky.',
       pictures.length ? `Pictures you can use: ${pictures.join(', ')}.` : '',
@@ -92,13 +94,14 @@
      ctx       { lessons, examples, pictures, worlds } for the prompt
      rounds    most AI calls in a row (parallel drafts count as one round)
      drafts    how many first drafts to ask for at once; the best-graded one goes forward
-     pass      lowest score that may be shown; aim: score that ends the loop early
+     pass      lowest score that may be shown; aim: score that ends the loop early, once the narration has no notes left
      recall    how alike a past question must be to start from its form (0 to 1) */
   async function run(opt) {
     const { question, ask, memory = [], ctx = {}, rounds = 3, drafts = 1, pass = 70, aim = 90, recall = .6, voice } = opt;
     const t0 = now(), history = [];
     let calls = 0, best = null, declined = null;
-    const good = () => declined || (best && best.grade.show && best.grade.score >= aim);
+    // Good enough to stop: shown, at the aim, and nothing left to fix in the narration (a weak line is worth one more patch while rounds remain).
+    const good = () => declined || (best && best.grade.show && best.grade.score >= aim && !best.grade.narration);
     const consider = (form, source, round) => {
       // An honest "nothing fits" ends the loop: it's a refusal, not a broken form to patch.
       if (form && form.story === 'none') { declined = String(form.reason || 'no story shape fits'); history.push({ round, source, score: 0, show: false, marks: ['declined: ' + declined], ms: 0 }); return; }

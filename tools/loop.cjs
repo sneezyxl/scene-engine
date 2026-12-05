@@ -6,11 +6,11 @@
    Options: --drafts N (first drafts at once, default 1)  --rounds N (most AI calls, default 3)
             --aim N (score that ends early, default 90)   --pass N (lowest score shown, default 70)
             --no-memory   --show-prompt (print the first prompt and stop)   --out file.json (save the result)
-   node tools/loop.cjs --validate form.json   check a form or saved run against schema/form.schema.json
+   node tools/loop.cjs --validate form.json   check a form or saved run against schema/form.schema.json, with notes on its narration
    node tools/loop.cjs --show-schema          print the schema, for an AI that takes a structured-output format
    No packages, no keys in the repo: the AI is whatever command you already use, with its own sign-in. */
 const fs = require('fs');
-const E = require('./engine.cjs'), { SceneLoop, SceneSchema } = E.load();
+const E = require('./engine.cjs'), { SceneLoop, SceneSchema, SceneNarration } = E.load();
 
 const argv = process.argv.slice(2), flag = n => argv.includes('--' + n), opt = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
 const valued = new Set(['ai', 'drafts', 'rounds', 'aim', 'pass', 'out', 'validate']);
@@ -21,6 +21,9 @@ if (flag('show-schema')) { console.log(JSON.stringify(SceneSchema.schema, null, 
 if (opt('validate', null)) {
   const file = opt('validate'), raw = JSON.parse(fs.readFileSync(file, 'utf8')), problems = SceneSchema.validate(raw.form || raw);
   console.log(problems.length ? `${file} doesn't fit the form schema:\n  ${problems.join('\n  ')}` : `${file} fits the form schema.`);
+  // The narration is advice here, not a failure: the grade weighs it when the film is staged.
+  const said = SceneNarration.ofForm(raw.form || raw);
+  if (said.length) console.log(`\nThe narration could be better:\n  ${said.map(n => n.msg).join('\n  ')}`);
   process.exit(problems.length ? 1 : 0);
 }
 if (!question) { console.log('Usage: node tools/loop.cjs "a question" [--ai "<command>"] [--drafts N] [--rounds N] [--show-prompt] [--out file.json]\n       node tools/loop.cjs --validate form.json      check a form or saved run against the schema\n       node tools/loop.cjs --show-schema             print the schema, for AIs that take a structured-output format'); process.exit(2); }
